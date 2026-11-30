@@ -5,8 +5,9 @@ select plan(19);
 select has_table('public', 'cycles', 'cycles exists');
 select columns_are('public', 'cycles', array[
   'number', 'start_date', 'end_date', 'base_prize_cents', 'rollover_in_cents',
-  'goal_reached_on', 'winner_user_id', 'drawn_at', 'paid_on'
-], 'only the flat-prize columns');
+  'goal_reached_on', 'winner_user_id', 'drawn_at', 'paid_on',
+  'draw_ticket_count', 'draw_ticket_index'
+], 'only the flat-prize columns, plus the draw audit (T269)');
 select col_is_pk('public', 'cycles', 'number', 'number is the key');
 select col_default_is('public', 'cycles', 'base_prize_cents', '20000', 'the prize is $200 a cycle');
 select col_default_is('public', 'cycles', 'rollover_in_cents', '0', 'nothing rolls in by default');

@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"cycles": {
                   Row: {
-                    "base_prize_cents": number,"drawn_at": string | null,"end_date": string,"goal_reached_on": string | null,"number": number,"paid_on": string | null,"rollover_in_cents": number,"start_date": string,"winner_user_id": string | null,"cycle_drawable": boolean | null
+                    "base_prize_cents": number,"draw_ticket_count": number | null,"draw_ticket_index": number | null,"drawn_at": string | null,"end_date": string,"goal_reached_on": string | null,"number": number,"paid_on": string | null,"rollover_in_cents": number,"start_date": string,"winner_user_id": string | null,"cycle_drawable": boolean | null
                   }
                   ComputedFields: "cycle_drawable"
                   Insert: {
-                    "base_prize_cents"?: number,"drawn_at"?: string | null,"end_date": string,"goal_reached_on"?: string | null,"number": number,"paid_on"?: string | null,"rollover_in_cents"?: number,"start_date": string,"winner_user_id"?: string | null
+                    "base_prize_cents"?: number,"draw_ticket_count"?: number | null,"draw_ticket_index"?: number | null,"drawn_at"?: string | null,"end_date": string,"goal_reached_on"?: string | null,"number": number,"paid_on"?: string | null,"rollover_in_cents"?: number,"start_date": string,"winner_user_id"?: string | null
                   }
                   Update: {
-                    "base_prize_cents"?: number,"drawn_at"?: string | null,"end_date"?: string,"goal_reached_on"?: string | null,"number"?: number,"paid_on"?: string | null,"rollover_in_cents"?: number,"start_date"?: string,"winner_user_id"?: string | null
+                    "base_prize_cents"?: number,"draw_ticket_count"?: number | null,"draw_ticket_index"?: number | null,"drawn_at"?: string | null,"end_date"?: string,"goal_reached_on"?: string | null,"number"?: number,"paid_on"?: string | null,"rollover_in_cents"?: number,"start_date"?: string,"winner_user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -355,13 +355,11 @@ isOneToOne: false
           Functions: {
             "admin_cycle_winners":
 { Args: Record<PropertyKey, never>; Returns: {
-              "cycle_number": number,"email": string,"email_verified": boolean
+              "cycle_number": number,"email": string,"email_verified": boolean,"ticket_count": number,"ticket_index": number
             }[]
                            },
-"admin_draw_tickets":
-{ Args: { "p_cycle": number }; Returns: {
-              "tickets": number,"user_id": string
-            }[]
+"admin_draw_winner":
+{ Args: { "p_cycle": number }; Returns: string
                            },
 "admin_mark_paid":
 { Args: { "p_cycle": number }; Returns: string
@@ -370,9 +368,6 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"email": string,"flag_id": number,"game_date": string,"reason": string,"score": number
             }[]
-                           },
-"admin_record_winner":
-{ Args: { "p_cycle": number,"p_user": string }; Returns: string
                            },
 "challenge_for":
 { Args: { "d": string }; Returns: string
@@ -459,6 +454,9 @@ isOneToOne: false
 { Args: { "first_day": string,"last_day": string }; Returns: {
               "game_date": string,"game_position": number
             }[]
+                           },
+"uniform_random_below":
+{ Args: { "n": number }; Returns: number
                            },
 "world_streak":
 { Args: Record<PropertyKey, never>; Returns: {

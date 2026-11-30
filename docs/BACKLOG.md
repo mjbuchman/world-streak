@@ -25,7 +25,7 @@ M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs 
 
 - M10-a. Answer leaks and timing signal: T261, T262, T263 (done Nov 30: audit only; T262 and T263 dropped, see DECISIONS)
 - M10-b. Pre-account takeover: T264, T265 (done Nov 30, #216)
-- M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (full: migration, auth; T268 is light)
+- M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (done Nov 30, #217)
 - M10-d. Prize draw in the database: T269, T270 (full: migration)
 - M10-e. Security headers: T271 (light)
 - M10-f. Cleanup: T272, T273 (full: migration, RLS), T274 (light)
@@ -157,7 +157,7 @@ Planning notes for M10:
 
 ### T266 Postgres-backed rate limiter
 - Type: infra
-- Status: in-progress
+- Status: done (#217)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `rate_limits` (key, window start, count) with row-level security enabled and no client policies, and a security-definer `rate_limit_hit(key text, max int, window_seconds int)` returning whether the call is allowed; execute is revoked from public, anon and authenticated and granted to `service_role` only. pgTAP tests: allowed up to max, the next refused, allowed again after the window, anon and authenticated cannot call it or read the table, old rows are pruned by the function.
@@ -167,7 +167,7 @@ Planning notes for M10:
 
 ### T52 Sign-up abuse protection
 - Type: maintenance
-- Status: in-progress
+- Status: done (#217; production keys wait on the owner)
 - Depends on: T05, T266
 - Acceptance criteria:
   - [ ] The sign-up action is rate-limited per client IP (default at most 5 sign-ups per IP per hour, a config constant) through the T266 limiter, with a unit test that the 6th attempt is refused with a plain message.
@@ -178,7 +178,7 @@ Planning notes for M10:
 
 ### T267 Sign-in rate limits
 - Type: feature
-- Status: in-progress
+- Status: done (#217)
 - Depends on: T266
 - Acceptance criteria:
   - [ ] Password sign-in (`src/app/auth/actions.ts`) is limited per client IP and per lowercased email via the T266 limiter, before calling Supabase. Unit tests: the Nth+1 attempt for one email is refused with a plain "Too many attempts, try again in a few minutes" message even from different IPs; a different email from the same IP is unaffected until the IP limit; a successful sign-in does not reset the IP counter.
@@ -188,7 +188,7 @@ Planning notes for M10:
 
 ### T268 Account enumeration decision
 - Type: maintenance
-- Status: in-progress
+- Status: done (#217)
 - Depends on: T52
 - Acceptance criteria:
   - [ ] Decision recorded in `docs/DECISIONS.md`: keep "An account with this email already exists" (with email confirmation off there is no clean enumeration-free sign-up), relying on the T52 and T267 rate limits. A "please confirm" entry is in `docs/NEEDS_HUMAN.md`.
@@ -197,7 +197,7 @@ Planning notes for M10:
 
 ### T269 Prize draw picked inside the database
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds a security-definer `admin_draw_winner(cycle)` that checks the caller is an admin, orders the cycle's tickets deterministically, picks an index with `gen_random_bytes` (pgcrypto) without modulo bias, and stores the winner, the ticket count and the drawn index on the draw record for audit. A second draw for the same cycle is refused.
@@ -207,7 +207,7 @@ Planning notes for M10:
 
 ### T270 Admin draw page and docs for the new draw
 - Type: docs
-- Status: todo
+- Status: in-progress
 - Depends on: T269
 - Acceptance criteria:
   - [ ] The admin page shows the audit values (ticket count, drawn index) for a finished draw; the prize rules page and README mention that the draw is made by the database.

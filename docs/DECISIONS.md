@@ -12,6 +12,15 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-11-30 — The database draws the winner (T269, T270)
+- Choice:
+  - `admin_draw_winner(cycle)` counts the cycle's drawable entries, picks one with `pgcrypto` random bytes and rejection sampling (no modulo bias), and stores the winner with the ticket count and 0-based index.
+  - Tickets are ordered by player, game date and entry id. `admin_record_winner` and `admin_draw_tickets` are dropped.
+  - The admin page shows "ticket N of M", with N the index plus one.
+  - Cycles drawn before this have no audit values and show none.
+- Reason: before, the app chose the winner and the database stored whichever entrant it was sent, so a stolen admin session could pick anyone.
+- Confirmed by human: not needed (security fix inside an approved task)
+
 ### 2026-11-30 — Rate limits, Turnstile and sign-up wording (T266, T52, T267, T268)
 - Choice:
   - Limits live in `src/config/rateLimits.ts` and are counted in Postgres (`rate_limit_hit`, fixed windows) because serverless instances share no memory:

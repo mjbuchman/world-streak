@@ -102,7 +102,7 @@ export function rulesSections(c: RulesConfig): RulesSection[] {
       heading: "Entries and the draw",
       paragraphs: [
         "Each game day within a cycle that you pass earns one entry, however many of its games you win.",
-        "When a cycle in which the goal was reached ends, one winner is drawn at random from all of that cycle's entries, so more entries mean better odds.",
+        "When a cycle in which the goal was reached ends, one winner is drawn at random by the database from all of that cycle's entries, with no person choosing, so more entries mean better odds.",
         "Accounts flagged for cheating, such as scripted play or more than one account per person, lose their entries.",
       ],
     },
