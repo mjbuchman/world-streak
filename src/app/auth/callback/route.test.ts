@@ -88,6 +88,26 @@ describe("GET /auth/callback", () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     expect(await callback("?code=abc")).toEqual({ status: 307, location: "http://localhost:3000/signin?error=oauth" });
     expect(m.updateUserById).toHaveBeenCalledTimes(1);
+    expect(m.signOut).toHaveBeenLastCalledWith({ scope: "local" });
     expect(m.landingPath).not.toHaveBeenCalled();
+  });
+
+  it("refuses the sign-in when the account cannot be marked secured", async () => {
+    m.exchangeCodeForSession.mockResolvedValueOnce({ data: { user: linkedUser }, error: null });
+    m.updateUserById.mockResolvedValueOnce({ data: { user: { id: "u1" } }, error: null });
+    m.updateUserById.mockResolvedValueOnce({ data: { user: null }, error: { message: "down" } });
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect(await callback("?code=abc")).toEqual({ status: 307, location: "http://localhost:3000/signin?error=oauth" });
+    expect(m.signOut).toHaveBeenLastCalledWith({ scope: "local" });
+    expect(m.landingPath).not.toHaveBeenCalled();
+  });
+
+  it("leaves an account alone once it was secured", async () => {
+    const securedUser = { ...linkedUser, app_metadata: { google_link_secured: true } };
+    m.exchangeCodeForSession.mockResolvedValueOnce({ data: { user: securedUser }, error: null });
+    m.landingPath.mockResolvedValueOnce("/");
+    expect(await callback("?code=abc")).toEqual({ status: 307, location: "http://localhost:3000/" });
+    expect(m.updateUserById).not.toHaveBeenCalled();
+    expect(m.signOut).not.toHaveBeenCalled();
   });
 });

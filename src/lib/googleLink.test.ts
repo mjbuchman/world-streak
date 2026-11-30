@@ -12,6 +12,12 @@ describe("needsLinkSecuring (T264, T265)", () => {
     expect(needsLinkSecuring({ identities: [identity("email"), identity("google")], app_metadata: { [LINK_SECURED_FLAG]: true } })).toBe(false);
   });
 
+  it("counts only a boolean true as secured", () => {
+    for (const flag of ["true", false]) {
+      expect(needsLinkSecuring({ identities: [identity("email"), identity("google")], app_metadata: { [LINK_SECURED_FLAG]: flag } })).toBe(true);
+    }
+  });
+
   it("is false for a Google-only account and for a password-only account", () => {
     expect(needsLinkSecuring({ identities: [identity("google")], app_metadata: {} })).toBe(false);
     expect(needsLinkSecuring({ identities: [identity("email")], app_metadata: {} })).toBe(false);

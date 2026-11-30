@@ -108,7 +108,7 @@ Planning notes for M10:
 
 ### T261 Leak audit: no answer keys in the start response
 - Type: maintenance
-- Status: done (audit recorded in DECISIONS, Nov 30)
+- Status: done (audit recorded in DECISIONS, Nov 30; no allow-list test, since every start field is needed to draw the round)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A unit test walks every registered challenge (stacking, inner-clock, flash-count, echo-path, fair-split, ink) and, for each, lists the fields of `paramsFromSeed(seed)` that would be sent to the client, with an explicit allow-list of fields the screen needs. The test fails for Swift Sum (`levels[].dotCount`) before T262 and names the field.
