@@ -5,14 +5,16 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Current status
 
 - Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
-- Active task: M10-g end-to-end and phone checks (T275).
+- Active task: none. M10 complete (Nov 30); waiting on the owner's play-test and confirmations. Then T276, T277.
 - Blocked tasks: none
 - Waiting on the human: M10 "please confirm" entries; Turnstile keys and `.env.example` lines (Turnstile, LOCAL_TOOLS); T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
-- Next: M10 maintainer check, then owner play-test.
+- Next: owner play-test of M10, then T276 and T277.
 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
+
+- 2026-11-30 M10-g, PR #221: e2e for the sign-in limit message and a phone sign-up then sign-in; the sign-in page's "Create an account" link grew to a 48 px tap target. Light review; CI passed first time. Maintainer proposals added as T276, T277.
 
 - 2026-11-30 M10-f, PR #220: clients lose execute on four helper functions (pinned by `function_grants.test.sql`); visitors and players see lineups only up to today (`may_see_day`); local tools off in production builds unless `LOCAL_TOOLS=1`; `npm audit fix` (3 moderate dev-only advisories left). Full review, approved first round; CI passed first time.
 

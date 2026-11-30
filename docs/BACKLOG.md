@@ -29,7 +29,7 @@ M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs 
 - M10-d. Prize draw in the database: T269, T270 (done Nov 30, #218)
 - M10-e. Security headers: T271 (done Nov 30, #219)
 - M10-f. Cleanup: T272, T273, T274 (done Nov 30, #220)
-- M10-g. End-to-end, phone checks and docs: T275 (light)
+- M10-g. End-to-end, phone checks and docs: T275 (done Nov 30, #221). M10 complete; maintainer proposals T276, T277.
 
 M9 New games: Bank Shot and Ink (planned Nov 22, 2026; approved Nov 24, all proposals as written; re-planned Nov 24 after the owner's MVP play-test: Bank Shot retuned, Arrow Flip dropped and replaced by the Stroop game Ink; the daily lineup stays 3 games, drawn from a pool of 7). The owner wants an MVP first: each game playable on its practice page only, then a stop for the owner's play-test before any registration, migration, cheat check or pool work.
 
@@ -258,7 +258,7 @@ Planning notes for M10:
 
 ### T275 M10 end-to-end and phone checks
 - Type: maintenance
-- Status: in-progress
+- Status: done (#221)
 - Depends on: T262, T265, T267, T52, T269, T271
 - Acceptance criteria:
   - [ ] Playwright tests: a Swift Sum daily run completes with round data fetched per round and no `dotCount` in the start response; sign-up then sign-in works with Turnstile unset; repeated bad sign-ins show the limit message; response headers are present.
