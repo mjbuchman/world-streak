@@ -1,34 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fakeSupabase, type FakeResult as Result } from "@/lib/testing/fakeSupabase";
-import { canDraw, drawCycle, markPaid, payoutDeadline, pickWinner, readDrawCycles, readWinners } from "./draw";
-
-describe("pickWinner", () => {
-  const entries = [
-    { userId: "A", tickets: 3 },
-    { userId: "B", tickets: 1 },
-  ];
-
-  it.each([
-    [0, "A"],
-    [1, "A"],
-    [2, "A"],
-    [3, "B"],
-  ])("maps ticket %i to %s", (index, winner) => {
-    expect(pickWinner(entries, () => index)).toBe(winner);
-  });
-
-  it("asks for a ticket among all of them", () => {
-    const randomInt = vi.fn(() => 0);
-    pickWinner(entries, randomInt);
-    expect(randomInt).toHaveBeenCalledExactlyOnceWith(4);
-  });
-
-  it("throws with no tickets, or a ticket out of range", () => {
-    expect(() => pickWinner([], () => 0)).toThrow("No tickets to draw from");
-    expect(() => pickWinner([{ userId: "A", tickets: 0 }], () => 0)).toThrow("No tickets to draw from");
-    expect(() => pickWinner(entries, () => 4)).toThrow("Ticket 4 is out of range");
-  });
-});
+import { canDraw, drawCycle, markPaid, payoutDeadline, readDrawCycles, readWinners } from "./draw";
 
 describe("canDraw", () => {
   const today = "2027-03-05";
@@ -52,65 +24,38 @@ const form = (cycle: string) => {
   data.set("cycle", cycle);
   return data;
 };
-const TICKETS: Result = {
-  data: [
-    { user_id: "A", tickets: 3 },
-    { user_id: "B", tickets: 1 },
-  ],
-  error: null,
-};
-
-describe("drawCycle", () => {
-  it("draws a ticket among the cycle's tickets and stores that player as the winner", async () => {
-    const { db, calls } = fakeDb([ADMIN, TICKETS, { data: "drawn", error: null }]);
-    expect(await drawCycle(db, form("1"), () => 3)).toEqual({ ok: true, message: "Cycle 1 drawn." });
-    expect(calls[1]).toEqual([["rpc", "admin_draw_tickets", { p_cycle: 1 }]]);
-    expect(calls[2]).toEqual([["rpc", "admin_record_winner", { p_cycle: 1, p_user: "B" }]]);
+describe("drawCycle (T269)", () => {
+  it("asks the database to draw the cycle; the app picks nothing", async () => {
+    const { db, calls } = fakeDb([ADMIN, { data: "drawn", error: null }]);
+    expect(await drawCycle(db, form("1"))).toEqual({ ok: true, message: "Cycle 1 drawn." });
+    expect(calls).toEqual([[["rpc", "is_admin"]], [["rpc", "admin_draw_winner", { p_cycle: 1 }]]]);
   });
 
   it("refuses anyone who is not an admin, before drawing", async () => {
-    const random = vi.fn(() => 0);
     const { db, calls } = fakeDb([{ data: false, error: null }]);
-    expect(await drawCycle(db, form("1"), random)).toEqual({ ok: false, message: "Only admins can draw a winner." });
+    expect(await drawCycle(db, form("1"))).toEqual({ ok: false, message: "Only admins can draw a winner." });
     expect(calls).toHaveLength(1);
-    expect(random).not.toHaveBeenCalled();
   });
 
   it.each(["", "zero", "0", "1.5"])("refuses the cycle %j", async (cycle) => {
     const { db, calls } = fakeDb([ADMIN]);
-    expect(await drawCycle(db, form(cycle), () => 0)).toEqual({ ok: false, message: "Unknown cycle." });
+    expect(await drawCycle(db, form(cycle))).toEqual({ ok: false, message: "Unknown cycle." });
     expect(calls).toHaveLength(1);
-  });
-
-  it("refuses a cycle with no tickets (not drawable, or no entries left)", async () => {
-    const { db, calls } = fakeDb([ADMIN, { data: [], error: null }]);
-    expect(await drawCycle(db, form("2"), () => 0)).toEqual({
-      ok: false,
-      message: "Cycle 2 cannot be drawn: it has not ended with the goal reached, or it has no entries left.",
-    });
-    expect(calls).toHaveLength(2);
   });
 
   it.each([
     ["already-drawn", "Cycle 1 already has a winner."],
     ["not-ready", "Cycle 1 cannot be drawn yet."],
-    ["not-entered", "The entries changed while drawing. Draw again."],
+    ["no-tickets", "Cycle 1 has no entries left to draw from."],
+    ["maybe", "Unexpected answer: maybe"],
   ])("reports %s", async (status, message) => {
-    const { db } = fakeDb([ADMIN, TICKETS, { data: status, error: null }]);
-    expect(await drawCycle(db, form("1"), () => 0)).toEqual({ ok: false, message });
-  });
-
-  it("says so when the database answers something it does not know", async () => {
-    const { db } = fakeDb([ADMIN, TICKETS, { data: "maybe", error: null }]);
-    expect(await drawCycle(db, form("1"), () => 0)).toEqual({ ok: false, message: "Unexpected answer: maybe" });
+    const { db } = fakeDb([ADMIN, { data: status, error: null }]);
+    expect(await drawCycle(db, form("1"))).toEqual({ ok: false, message });
   });
 
   it("throws on a database error", async () => {
-    await expect(drawCycle(fakeDb([ADMIN, { data: null, error: { message: "down" } }]).db, form("1"), () => 0)).rejects.toThrow(
-      "Ticket lookup failed: down",
-    );
-    await expect(drawCycle(fakeDb([ADMIN, TICKETS, { data: null, error: { message: "down" } }]).db, form("1"), () => 0)).rejects.toThrow(
-      "Recording the winner failed: down",
+    await expect(drawCycle(fakeDb([ADMIN, { data: null, error: { message: "down" } }]).db, form("1"))).rejects.toThrow(
+      "Drawing the winner failed: down",
     );
   });
 });
@@ -138,12 +83,16 @@ describe("payoutDeadline", () => {
 });
 
 describe("readWinners (T125)", () => {
-  it("maps each drawn cycle to its winner's email and verification", async () => {
-    const { db, calls } = fakeDb([{ data: [{ cycle_number: 1, email: "w@example.com", email_verified: false }], error: null }]);
-    expect(await readWinners(db)).toEqual(new Map([[1, { email: "w@example.com", verified: false }]]));
+  it("maps each drawn cycle to its winner's email, verification and draw audit (T270)", async () => {
+    const row = { cycle_number: 1, email: "w@example.com", email_verified: false, ticket_count: 6, ticket_index: 4 };
+    const { db, calls } = fakeDb([{ data: [row], error: null }]);
+    expect(await readWinners(db)).toEqual(
+      new Map([[1, { email: "w@example.com", verified: false, audit: { ticketCount: 6, ticketIndex: 4 } }]]),
+    );
     expect(calls[0]).toEqual([["rpc", "admin_cycle_winners"]]);
-    const noEmail = fakeDb([{ data: [{ cycle_number: 2, email: null, email_verified: false }], error: null }]);
-    expect((await readWinners(noEmail.db)).get(2)).toEqual({ email: "(no email)", verified: false });
+    // A cycle drawn before T269 stored no audit values.
+    const noEmail = fakeDb([{ data: [{ cycle_number: 2, email: null, email_verified: false, ticket_count: null, ticket_index: null }], error: null }]);
+    expect((await readWinners(noEmail.db)).get(2)).toEqual({ email: "(no email)", verified: false, audit: null });
     await expect(readWinners(fakeDb([{ data: null, error: { message: "down" } }]).db)).rejects.toThrow("Winner lookup failed: down");
   });
 });

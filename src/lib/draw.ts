@@ -1,6 +1,6 @@
-// The prize draw (T43): one ticket per drawable entry, one winner per won cycle. The app draws the
-// ticket with crypto.randomInt (passed in, so the choice is testable); the database checks the
-// cycle may be drawn and stores the winner once. Server only.
+// The prize draw (T43, T269): one ticket per drawable entry, one winner per won cycle. The
+// database draws the ticket and stores the winner once, so no app code can choose who wins.
+// Server only.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { PAYOUT_WITHIN_DAYS } from "@/config/prize";
@@ -11,19 +11,6 @@ import { addDays } from "@/lib/gameDay";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Db = SupabaseClient<Database>;
-
-/** The player holding ticket `randomInt(total)`, counting tickets in the order given. */
-export function pickWinner(entries: readonly { userId: string; tickets: number }[], randomInt: (max: number) => number): string {
-  const total = entries.reduce((sum, entry) => sum + entry.tickets, 0);
-  if (total <= 0) throw new Error("No tickets to draw from");
-  const drawn = randomInt(total);
-  let ticket = drawn;
-  for (const entry of entries) {
-    if (ticket < entry.tickets) return entry.userId;
-    ticket -= entry.tickets;
-  }
-  throw new Error(`Ticket ${drawn} is out of range`);
-}
 
 export type DrawCycle = {
   number: number;
@@ -59,7 +46,10 @@ export async function readDrawCycles(db: Pick<Db, "from">): Promise<DrawCycle[]>
 /** The winner must be paid by this game date (DESIGN.md: within 45 days of the cycle ending). */
 export const payoutDeadline = (endDate: string) => addDays(endDate, PAYOUT_WITHIN_DAYS);
 
-export type Winner = { email: string; verified: boolean };
+/** How many tickets the database drew from and which one won (0-based); null before T269. */
+export type DrawAudit = { ticketCount: number; ticketIndex: number };
+
+export type Winner = { email: string; verified: boolean; audit: DrawAudit | null };
 
 /** Each drawn cycle's winner, by cycle number (admins only; the database checks). */
 export async function readWinners(db: Pick<Db, "rpc">): Promise<Map<number, Winner>> {
@@ -68,8 +58,15 @@ export async function readWinners(db: Pick<Db, "rpc">): Promise<Map<number, Winn
   return new Map(
     data.map((row) => [
       dbInteger(row.cycle_number, "cycle_number"),
-      // An account need not have an email (auth allows phone sign-in); keep the row readable.
-      { email: row.email ?? "(no email)", verified: row.email_verified },
+      {
+        // An account need not have an email (auth allows phone sign-in); keep the row readable.
+        email: row.email ?? "(no email)",
+        verified: row.email_verified,
+        audit:
+          row.ticket_count === null || row.ticket_index === null
+            ? null
+            : { ticketCount: dbInteger(row.ticket_count, "ticket_count"), ticketIndex: dbInteger(row.ticket_index, "ticket_index") },
+      },
     ]),
   );
 }
@@ -96,30 +93,18 @@ const cycleSchema = z.coerce.number().int().positive();
 const STATUS_MESSAGES: Record<string, (cycle: number) => string> = {
   "already-drawn": (cycle) => `Cycle ${cycle} already has a winner.`,
   "not-ready": (cycle) => `Cycle ${cycle} cannot be drawn yet.`,
-  // A winner was flagged, or their entry removed, between listing the tickets and storing.
-  "not-entered": () => "The entries changed while drawing. Draw again.",
+  "no-tickets": (cycle) => `Cycle ${cycle} has no entries left to draw from.`,
 };
 
-/** Draws cycle `form.cycle` as the signed-in admin (their own client). */
-export async function drawCycle(db: Pick<Db, "rpc">, form: FormData, randomInt: (max: number) => number): Promise<EditState> {
+/** Has the database draw cycle `form.cycle`, as the signed-in admin (their own client). */
+export async function drawCycle(db: Pick<Db, "rpc">, form: FormData): Promise<EditState> {
   if (!(await isAdmin(db))) return refuse("Only admins can draw a winner.");
   const parsed = cycleSchema.safeParse(form.get("cycle") || undefined);
   if (!parsed.success) return refuse("Unknown cycle.");
   const cycle = parsed.data;
 
-  const tickets = await db.rpc("admin_draw_tickets", { p_cycle: cycle });
-  if (tickets.error) throw new Error(`Ticket lookup failed: ${tickets.error.message}`);
-  const entries = tickets.data.map((row) => ({
-    userId: row.user_id,
-    tickets: dbInteger(row.tickets, "tickets"),
-  }));
-  if (entries.length === 0) {
-    return refuse(`Cycle ${cycle} cannot be drawn: it has not ended with the goal reached, or it has no entries left.`);
-  }
-
-  const winner = pickWinner(entries, randomInt);
-  const recorded = await db.rpc("admin_record_winner", { p_cycle: cycle, p_user: winner });
-  if (recorded.error) throw new Error(`Recording the winner failed: ${recorded.error.message}`);
-  if (recorded.data === "drawn") return { ok: true, message: `Cycle ${cycle} drawn.` };
-  return refuse((STATUS_MESSAGES[recorded.data] ?? (() => `Unexpected answer: ${String(recorded.data)}`))(cycle));
+  const { data, error } = await db.rpc("admin_draw_winner", { p_cycle: cycle });
+  if (error) throw new Error(`Drawing the winner failed: ${error.message}`);
+  if (data === "drawn") return { ok: true, message: `Cycle ${cycle} drawn.` };
+  return refuse((STATUS_MESSAGES[data] ?? (() => `Unexpected answer: ${String(data)}`))(cycle));
 }

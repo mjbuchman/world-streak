@@ -34,7 +34,7 @@ describe("rulesSections", () => {
       "The prize is $200 per cycle",
       "the whole prize rolls over to the next cycle",
       "earns one entry",
-      "one winner is drawn at random from all of that cycle's entries",
+      "one winner is drawn at random by the database from all of that cycle's entries, with no person choosing",
       "lose their entries",
       "must verify their email address before payout",
       "paid within 45 days of the cycle ending",

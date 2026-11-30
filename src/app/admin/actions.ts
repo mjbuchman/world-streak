@@ -1,6 +1,5 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { saveGameDayEdit } from "@/lib/adminEdit";
 import { reviewFlag } from "@/lib/adminFlags";
@@ -38,9 +37,9 @@ export async function reviewFlagAction(_previous: EditState | null, form: FormDa
   return adminAction("/admin/flags", (db) => reviewFlag(db, form));
 }
 
-/** Draws one cycle's winner as the signed-in caller (T43), with a cryptographically random ticket. */
+/** Has the database draw one cycle's winner, as the signed-in caller (T43, T269). */
 export async function drawCycleAction(_previous: EditState | null, form: FormData): Promise<EditState> {
-  return adminAction("/admin/draw", (db) => drawCycle(db, form, (max) => randomInt(max)));
+  return adminAction("/admin/draw", (db) => drawCycle(db, form));
 }
 
 /** Marks a drawn cycle's prize paid, as the signed-in caller (T125). */

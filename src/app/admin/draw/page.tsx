@@ -30,6 +30,7 @@ function winnerCell(cycle: DrawCycle, winner: Winner | undefined) {
         verified: winner.verified,
         deadline: dayLabel(payoutDeadline(cycle.endDate)),
         paidOn: cycle.paidOn && dayLabel(cycle.paidOn),
+        audit: winner.audit,
       }}
     />
   );

@@ -14,7 +14,7 @@ afterEach(() => {
   markPaidAction.mockReset();
 });
 
-const winner = { cycle: 1, email: "w@example.com", verified: false, deadline: "Apr 15, 2027", paidOn: null };
+const winner = { cycle: 1, email: "w@example.com", verified: false, deadline: "Apr 15, 2027", paidOn: null, audit: null };
 
 describe("WinnerPayout", () => {
   it("shows the winner, that the email still needs verifying, and the payout deadline", () => {
@@ -31,6 +31,16 @@ describe("WinnerPayout", () => {
     await vi.waitFor(() => expect(markPaidAction).toHaveBeenCalledTimes(1));
     expect(Object.fromEntries(markPaidAction.mock.calls[0][1])).toEqual({ cycle: "1" });
     expect((await screen.findByRole("status")).textContent).toBe("Cycle 1 marked paid.");
+  });
+
+  it("shows the draw's audit values, counting tickets from 1 (T270)", () => {
+    render(<WinnerPayout winner={{ ...winner, audit: { ticketCount: 6, ticketIndex: 4 } }} />);
+    expect(screen.getByText("Drawn by the database: ticket 5 of 6.")).toBeTruthy();
+  });
+
+  it("shows no audit line for a cycle drawn before the database drew", () => {
+    render(<WinnerPayout winner={winner} />);
+    expect(screen.queryByText(/Drawn by the database/)).toBeNull();
   });
 
   it("once paid, says when and offers no button", () => {
