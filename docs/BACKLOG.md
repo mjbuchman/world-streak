@@ -28,7 +28,7 @@ M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs 
 - M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (done Nov 30, #217)
 - M10-d. Prize draw in the database: T269, T270 (done Nov 30, #218)
 - M10-e. Security headers: T271 (done Nov 30, #219)
-- M10-f. Cleanup: T272, T273 (full: migration, RLS), T274 (light)
+- M10-f. Cleanup: T272, T273, T274 (done Nov 30, #220)
 - M10-g. End-to-end, phone checks and docs: T275 (light)
 
 M9 New games: Bank Shot and Ink (planned Nov 22, 2026; approved Nov 24, all proposals as written; re-planned Nov 24 after the owner's MVP play-test: Bank Shot retuned, Arrow Flip dropped and replaced by the Stroop game Ink; the daily lineup stays 3 games, drawn from a pool of 7). The owner wants an MVP first: each game playable on its practice page only, then a stop for the owner's play-test before any registration, migration, cheat check or pool work.
@@ -226,7 +226,7 @@ Planning notes for M10:
 
 ### T272 Revoke unneeded function execute and pin the list
 - Type: infra
-- Status: in-progress
+- Status: done (#220)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration revokes execute from public, anon and authenticated on every public-schema function that clients do not call, including `check_rotation`, `check_pool`, `cycle_drawable`, `pass_targets_are_valid` and any other function created in `supabase/migrations/` without a revoke and grant pair (list them in the migration comment, found by grepping the migrations); functions the app calls through the user client keep their grants.
@@ -236,7 +236,7 @@ Planning notes for M10:
 
 ### T273 Hide future lineups from clients
 - Type: feature
-- Status: in-progress
+- Status: done (#220)
 - Depends on: T272
 - Acceptance criteria:
   - [ ] Before changing anything, list what the app and pages read: `/play` shows today's first game, practice and results pages use `lineup_for` and `game_day_games`; the notes in the task record what was found.
@@ -248,7 +248,7 @@ Planning notes for M10:
 
 ### T274 Second guard on local tools, and dependency review
 - Type: maintenance
-- Status: in-progress
+- Status: done (#220)
 - Depends on: none
 - Acceptance criteria:
   - [ ] `localToolsEnabled` also returns false when `NODE_ENV === "production"` unless `LOCAL_TOOLS=1` is set; the e2e setup (check how Playwright starts the app, production build or dev) sets the flag so e2e stays green. Unit tests for all four combinations of localhost URL and production and flag. `LOCAL_TOOLS` is listed in `.env.example` (or in `docs/NEEDS_HUMAN.md` if the permission blocks the edit).
@@ -258,13 +258,34 @@ Planning notes for M10:
 
 ### T275 M10 end-to-end and phone checks
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: T262, T265, T267, T52, T269, T271
 - Acceptance criteria:
   - [ ] Playwright tests: a Swift Sum daily run completes with round data fetched per round and no `dotCount` in the start response; sign-up then sign-in works with Turnstile unset; repeated bad sign-ins show the limit message; response headers are present.
   - [ ] A phone-size run (existing phone project) of sign-up, sign-in and one daily game passes.
   - [ ] `README.md` "Running the app" is updated if setup changed (Turnstile keys, `LOCAL_TOOLS`); `docs/NEEDS_HUMAN.md` lists the production steps (Supabase dashboard auth settings from T265, Turnstile keys, confirmations of each recorded decision).
 - Notes: Light review; docs touched here only if the earlier tasks did not already.
+- Done (Nov 30): the Swift Sum per-round criterion fell away with T262; the existing daily runs and `headers.spec.ts` cover the game and headers. Added the sign-in limit test and a phone sign-up then sign-in; the phone check found the sign-in page's "Create an account" link 22 px tall, now 48 px. The sign-up checkbox's inline "official rules" link stays a text link (inside the label).
+
+### T276 Document the M10 security setup (maintainer, end of M10)
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] README gets a short "Security" section: the enforced CSP in `src/config/securityHeaders.ts` and how to allow a new third-party origin; the rate limits in `src/config/rateLimits.ts`; Turnstile's optional keys and Cloudflare's test keys for trying it locally.
+  - [ ] A unit test (like `tests/docs/deployment.test.ts`) fails if an env var the app reads is missing from README or DEPLOYMENT; `.env.example` lines stay an owner request in NEEDS_HUMAN.
+  - [ ] `npm run verify` passes; no behaviour change.
+- Notes: Light review. README already mentions `LOCAL_TOOLS` and the Turnstile keys (T275).
+
+### T277 Check sign-in and sign-up guards for drift (maintainer, end of M10)
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] Compare the rate-limit, Turnstile and error steps in `src/lib/signin.ts` and `src/lib/signup.ts`; if they duplicate logic, move it into one helper both use. If the overlap is small, record that in the task and close it.
+  - [ ] Unit tests cover the limit reached exactly, a missing Turnstile token, a Turnstile failure (fails closed) and a missing client IP header.
+  - [ ] `npm run verify` passes; no behaviour change; coverage thresholds unchanged or higher.
+- Notes: Full review (auth).
 
 ## M9 New games: Bank Shot and Ink
 

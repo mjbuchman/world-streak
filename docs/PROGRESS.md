@@ -5,14 +5,16 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Current status
 
 - Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
-- Active task: M10-f cleanup (T272, T273, T274).
+- Active task: M10-g end-to-end and phone checks (T275).
 - Blocked tasks: none
-- Waiting on the human: M10 "please confirm" entries; Turnstile keys and `.env.example` lines; T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
-- Next: M10-g.
+- Waiting on the human: M10 "please confirm" entries; Turnstile keys and `.env.example` lines (Turnstile, LOCAL_TOOLS); T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
+- Next: M10 maintainer check, then owner play-test.
 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
+
+- 2026-11-30 M10-f, PR #220: clients lose execute on four helper functions (pinned by `function_grants.test.sql`); visitors and players see lineups only up to today (`may_see_day`); local tools off in production builds unless `LOCAL_TOOLS=1`; `npm audit fix` (3 moderate dev-only advisories left). Full review, approved first round; CI passed first time.
 
 - 2026-11-30 M10-e, PR #219: security headers on every route and an enforced CSP (inline scripts allowed, no eval outside dev). Light review. CI failed once: zod's first parse probes `new Function`, which the CSP reported; `src/instrumentation-client.ts` turns the probe off (`z.config({ jitless: true })`).
 

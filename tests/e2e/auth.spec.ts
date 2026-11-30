@@ -58,6 +58,19 @@ test("a wrong password and an unknown email get the same message", async ({ page
   expect(await hasSessionCookie(page)).toBe(false);
 });
 
+test("repeated bad sign-ins for one email hit the limit message (T267, T275)", async ({ page, accounts }) => {
+  const email = accounts.uniqueEmail();
+  const alert = page.getByRole("alert").filter({ hasText: /incorrect|Too many/ });
+  // SIGN_IN_PER_EMAIL allows 10 tries in 15 minutes; the eleventh is refused before Supabase.
+  for (let i = 0; i < 10; i++) {
+    await signInViaForm(page, email, "not-the-password");
+    await expect(alert).toHaveText("Email or password is incorrect");
+  }
+  await signInViaForm(page, email, "not-the-password");
+  await expect(alert).toHaveText("Too many attempts, try again in a few minutes.");
+  expect(await hasSessionCookie(page)).toBe(false);
+});
+
 test("the header offers sign-in to visitors on every page", async ({ page }) => {
   for (const path of ["/", "/signup", "/rules"]) {
     await page.goto(path);

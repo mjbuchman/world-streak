@@ -33,6 +33,10 @@
   color: var(--fs-color-text-muted);
 }
 
+/* A full-height tap target on phones (T275), as the header's links are. */
 .switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   font-weight: 700;
 }
