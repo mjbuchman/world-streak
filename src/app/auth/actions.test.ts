@@ -7,7 +7,21 @@ const m = vi.hoisted(() => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
+  ip: "203.0.113.7",
+  counts: new Map<string, number>(),
 }));
+
+// The database limiter, in memory: counts every call per key, refused ones included.
+vi.mock("@/lib/rateLimit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/rateLimit")>()),
+  withinLimit: vi.fn(async (key: string, limit: { max: number }) => {
+    const count = (m.counts.get(key) ?? 0) + 1;
+    m.counts.set(key, count);
+    return count <= limit.max;
+  }),
+}));
+vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": m.ip }) }));
 
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({
@@ -17,6 +31,10 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("@/lib/profiles", () => ({ landingPath: m.landingPath }));
 
+import { SIGN_IN_PER_EMAIL, SIGN_IN_PER_IP } from "@/config/rateLimits";
+import { TOO_MANY_ATTEMPTS } from "@/lib/forms";
+import { hashedKey } from "@/lib/rateLimit";
+import { WRONG_CREDENTIALS } from "@/lib/signin";
 import { signInAction, signOutAction } from "./actions";
 
 function form(email: string, password: string): FormData {
@@ -28,6 +46,8 @@ function form(email: string, password: string): FormData {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m.counts.clear();
+  m.ip = "203.0.113.7";
   m.signInWithPassword.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   m.landingPath.mockResolvedValue("/");
   m.signOut.mockResolvedValue({ error: null });
@@ -75,6 +95,43 @@ describe("signInAction", () => {
       expect(result).toMatchObject({ ok: false, message: "Something went wrong. Please try again." });
     },
   );
+});
+
+describe("signInAction rate limits (T267)", () => {
+  const attempt = (email: string) => signInAction(null, form(email, "wrong-pass"));
+  beforeEach(() => {
+    m.signInWithPassword.mockResolvedValue({ error: { code: "invalid_credentials" } });
+  });
+
+  it("refuses one email after its limit, even from a new address each time", async () => {
+    for (let i = 0; i < SIGN_IN_PER_EMAIL.max; i++) {
+      m.ip = `198.51.100.${i}`;
+      expect(await attempt("player@example.com")).toMatchObject({ message: WRONG_CREDENTIALS });
+    }
+    m.ip = "198.51.100.250";
+    expect(await attempt("Player@example.com")).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+    expect(m.signInWithPassword).toHaveBeenCalledTimes(SIGN_IN_PER_EMAIL.max);
+  });
+
+  it("gives the same refusal for an email with no account", async () => {
+    m.counts.set(hashedKey("sign-in:email", "nobody@example.com"), SIGN_IN_PER_EMAIL.max);
+    expect(await attempt("nobody@example.com")).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+  });
+
+  it("lets other emails from the same address through until the address's own limit", async () => {
+    for (let i = 0; i < SIGN_IN_PER_IP.max; i++) {
+      expect(await attempt(`player${i}@example.com`)).toMatchObject({ message: WRONG_CREDENTIALS });
+    }
+    expect(await attempt("fresh@example.com")).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+  });
+
+  it("keeps counting the address after a successful sign-in", async () => {
+    m.signInWithPassword.mockResolvedValueOnce({ data: { user: { id: "u1" } }, error: null });
+    await expect(signInAction(null, form("player@example.com", "secret-pass"))).rejects.toThrow("NEXT_REDIRECT");
+    expect(m.counts.get("sign-in:ip:203.0.113.7")).toBe(1);
+    await attempt("player@example.com");
+    expect(m.counts.get("sign-in:ip:203.0.113.7")).toBe(2);
+  });
 });
 
 describe("signOutAction", () => {

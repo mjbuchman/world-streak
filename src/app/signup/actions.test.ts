@@ -9,7 +9,11 @@ const m = vi.hoisted(() => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
+  // The database limiter, in memory: counts every call per key.
+  counts: new Map<string, number>(),
+  rpc: vi.fn(),
 }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }) }));
 
 const createAdmin = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: createAdmin }));
@@ -18,6 +22,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 
+import { TOO_MANY_ATTEMPTS } from "@/lib/forms";
+import { CAPTCHA_FAILED } from "@/lib/signup";
 import { signUpAction } from "./actions";
 
 function form(overrides: Record<string, string> = {}): FormData {
@@ -45,12 +51,46 @@ beforeEach(() => {
   createAdmin.mockReturnValue({
     auth: { admin: { createUser: m.createUser, deleteUser: m.deleteUser } },
     from: m.from,
+    rpc: m.rpc,
+  });
+  m.counts.clear();
+  m.rpc.mockImplementation(async (_name: string, args: { p_key: string; p_max: number }) => {
+    const count = (m.counts.get(args.p_key) ?? 0) + 1;
+    m.counts.set(args.p_key, count);
+    return { data: count <= args.p_max, error: null };
   });
   m.createUser.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
   m.from.mockReturnValue({ insert: m.insert });
   m.insert.mockResolvedValue({ error: null });
   m.signInWithPassword.mockResolvedValue({ error: null });
   m.deleteUser.mockResolvedValue({ error: null });
+});
+
+describe("signUpAction abuse protection (T52)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("refuses the 6th sign-up from one address within the hour, before creating anything", async () => {
+    for (let i = 0; i < 5; i++) {
+      await expect(signUpAction(null, form({ email: `p${i}@example.com` }))).rejects.toThrow("NEXT_REDIRECT /");
+    }
+    expect(await signUpAction(null, form({ email: "p6@example.com" }))).toMatchObject({ ok: false, message: TOO_MANY_ATTEMPTS });
+    expect(m.createUser).toHaveBeenCalledTimes(5);
+    expect(m.rpc).toHaveBeenLastCalledWith("rate_limit_hit", { p_key: "sign-up:ip:203.0.113.7", p_max: 5, p_window_seconds: 3600 });
+  });
+
+  it("refuses a bad CAPTCHA token when Turnstile is on, and accepts a good one", async () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const verify = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      const token = (init?.body as URLSearchParams).get("response");
+      return { ok: true, json: async () => ({ success: token === "good" }) } as Response;
+    });
+    expect(await signUpAction(null, form({ "cf-turnstile-response": "bad" }))).toMatchObject({ message: CAPTCHA_FAILED });
+    expect(m.createUser).not.toHaveBeenCalled();
+    await expect(signUpAction(null, form({ "cf-turnstile-response": "good" }))).rejects.toThrow("NEXT_REDIRECT /");
+    expect(verify).toHaveBeenCalledTimes(2);
+    verify.mockRestore();
+  });
 });
 
 describe("signUpAction", () => {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collectFieldErrors, emailSchema, GENERIC_ERROR, readFields, textValue } from "@/lib/forms";
+import { collectFieldErrors, emailSchema, GENERIC_ERROR, readFields, TOO_MANY_ATTEMPTS, textValue } from "@/lib/forms";
 
 /** Deliberately the same message for an unknown email and a wrong password. */
 export const WRONG_CREDENTIALS = "Email or password is incorrect";
@@ -22,6 +22,8 @@ export const SIGN_IN_FAILED = GENERIC_ERROR;
 export const EMAIL_NOT_CONFIRMED = "Confirm your email first: open the link we sent you, then sign in.";
 
 export type SignInDeps = {
+  /** Counts this attempt against the rate limits; false when one is exceeded. */
+  allow(email: string): Promise<boolean>;
   /** Signs in and stores the session. */
   authenticate(email: string, password: string): Promise<"ok" | "invalid-credentials" | "email-not-confirmed" | "error">;
 };
@@ -33,6 +35,7 @@ export async function signIn(formData: FormData, deps: SignInDeps): Promise<Sign
   if (!parsed.success) return { ok: false, fieldErrors: collectFieldErrors<Field>(parsed.error.issues), values };
 
   const { email, password } = parsed.data;
+  if (!(await deps.allow(email))) return { ok: false, message: TOO_MANY_ATTEMPTS, values };
   const outcome = await deps.authenticate(email, password);
   if (outcome === "invalid-credentials") return { ok: false, message: WRONG_CREDENTIALS, values };
   if (outcome === "email-not-confirmed") return { ok: false, message: EMAIL_NOT_CONFIRMED, values };

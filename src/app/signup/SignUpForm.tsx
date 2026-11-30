@@ -4,6 +4,7 @@ import { type ChangeEvent, type FormEvent, useActionState, useLayoutEffect, useR
 import { BirthDateInput, CountrySelect, RulesAgreement } from "@/components/form/EligibilityFields";
 import { Field, TextInput } from "@/components/form/Field";
 import { FormAlert, SubmitButton } from "@/components/form/FormParts";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { MIN_PASSWORD_LENGTH, PASSWORD_MISMATCH } from "@/lib/passwords";
 import type { SignUpState } from "@/lib/signup";
 import { signUpAction } from "./actions";
@@ -20,7 +21,8 @@ function readPasswords(form: HTMLFormElement): Passwords {
   return { password: value("password"), confirm: value("confirmPassword") };
 }
 
-export function SignUpForm() {
+/** `turnstileSiteKey` is set only when the CAPTCHA is on (T52). */
+export function SignUpForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   const [state, formAction, pending] = useActionState<SignUpState | null, FormData>(signUpAction, null);
   // What was in the password fields at the last submit, so a failed submit keeps them. Held in a
   // ref and written straight back to the inputs: never echoed by the server, and never put in
@@ -101,6 +103,7 @@ export function SignUpForm() {
       <BirthDateInput error={errors.birthDate} defaultValue={values?.birthDate} />
       <CountrySelect error={errors.country} defaultValue={values?.country} />
       <RulesAgreement error={errors.agree} />
+      {turnstileSiteKey && <TurnstileWidget siteKey={turnstileSiteKey} resetKey={failed} />}
 
       <SubmitButton pending={pending} label="Create account" />
     </form>

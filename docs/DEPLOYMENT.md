@@ -53,6 +53,8 @@ In **Authentication**:
 | `NEXT_PUBLIC_ADS_ENABLED` | `false` until section 8 | No |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Empty until section 8 (`ca-pub-…`) | No |
 | `NEXT_PUBLIC_ADS_PLACEHOLDER` | Optional; leave unset (development only: grey boxes where ads go, never shown in production) | No |
+| `TURNSTILE_SITE_KEY` | The site key of a free Cloudflare Turnstile widget for your domain; empty turns the sign-up CAPTCHA off | No |
+| `TURNSTILE_SECRET_KEY` | The same widget's secret key; both must be set for the CAPTCHA to run | **Yes**: server only |
 
 These are the names in `.env.example` and the ones the app reads; a unit test (`tests/docs/deployment.test.ts`) fails if a new one is added without appearing here.
 

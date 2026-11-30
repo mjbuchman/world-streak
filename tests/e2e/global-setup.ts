@@ -1,5 +1,6 @@
 import { chromium, type FullConfig, type Page } from "@playwright/test";
 import { gameDateAt } from "../../src/lib/gameDay";
+import { uniqueClientIp } from "./support/fixtures";
 import { E2E_PASSWORD, gotoReady, signUpViaForm, submitAndWait } from "./support/pages";
 import { adminClient, deleteUsersByEmail } from "./support/supabase";
 
@@ -85,7 +86,7 @@ async function warmUp(config: FullConfig): Promise<void> {
   const browser = await chromium.launch();
   const email = `e2e-warmup-${Date.now()}@example.com`;
   try {
-    const page = await browser.newPage({ baseURL });
+    const page = await browser.newPage({ baseURL, extraHTTPHeaders: { "x-forwarded-for": uniqueClientIp() } });
     // A cold first compile can take a while; the tests' own waits stay as they are.
     page.setDefaultTimeout(120_000);
     await warm(page, VISITOR_PATHS);

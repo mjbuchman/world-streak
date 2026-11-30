@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { refusalMessage } from "@/lib/eligibility";
 import { type EligibilityField, validateEligibilityFields } from "@/lib/eligibilityFields";
-import { collectFieldErrors, emailSchema, GENERIC_ERROR, readFields, textValue } from "@/lib/forms";
+import { collectFieldErrors, emailSchema, GENERIC_ERROR, readFields, TOO_MANY_ATTEMPTS, textValue } from "@/lib/forms";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, PASSWORD_MISMATCH } from "@/lib/passwords";
+
+export const CAPTCHA_FAILED = "We couldn't check that you're human. Please try again.";
 
 const accountSchema = z.object({
   email: emailSchema,
@@ -23,6 +25,8 @@ export type SignUpState =
 export type SignUpDeps = {
   /** Today's date (`YYYY-MM-DD`) for the age check. */
   today: string;
+  /** Rate limit and CAPTCHA, checked only for a valid form, before any account exists. */
+  admit(): Promise<"ok" | "rate-limited" | "captcha-failed">;
   createUser(email: string, password: string): Promise<{ userId: string } | { error: "email-taken" | "unknown" }>;
   createProfile(profile: { userId: string; birthDate: string; country: string }): Promise<boolean>;
   deleteUser(userId: string): Promise<void>;
@@ -54,6 +58,10 @@ export async function signUp(formData: FormData, deps: SignUpDeps): Promise<Sign
 
   if (!account.success || mismatch || eligibility.status === "invalid") return { ok: false, fieldErrors, values };
   if (eligibility.status === "refused") return { ok: false, message: refusalMessage(), values };
+
+  const admission = await deps.admit();
+  if (admission === "rate-limited") return { ok: false, message: TOO_MANY_ATTEMPTS, values };
+  if (admission === "captcha-failed") return { ok: false, message: CAPTCHA_FAILED, values };
 
   const { email, password } = account.data;
   const { birthDate, country } = eligibility.data;

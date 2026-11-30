@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { refusalMessage } from "./eligibility";
-import { type SignUpDeps, signUp } from "./signup";
+import { TOO_MANY_ATTEMPTS } from "./forms";
+import { CAPTCHA_FAILED, type SignUpDeps, signUp } from "./signup";
 
 const TODAY = "2026-11-07";
 
@@ -22,6 +23,7 @@ function validForm(overrides: Record<string, string | null> = {}): FormData {
 function fakeDeps(): SignUpDeps & { [K in keyof Omit<SignUpDeps, "today">]: ReturnType<typeof vi.fn> } {
   return {
     today: TODAY,
+    admit: vi.fn(async () => "ok" as const),
     createUser: vi.fn(async () => ({ userId: "user-1" })),
     createProfile: vi.fn(async () => true),
     deleteUser: vi.fn(async () => {}),
@@ -43,6 +45,25 @@ function expectNoAccountCreated() {
 describe("refusalMessage", () => {
   it("names the game, region and age from config", () => {
     expect(refusalMessage()).toBe("Sorry, World Streak is open only to US residents aged 18 or over.");
+  });
+});
+
+describe("signUp abuse checks (T52)", () => {
+  it("refuses with a plain message, and creates nothing, when the rate limit is reached", async () => {
+    deps.admit.mockResolvedValueOnce("rate-limited");
+    expect(await signUp(validForm(), deps)).toMatchObject({ ok: false, message: TOO_MANY_ATTEMPTS });
+    expectNoAccountCreated();
+  });
+
+  it("refuses when the CAPTCHA check fails", async () => {
+    deps.admit.mockResolvedValueOnce("captcha-failed");
+    expect(await signUp(validForm(), deps)).toMatchObject({ ok: false, message: CAPTCHA_FAILED });
+    expectNoAccountCreated();
+  });
+
+  it("does not count an invalid form against the limit", async () => {
+    await signUp(validForm({ email: "not-an-email" }), deps);
+    expect(deps.admit).not.toHaveBeenCalled();
   });
 });
 

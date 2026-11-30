@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TOO_MANY_ATTEMPTS } from "@/lib/forms";
 import type { SignInState } from "@/lib/signin";
 
 const signInAction = vi.hoisted(() => vi.fn<(previous: SignInState | null, form: FormData) => Promise<SignInState>>());
@@ -43,6 +44,12 @@ describe("SignInForm", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Email or password is incorrect");
     expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("a@example.com");
     expect(screen.getByLabelText<HTMLInputElement>("Password").value).toBe("");
+  });
+
+  it("shows the rate-limit message (T267)", async () => {
+    signInAction.mockResolvedValue({ ok: false, message: TOO_MANY_ATTEMPTS, values: { email: "a@example.com" } });
+    await submit("a@example.com", "secret-pass");
+    expect((await screen.findByRole("alert")).textContent).toBe("Too many attempts, try again in a few minutes.");
   });
 
   it("shows field errors next to their fields", async () => {

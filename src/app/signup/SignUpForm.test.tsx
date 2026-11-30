@@ -32,6 +32,27 @@ async function fillAndSubmit({ confirm = "secret-password" } = {}) {
   return user;
 }
 
+describe("SignUpForm CAPTCHA (T52)", () => {
+  it("shows the Turnstile widget only when a site key is given", () => {
+    render(<SignUpForm />);
+    expect(screen.queryByTestId("turnstile")).toBeNull();
+    cleanup();
+    render(<SignUpForm turnstileSiteKey="site-key" />);
+    expect(screen.getByTestId("turnstile").getAttribute("data-sitekey")).toBe("site-key");
+  });
+
+  it("asks the widget for a fresh token after a refused submit", async () => {
+    const reset = vi.fn();
+    window.turnstile = { reset };
+    signUpAction.mockResolvedValue({ ok: false, message: "Too many attempts, try again in a few minutes.", values });
+    const user = userEvent.setup();
+    render(<SignUpForm turnstileSiteKey="site-key" />);
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await vi.waitFor(() => expect(reset).toHaveBeenCalledTimes(1));
+    delete window.turnstile;
+  });
+});
+
 describe("SignUpForm", () => {
   it("starts with no country selected and links the rules", () => {
     render(<SignUpForm />);

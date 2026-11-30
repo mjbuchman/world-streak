@@ -24,7 +24,7 @@ One branch, review round and PR per batch, in this order (dependencies still app
 M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs before any other open work):
 
 - M10-a. Answer leaks and timing signal: T261, T262, T263 (done Nov 30: audit only; T262 and T263 dropped, see DECISIONS)
-- M10-b. Pre-account takeover: T264, T265 (full: auth)
+- M10-b. Pre-account takeover: T264, T265 (done Nov 30, #216)
 - M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (full: migration, auth; T268 is light)
 - M10-d. Prize draw in the database: T269, T270 (full: migration)
 - M10-e. Security headers: T271 (light)
@@ -138,7 +138,7 @@ Planning notes for M10:
 
 ### T264 Reproduce the pre-account takeover
 - Type: maintenance
-- Status: in-progress
+- Status: done (#216)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A test against local Supabase (pgTAP, or a Vitest integration test that runs only when the local stack is up; use whichever the repo already has) creates a password user through the same call as `src/app/signup/actions.ts` (`auth.admin.createUser` with `email_confirm: true`), then simulates a Google sign-in with the same verified email, and asserts the Google identity is linked into the attacker's account. If GoTrue cannot be driven this way locally, record why in the test file and use a unit-level assertion on the sign-up call arguments instead.
@@ -147,7 +147,7 @@ Planning notes for M10:
 
 ### T265 Fix the pre-account takeover without email confirmation
 - Type: feature
-- Status: in-progress
+- Status: done (#216)
 - Depends on: T264
 - Acceptance criteria:
   - [ ] The attack in T264 no longer yields access: after the fix, a victim who signs in with Google gets an account the attacker's password cannot open. Candidate designs for the builder to evaluate, in this order: (a) create password users with `email_confirm: false` while keeping password sign-in working with confirmation off (GoTrue does not auto-link into unverified identities); (b) in `src/app/auth/callback/route.ts`, detect a Google sign-in whose account already has an email (password) identity and remove that identity or force a password reset before continuing. Pick the smallest that passes the T264 test.
@@ -157,7 +157,7 @@ Planning notes for M10:
 
 ### T266 Postgres-backed rate limiter
 - Type: infra
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `rate_limits` (key, window start, count) with row-level security enabled and no client policies, and a security-definer `rate_limit_hit(key text, max int, window_seconds int)` returning whether the call is allowed; execute is revoked from public, anon and authenticated and granted to `service_role` only. pgTAP tests: allowed up to max, the next refused, allowed again after the window, anon and authenticated cannot call it or read the table, old rows are pruned by the function.
@@ -167,7 +167,7 @@ Planning notes for M10:
 
 ### T52 Sign-up abuse protection
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: T05, T266
 - Acceptance criteria:
   - [ ] The sign-up action is rate-limited per client IP (default at most 5 sign-ups per IP per hour, a config constant) through the T266 limiter, with a unit test that the 6th attempt is refused with a plain message.
@@ -178,7 +178,7 @@ Planning notes for M10:
 
 ### T267 Sign-in rate limits
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T266
 - Acceptance criteria:
   - [ ] Password sign-in (`src/app/auth/actions.ts`) is limited per client IP and per lowercased email via the T266 limiter, before calling Supabase. Unit tests: the Nth+1 attempt for one email is refused with a plain "Too many attempts, try again in a few minutes" message even from different IPs; a different email from the same IP is unaffected until the IP limit; a successful sign-in does not reset the IP counter.
@@ -188,7 +188,7 @@ Planning notes for M10:
 
 ### T268 Account enumeration decision
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: T52
 - Acceptance criteria:
   - [ ] Decision recorded in `docs/DECISIONS.md`: keep "An account with this email already exists" (with email confirmation off there is no clean enumeration-free sign-up), relying on the T52 and T267 rate limits. A "please confirm" entry is in `docs/NEEDS_HUMAN.md`.
