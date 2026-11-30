@@ -12,6 +12,15 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-11-30 — Security headers and an enforced CSP with inline scripts (T271)
+- Choice:
+  - Every route sends X-Frame-Options, nosniff, Referrer-Policy, a Permissions-Policy and an enforced Content-Security-Policy (`src/config/securityHeaders.ts`).
+  - `script-src` keeps `'unsafe-inline'` (and `'unsafe-eval'` on the dev server only), so the CSP is enforced rather than report-only. Framing, plugins, base tags, form targets and the hosts for scripts, frames and requests are all locked down.
+  - AdSense and Turnstile hosts are allowed ahead of use.
+- Reason: Next.js streams pages as inline scripts. Removing `'unsafe-inline'` needs a per-request nonce, which makes every page dynamic. Report-only would drop `frame-ancestors` and the other protections.
+- Follow-up: a nonce-based `script-src`, if the owner wants it.
+- Confirmed by human: pending (NEEDS_HUMAN)
+
 ### 2026-11-30 — The database draws the winner (T269, T270)
 - Choice:
   - `admin_draw_winner(cycle)` counts the cycle's drawable entries, picks one with `pgcrypto` random bytes and rejection sampling (no modulo bias), and stores the winner with the ticket count and 0-based index.
