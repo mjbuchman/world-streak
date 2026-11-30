@@ -4,15 +4,20 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 ## Current status
 
-- Milestone: M9, one new game. Confusing Colors (`ink`) is the only one shipped (Arrow Flip and Bank Shot dropped); the owner started phase 2 on Nov 27.
-- Active task: none. M9 play-test passed Nov 27: Confusing Colors looks good; pool of 6, 3 games a day.
+- Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
+- Active task: M10-c rate limits (T266, T52, T267, T268).
 - Blocked tasks: none
-- Waiting on the human: the Confusing Colors DESIGN.md update; updating DESIGN.md for M6 to M8; T45 AdSense; T52 Turnstile keys; deployment (docs/DEPLOYMENT.md, then T128); `.env.example` lines. See docs/NEEDS_HUMAN.md.
-- Next: no eligible tasks; only owner-blocked work remains (T45, T52, T128).
+- Waiting on the human: M10 "please confirm" entries; Turnstile keys and `.env.example` lines; T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
+- Next: M10-d to M10-g.
 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
+
+- 2026-11-30 M10-a and M10-b, PR #216:
+  - T261 audit: the start response must carry what is drawn, so T262 and T263 were dropped (late inputs already get a 422).
+  - T264/T265: a Google sign-in into an account that has a password replaces the password, ends other sessions, and marks the account.
+  - Full review, approved (test reviewer in round 2).
 
 - 2026-11-27 T259, T260 done, PR #212: e2e race test accepts a legitimate start of game 2, admin sign-in waits 15 s, streak history reads yesterday's lineup from the DB (it broke on a second local run); full local e2e green 3 times in a row. `newGames.ts` removed; a Vitest check guards the pool-update copy in lineups.test.sql.
 

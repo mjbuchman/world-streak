@@ -4,6 +4,7 @@ import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { PageShell } from "@/components/ui/PageShell";
 import { Surface } from "@/components/ui/Surface";
 import { eligibilitySummary } from "@/lib/eligibility";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { SignUpForm } from "./SignUpForm";
 import styles from "@/app/auth/authPage.module.css";
 
@@ -18,7 +19,7 @@ export default function SignUpPage() {
       <Surface>
         <GoogleSignInButton />
         <p className={styles.divider}>or use your email</p>
-        <SignUpForm />
+        <SignUpForm turnstileSiteKey={turnstileSiteKey()} />
       </Surface>
       <p className={styles.switch}>
         Already have an account? <Link href="/signin">Sign in</Link>

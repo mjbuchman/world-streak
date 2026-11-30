@@ -12,6 +12,20 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-11-30 — Rate limits, Turnstile and sign-up wording (T266, T52, T267, T268)
+- Choice:
+  - Limits live in `src/config/rateLimits.ts` and are counted in Postgres (`rate_limit_hit`, fixed windows) because serverless instances share no memory:
+    - 5 sign-ups per IP per hour.
+    - 30 password sign-ins per IP per 15 minutes.
+    - 10 per email per 15 minutes; email keys are stored as SHA-256 hashes.
+  - Refused calls count too. A database error refuses the request (fails closed).
+  - Turnstile protects sign-up only when `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are both set; otherwise it is skipped with a warning.
+  - Sign-up keeps saying "An account with this email already exists" (T268). With email confirmation off there is no enumeration-free sign-up, so the rate limits are the defence.
+  - Sign-in keeps one message for an unknown email and a wrong password, and the rate-limit message is the same for both.
+- Reason: Supabase's own limits see only the server's address. The IP comes from the first `x-forwarded-for` entry, which Vercel sets to the real caller. Behind anything else a caller can forge it, so this is trusted only on Vercel. e2e tests send a made-up address per test.
+- How to change it later: edit the constants. To turn on the CAPTCHA, set both Turnstile keys.
+- Confirmed by human: pending
+
 ### 2026-11-30 — Pre-account takeover: Google sign-in locks out the password (T264, T265)
 - Choice: when a Google sign-in lands in an account that also has an email and password identity (`src/lib/googleLink.ts`), the auth callback replaces the password with a random one nobody sees, ends every other session, then marks the account (`app_metadata.google_link_secured`). If any step fails, the sign-in is refused and retried at the next one. A player who signed up with a password and later uses Google with the same email signs in with Google from then on.
 - Reason: Supabase links a verified Google identity into the existing account with that email (`DetermineAccountLinking`, supabase/auth). With email confirmation off (DESIGN.md, Decided), anyone can make that account first with a stranger's email. Creating password users unconfirmed (design a) would make GoTrue drop the password on linking, but it also refuses password sign-in for unconfirmed users ("Email not confirmed", `token.go`), so it would break sign-up. A Google sign-in cannot be driven against local Supabase without Google's keys, so T264's proof is a unit test of the account shape (`googleLink.test.ts`) and the callback test. Sign-up still creates password users confirmed (`signup/actions.test.ts`, "email_confirm: true"). Residual risk: the attacker's access token lives until it expires (its session is revoked, and server routes check it with `getUser`). If the player abandons Google sign-in after Supabase links the account but before our callback runs, the password works until their next Google sign-in.

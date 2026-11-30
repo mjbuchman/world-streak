@@ -7,10 +7,23 @@ type Accounts = {
 };
 
 /**
+ * A made-up caller address. The app rate-limits sign-ups and sign-ins per x-forwarded-for
+ * address (T266), so each test acts as its own caller, as real players do.
+ */
+export function uniqueClientIp(): string {
+  const part = () => Math.floor(Math.random() * 256);
+  return `10.${part()}.${part()}.${part()}`;
+}
+
+/**
  * Playwright `test` with an `accounts` fixture. Its teardown runs after every test, including
  * failed ones, so test accounts never pile up in the local database.
  */
 export const test = base.extend<{ accounts: Accounts }>({
+  context: async ({ context }, provide) => {
+    await context.setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
+    await provide(context);
+  },
   // The second parameter is Playwright's "use"; named "provide" so the React hooks lint rule
   // does not mistake it for a React hook.
   accounts: async ({}, provide) => {

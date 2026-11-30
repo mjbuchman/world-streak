@@ -1,11 +1,16 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { SIGN_UP_PER_IP } from "@/config/rateLimits";
 import { eligibilityToday } from "@/lib/dates";
+import { textValue } from "@/lib/forms";
 import { insertProfile } from "@/lib/profiles";
+import { clientIp, withinLimit } from "@/lib/rateLimit";
 import { type SignUpState, signUp } from "@/lib/signup";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { TURNSTILE_TOKEN_FIELD, verifyTurnstile } from "@/lib/turnstile";
 
 // Public by design: this action creates the account, so there is no session to check yet.
 // All input is validated by signUp before anything is written.
@@ -14,8 +19,14 @@ export async function signUpAction(_previous: SignUpState | null, formData: Form
   let adminClient: ReturnType<typeof createSupabaseAdminClient> | undefined;
   const admin = () => (adminClient ??= createSupabaseAdminClient());
 
+  const ip = clientIp(await headers());
   const result = await signUp(formData, {
     today: eligibilityToday(new Date()),
+    async admit() {
+      if (!(await withinLimit(`sign-up:ip:${ip}`, SIGN_UP_PER_IP))) return "rate-limited";
+      const token = textValue(formData.get(TURNSTILE_TOKEN_FIELD)) || null;
+      return (await verifyTurnstile(token, ip)) === "failed" ? "captcha-failed" : "ok";
+    },
     async createUser(email, password) {
       // email_confirm: email confirmation is off for the MVP (DESIGN.md, Auth).
       const { data, error } = await admin().auth.admin.createUser({ email, password, email_confirm: true });

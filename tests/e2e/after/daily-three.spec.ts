@@ -5,7 +5,7 @@ import { BUTTON_ORDER } from "../../../src/challenges/ink/input";
 import { METER_CACHE_SECONDS } from "../../../src/config/meter";
 import { check } from "../../../src/lib/devData";
 import { gameDateAt } from "../../../src/lib/gameDay";
-import { expect, test } from "../support/fixtures";
+import { expect, test, uniqueClientIp } from "../support/fixtures";
 import { gotoReady, signUpViaForm } from "../support/pages";
 import { adminClient } from "../support/supabase";
 
@@ -259,8 +259,9 @@ test("ten players' starts: Swift Sum counts of 10 to 25 that vary, and Trail Tra
       if (challengeType === "flash-count") counts.push(params.levels.map((level: { dotCount: number }) => level.dotCount));
       if (challengeType === "echo-path") paths.push(params.path);
     }
-    // The next player signs up in the same browser.
+    // The next player signs up in the same browser, from their own address (sign-ups are limited per IP, T52).
     await page.context().clearCookies();
+    await page.context().setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
   }
   expect(counts).toHaveLength(10);
   expect(counts.flat().every((count) => count >= 10 && count <= 25)).toBe(true);

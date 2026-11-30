@@ -13,6 +13,9 @@ export function readFields<N extends string>(formData: FormData, names: readonly
 /** For failures the player cannot fix (outages, rate limits): never blames their input. */
 export const GENERIC_ERROR = "Something went wrong. Please try again.";
 
+/** Shown when a rate limit refuses a form, the same whether or not the email has an account (T267). */
+export const TOO_MANY_ATTEMPTS = "Too many attempts, try again in a few minutes.";
+
 /** A form value as text: strings pass through, anything else (missing, File) becomes "". */
 export function textValue(value: unknown): string {
   return typeof value === "string" ? value : "";

@@ -273,6 +273,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "count": number,"expires_at": string,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count": number,"expires_at": string,"key": string,"window_start": string
+                  }
+                  Update: {
+                    "count"?: number,"expires_at"?: string,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"streak_runs": {
                   Row: {
                     "end_date": string | null,"id": number,"length": number,"start_date": string
@@ -416,6 +430,9 @@ isOneToOne: false
                            },
 "prepare_next_cycle":
 { Args: { "d": string }; Returns: undefined
+                           },
+"rate_limit_hit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
 "record_attempt_result":
 { Args: { "p_attempt_id": string,"p_inputs": Json,"p_passed": boolean,"p_score": number }; Returns: string

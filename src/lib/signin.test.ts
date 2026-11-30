@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { TOO_MANY_ATTEMPTS } from "./forms";
 import { EMAIL_NOT_CONFIRMED, SIGN_IN_FAILED, WRONG_CREDENTIALS, type SignInDeps, signIn } from "./signin";
 
 function form(fields: Record<string, string>): FormData {
@@ -8,10 +9,33 @@ function form(fields: Record<string, string>): FormData {
 }
 
 const answering = (outcome: Awaited<ReturnType<SignInDeps["authenticate"]>>) => ({
+  allow: vi.fn(async () => true),
   authenticate: vi.fn(async () => outcome),
 });
 
 describe("signIn", () => {
+  it("checks the rate limit for the normalised email, then refuses without trying the password (T267)", async () => {
+    const deps = { ...answering("ok"), allow: vi.fn(async () => false) };
+    const result = await signIn(form({ email: " Player@Example.COM", password: "secret-pass" }), deps);
+    expect(result).toEqual({ ok: false, message: TOO_MANY_ATTEMPTS, values: { email: " Player@Example.COM" } });
+    expect(deps.allow).toHaveBeenCalledWith("player@example.com");
+    expect(deps.authenticate).not.toHaveBeenCalled();
+  });
+
+  it("does not count an invalid form against the limit", async () => {
+    const deps = answering("ok");
+    await signIn(form({ email: "not-an-email", password: "" }), deps);
+    expect(deps.allow).not.toHaveBeenCalled();
+  });
+
+  it("never says whether the email has an account: one message for both (T268)", async () => {
+    const unknown = await signIn(form({ email: "nobody@example.com", password: "x" }), answering("invalid-credentials"));
+    const wrong = await signIn(form({ email: "player@example.com", password: "x" }), answering("invalid-credentials"));
+    expect(unknown).toMatchObject({ message: WRONG_CREDENTIALS });
+    expect(wrong).toMatchObject({ message: WRONG_CREDENTIALS });
+    expect(WRONG_CREDENTIALS).not.toMatch(/exist|account|registered|found/i);
+  });
+
   it("signs in with a trimmed, lower-cased email", async () => {
     const deps = answering("ok");
     const result = await signIn(form({ email: "  Player@Example.COM ", password: "secret-pass" }), deps);

@@ -12,6 +12,28 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Please confirm: rate limits and sign-up wording (M10, T266, T52, T267, T268; blocks nothing)
+- What is needed: confirm these limits, or give new numbers:
+  - 5 sign-ups per IP an hour.
+  - 30 sign-ins per IP and 10 per email every 15 minutes.
+  - Sign-up still says when an email already has an account.
+- Where to put it: reply in chat (the numbers are in `src/config/rateLimits.ts`).
+- Why: they slow down bots and password guessing (DECISIONS, Nov 30).
+- Agent's recommendation: confirm.
+
+### Turnstile CAPTCHA keys for production (M10, T52; production only)
+- What is needed:
+  - A free Cloudflare account with a Turnstile widget (mode "Managed") for the production domain.
+  - Add these two lines to `.env.example` (agents cannot edit it):
+    ```
+    # Cloudflare Turnstile for sign-up (T52). Leave empty to run without a CAPTCHA (local, e2e).
+    TURNSTILE_SITE_KEY=
+    TURNSTILE_SECRET_KEY=
+    ```
+- Where to put it: set both keys in Vercel's environment variables (Production). Until then sign-up runs without a CAPTCHA, still rate-limited.
+- Why: blocks scripted sign-ups.
+- Agent's recommendation: do it before launch.
+
 ### Please confirm: Google sign-in locks out a password on the same email (M10, T265; blocks nothing)
 - What is needed: confirm. No production setting changes; keep "Confirm email" off and manual linking off in the Supabase dashboard as now.
 - Where to put it: reply in chat.
