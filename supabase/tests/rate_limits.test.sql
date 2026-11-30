@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(12);
 
 -- Three calls a minute for one key: the fourth is refused, another key is unaffected.
 select ok(public.rate_limit_hit('t:a', 3, 60), 'first call allowed');
@@ -29,6 +29,13 @@ select ok(
     and not has_table_privilege('authenticated', 'public.rate_limits', 'SELECT'),
   'authenticated cannot call it, and no client role can read the table'
 );
+select ok(
+  has_function_privilege('service_role', 'public.rate_limit_hit(text, integer, integer)', 'EXECUTE')
+    and (select relrowsecurity from pg_class where oid = 'public.rate_limits'::regclass),
+  'the service role can call it, and the table has row-level security on'
+);
+select throws_ok($$select public.rate_limit_hit('', 3, 60)$$, '22023', null, 'an empty key is rejected');
+select throws_ok($$select public.rate_limit_hit('t:d', 0, 60)$$, '22023', null, 'a max below 1 is rejected');
 
 select * from finish();
 rollback;
