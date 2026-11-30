@@ -23,7 +23,7 @@ One branch, review round and PR per batch, in this order (dependencies still app
 
 M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs before any other open work):
 
-- M10-a. Answer leaks and timing signal: T261, T262, T263 (full: attempts, scoring)
+- M10-a. Answer leaks and timing signal: T261, T262, T263 (done Nov 30: audit only; T262 and T263 dropped, see DECISIONS)
 - M10-b. Pre-account takeover: T264, T265 (full: auth)
 - M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (full: migration, auth; T268 is light)
 - M10-d. Prize draw in the database: T269, T270 (full: migration)
@@ -108,7 +108,7 @@ Planning notes for M10:
 
 ### T261 Leak audit: no answer keys in the start response
 - Type: maintenance
-- Status: todo
+- Status: done (audit recorded in DECISIONS, Nov 30; no allow-list test, since every start field is needed to draw the round)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A unit test walks every registered challenge (stacking, inner-clock, flash-count, echo-path, fair-split, ink) and, for each, lists the fields of `paramsFromSeed(seed)` that would be sent to the client, with an explicit allow-list of fields the screen needs. The test fails for Swift Sum (`levels[].dotCount`) before T262 and names the field.
@@ -117,7 +117,7 @@ Planning notes for M10:
 
 ### T262 Swift Sum: answer not in the start response
 - Type: feature
-- Status: todo
+- Status: dropped (the answer must reach the client when drawn; DECISIONS, Nov 30)
 - Depends on: T261
 - Acceptance criteria:
   - [ ] `ChallengeModule` gains an optional `clientParams(params)` (pure) that returns only what the client needs up front; `start.ts` sends `clientParams(params)` when it exists, otherwise `params` as today. Engines stay pure and `score` still takes the full params, so server replay is unchanged (existing replay and golden tests pass untouched).
@@ -128,7 +128,7 @@ Planning notes for M10:
 
 ### T263 Server-side timing signal for cheat flags
 - Type: feature
-- Status: todo
+- Status: dropped (already enforced as a 422 in `submitAttempt`; DECISIONS, Nov 30)
 - Depends on: T262
 - Acceptance criteria:
   - [ ] On submit, the attempt's server elapsed time (submit time minus start time) is compared with the inputs' total span (`lastInputMs`); an attempt whose inputs claim more time than the server saw (beyond a config tolerance `TIMING_TOLERANCE_MS`, default 2 000) gets a cheat flag through the existing flag path. Unit tests: honest timing passes; inputs spanning 60 s submitted 10 s after start is flagged; a slow submit (player idle after finishing) is not flagged.
@@ -138,7 +138,7 @@ Planning notes for M10:
 
 ### T264 Reproduce the pre-account takeover
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A test against local Supabase (pgTAP, or a Vitest integration test that runs only when the local stack is up; use whichever the repo already has) creates a password user through the same call as `src/app/signup/actions.ts` (`auth.admin.createUser` with `email_confirm: true`), then simulates a Google sign-in with the same verified email, and asserts the Google identity is linked into the attacker's account. If GoTrue cannot be driven this way locally, record why in the test file and use a unit-level assertion on the sign-up call arguments instead.
@@ -147,7 +147,7 @@ Planning notes for M10:
 
 ### T265 Fix the pre-account takeover without email confirmation
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T264
 - Acceptance criteria:
   - [ ] The attack in T264 no longer yields access: after the fix, a victim who signs in with Google gets an account the attacker's password cannot open. Candidate designs for the builder to evaluate, in this order: (a) create password users with `email_confirm: false` while keeping password sign-in working with confirmation off (GoTrue does not auto-link into unverified identities); (b) in `src/app/auth/callback/route.ts`, detect a Google sign-in whose account already has an email (password) identity and remove that identity or force a password reset before continuing. Pick the smallest that passes the T264 test.
