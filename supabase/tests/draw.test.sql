@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(21);
 
 -- Fixtures: cycle 1 moved into 2000 and won; players A (3 entries), B, D and E (1 each) and
 -- C (2, flagged); cycle 2 still running; cycle 3 won and ended but with no entries.
@@ -60,6 +60,12 @@ select is(
   'the stored index is the winner''s ticket, stored with the time'
 );
 select is((select count(*)::int from public.cycles where winner_user_id is not null and number <> 1), 0, 'no other cycle has a winner');
+-- As the admin (their claims are still set); the owner role can read the private columns to compare.
+select results_eq(
+  $$select ticket_count, ticket_index from public.admin_cycle_winners() where cycle_number = 1$$,
+  $$select draw_ticket_count, draw_ticket_index from public.cycles where number = 1$$,
+  'the admin winners list returns the stored count and index, each in its own column'
+);
 
 -- 200 draws over one ticket per player (A keeps one entry): every ticket can win, and each
 -- draw's index and count match its winner.

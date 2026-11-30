@@ -209,6 +209,8 @@ test("an admin draws the winner of a finished, won cycle once, sees who won and 
     const row = page.getByRole("row").filter({ has: draw });
     await expect(row).toContainText(`${email} · Email verified`);
     await expect(row).toContainText("Pay by Apr 15, 1990.");
+    // T270: the database's draw audit, from the cycle's one entry.
+    await expect(row).toContainText("Drawn by the database: ticket 1 of 1.");
     await submitAndWait(page, row.getByRole("button", { name: "Mark cycle 900 paid" }));
     await expect(row).toContainText("Paid on");
     await expect(row.getByRole("button", { name: "Mark cycle 900 paid" })).toHaveCount(0);
