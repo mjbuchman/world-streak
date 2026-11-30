@@ -267,6 +267,26 @@ Planning notes for M10:
 - Notes: Light review; docs touched here only if the earlier tasks did not already.
 - Done (Nov 30): the Swift Sum per-round criterion fell away with T262; the existing daily runs and `headers.spec.ts` cover the game and headers. Added the sign-in limit test and a phone sign-up then sign-in; the phone check found the sign-in page's "Create an account" link 22 px tall, now 48 px. The sign-up checkbox's inline "official rules" link stays a text link (inside the label).
 
+### T276 Document the M10 security setup (maintainer, end of M10)
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] README gets a short "Security" section: the enforced CSP in `src/config/securityHeaders.ts` and how to allow a new third-party origin; the rate limits in `src/config/rateLimits.ts`; Turnstile's optional keys and Cloudflare's test keys for trying it locally.
+  - [ ] A unit test (like `tests/docs/deployment.test.ts`) fails if an env var the app reads is missing from README or DEPLOYMENT; `.env.example` lines stay an owner request in NEEDS_HUMAN.
+  - [ ] `npm run verify` passes; no behaviour change.
+- Notes: Light review. README already mentions `LOCAL_TOOLS` and the Turnstile keys (T275).
+
+### T277 Check sign-in and sign-up guards for drift (maintainer, end of M10)
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] Compare the rate-limit, Turnstile and error steps in `src/lib/signin.ts` and `src/lib/signup.ts`; if they duplicate logic, move it into one helper both use. If the overlap is small, record that in the task and close it.
+  - [ ] Unit tests cover the limit reached exactly, a missing Turnstile token, a Turnstile failure (fails closed) and a missing client IP header.
+  - [ ] `npm run verify` passes; no behaviour change; coverage thresholds unchanged or higher.
+- Notes: Full review (auth).
+
 ## M9 New games: Bank Shot and Ink
 
 Re-plan approved by the owner (M9 re-plan, 2026-11-24): T247 to T253 are new, T236 to T238 and T246 are superseded, and T234, T235, T239 to T244 were rewritten for Ink. (Older text below that still says "Arrow Flip" or lists the original Bank Shot numbers is superseded by the re-plan notes and by T247, T249 to T253.)
