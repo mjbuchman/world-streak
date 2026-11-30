@@ -25,8 +25,12 @@ export const MAX_SEED_PLAYERS = 500;
  */
 export const DEFAULT_POOL: readonly ChallengeType[] = CHALLENGE_TYPES;
 
-/** Whether the tools may run: only when the app talks to the local Supabase (as the scripts). */
+/**
+ * Whether the tools may run: only when the app talks to the local Supabase (as the scripts), and
+ * in a production build only with LOCAL_TOOLS=1, so a deployment never ships them (T274).
+ */
 export function localToolsEnabled(url = process.env.NEXT_PUBLIC_SUPABASE_URL): boolean {
+  if (process.env.NODE_ENV === "production" && process.env.LOCAL_TOOLS !== "1") return false;
   return isLocalSupabaseUrl(url);
 }
 

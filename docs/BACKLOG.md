@@ -27,7 +27,7 @@ M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs 
 - M10-b. Pre-account takeover: T264, T265 (done Nov 30, #216)
 - M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (done Nov 30, #217)
 - M10-d. Prize draw in the database: T269, T270 (done Nov 30, #218)
-- M10-e. Security headers: T271 (light)
+- M10-e. Security headers: T271 (done Nov 30, #219)
 - M10-f. Cleanup: T272, T273 (full: migration, RLS), T274 (light)
 - M10-g. End-to-end, phone checks and docs: T275 (light)
 
@@ -216,7 +216,7 @@ Planning notes for M10:
 
 ### T271 Security headers
 - Type: infra
-- Status: in-progress
+- Status: done (#219)
 - Depends on: none
 - Acceptance criteria:
   - [ ] `next.config.ts` sets `headers()` for all routes: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy` (camera, microphone, geolocation off), and a Content-Security-Policy with `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `connect-src` including `NEXT_PUBLIC_SUPABASE_URL` and its `wss:` form, `form-action` allowing the Google OAuth redirect, and the AdSense hosts needed by T45 (script, frame, img, connect).
@@ -226,7 +226,7 @@ Planning notes for M10:
 
 ### T272 Revoke unneeded function execute and pin the list
 - Type: infra
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration revokes execute from public, anon and authenticated on every public-schema function that clients do not call, including `check_rotation`, `check_pool`, `cycle_drawable`, `pass_targets_are_valid` and any other function created in `supabase/migrations/` without a revoke and grant pair (list them in the migration comment, found by grepping the migrations); functions the app calls through the user client keep their grants.
@@ -236,7 +236,7 @@ Planning notes for M10:
 
 ### T273 Hide future lineups from clients
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T272
 - Acceptance criteria:
   - [ ] Before changing anything, list what the app and pages read: `/play` shows today's first game, practice and results pages use `lineup_for` and `game_day_games`; the notes in the task record what was found.
@@ -244,10 +244,11 @@ Planning notes for M10:
   - [ ] Pages and admin lineup editor still work (unit and e2e green).
   - [ ] Decision recorded in `docs/DECISIONS.md` with a "please confirm" in `docs/NEEDS_HUMAN.md`.
 - Notes: Full review (migration, RLS). If the app genuinely needs tomorrow (for example a "tomorrow's games" teaser), keep that one read and say so in the decision.
+- Found (Nov 30): `todaysChallenge`/`todaysLineup` (`src/lib/attempts/today.ts`) read today's `game_day_games`, falling back to `challenge_for(today)`, `lineup_of(yesterday)` and `lineup_for(today)`; history and results read past days; only the admin page reads the next 7 days (as an admin); the server's definer functions (`ensure_game_day`, `prepare_next_day`, `save_game_day`) run as the owner. Nothing a visitor or player sees needs tomorrow.
 
 ### T274 Second guard on local tools, and dependency review
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `localToolsEnabled` also returns false when `NODE_ENV === "production"` unless `LOCAL_TOOLS=1` is set; the e2e setup (check how Playwright starts the app, production build or dev) sets the flag so e2e stays green. Unit tests for all four combinations of localhost URL and production and flag. `LOCAL_TOOLS` is listed in `.env.example` (or in `docs/NEEDS_HUMAN.md` if the permission blocks the edit).

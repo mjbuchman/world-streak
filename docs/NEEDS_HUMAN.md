@@ -12,6 +12,14 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Please confirm: tomorrow's games are hidden, and add LOCAL_TOOLS to .env.example (M10, T273, T274; blocks nothing)
+- What is needed: (1) confirm visitors and players should not see future lineups; (2) add these lines to `.env.example` (agents cannot edit it):
+  `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`
+  `LOCAL_TOOLS=`
+- Where to put it: reply in chat; `.env.example`.
+- Why: a future lineup let a player practise tomorrow's games a day early (DECISIONS, Nov 30). Admins still see the next 7 days on /admin.
+- Agent's recommendation: confirm both.
+
 ### Please confirm: content security policy allows inline scripts (M10, T271; blocks nothing)
 - What is needed: accept the policy as it is, or ask for the stricter nonce-based version.
 - Where to put it: reply in chat (the policy is in `src/config/securityHeaders.ts`).

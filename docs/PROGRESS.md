@@ -5,14 +5,16 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Current status
 
 - Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
-- Active task: M10-e security headers (T271).
+- Active task: M10-f cleanup (T272, T273, T274).
 - Blocked tasks: none
 - Waiting on the human: M10 "please confirm" entries; Turnstile keys and `.env.example` lines; T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
-- Next: M10-d to M10-g.
+- Next: M10-g.
 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
+
+- 2026-11-30 M10-e, PR #219: security headers on every route and an enforced CSP (inline scripts allowed, no eval outside dev). Light review. CI failed once: zod's first parse probes `new Function`, which the CSP reported; `src/instrumentation-client.ts` turns the probe off (`z.config({ jitless: true })`).
 
 - 2026-11-30 M10-d, PR #218: `admin_draw_winner` picks the winner in Postgres (pgcrypto, no modulo bias) and stores the ticket count and index; the app can no longer name a winner. The admin page shows "ticket N of M". Full review (test reviewer in round 2). CI failed once: `cycles.test.sql` pins the table's columns.
 

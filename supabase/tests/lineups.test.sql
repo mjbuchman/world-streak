@@ -88,17 +88,22 @@ select is((select count(*) from chain3 where lineup = previous), 0::bigint, 'wit
 select is((select count(distinct lineup) from chain3), 6::bigint, 'and all six orders appear');
 update public.game_settings set pool = default;
 
+-- A past day: future lineups are private since T273 (future_lineups.test.sql).
+create temp table past as
+  select public.lineup_for('2026-01-01', null) as lineup, public.challenge_for('2026-01-01') as first_game,
+         (public.lineup_for('2026-01-01', public.lineup_of('2025-12-31')))[1] as rule_first;
+grant select on past to anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select is(public.lineup_for('2027-01-01', null), '{echo-path,stacking,fair-split}'::text[], 'a visitor can read the lineup rule');
-select is(public.challenge_for('2027-01-01'), 'echo-path', 'challenge_for is the rule''s first game');
+select is(public.lineup_for('2026-01-01', null), (select lineup from past), 'a visitor can read the lineup rule for a past day');
+select is(public.challenge_for('2026-01-01'), (select rule_first from past), 'challenge_for is the rule''s first game');
 select throws_ok($$insert into public.game_day_games values ('2027-01-01', 1, 'stacking', 1)$$,
   '42501', null, 'a visitor cannot write a lineup');
 reset role;
 
 -- Game-day lineups (T151).
 select ok((select relrowsecurity from pg_class where oid = 'public.game_day_games'::regclass), 'RLS is enabled on game_day_games');
-select policies_are('public', 'game_day_games', array['game_day_games_select_all', 'game_day_games_update_admin_open'],
+select policies_are('public', 'game_day_games', array['game_day_games_select_up_to_today', 'game_day_games_update_admin_open'],
   'lineups have the read policy and the admin edit policy (T161)');
 
 \ir fixtures/fixtures.psql
