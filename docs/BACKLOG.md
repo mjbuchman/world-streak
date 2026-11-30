@@ -21,6 +21,16 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
 
+M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs before any other open work):
+
+- M10-a. Answer leaks and timing signal: T261, T262, T263 (full: attempts, scoring)
+- M10-b. Pre-account takeover: T264, T265 (full: auth)
+- M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (full: migration, auth; T268 is light)
+- M10-d. Prize draw in the database: T269, T270 (full: migration)
+- M10-e. Security headers: T271 (light)
+- M10-f. Cleanup: T272, T273 (full: migration, RLS), T274 (light)
+- M10-g. End-to-end, phone checks and docs: T275 (light)
+
 M9 New games: Bank Shot and Ink (planned Nov 22, 2026; approved Nov 24, all proposals as written; re-planned Nov 24 after the owner's MVP play-test: Bank Shot retuned, Arrow Flip dropped and replaced by the Stroop game Ink; the daily lineup stays 3 games, drawn from a pool of 7). The owner wants an MVP first: each game playable on its practice page only, then a stop for the owner's play-test before any registration, migration, cheat check or pool work.
 
 Phase 1, practice-only MVP (then stop for the owner's play-test):
@@ -80,16 +90,180 @@ Maintenance after M8: T228 then T229 (light), after the M8 play-test.
 - Notes (from the T44 reviews): the AdSense script loads on every page once ads are live, practice included (no slots there), so keep AdSense auto-ads off in the account or load the script only on pages with slots; the per-slot inline push script may not re-run on client-side navigation, so check slots fill after navigating back; `NEXT_PUBLIC_` values need a rebuild and redeploy to change.
 - needs-human: An approved Google AdSense account for the site's domain, its publisher ID (`ca-pub-...`) for `NEXT_PUBLIC_ADSENSE_CLIENT`, ad unit slot IDs if using manual units, and the decision to switch to Vercel Pro before ads go live.
 
+T52 (sign-up abuse protection) moved to M10 (batch M10-c).
+
+## M10 Security hardening
+
+Approved by the owner 2026-11-30 (the owner asked for every finding of the security review to be fixed in one milestone).
+
+Goal: the owner play-tests that a started Swift Sum round no longer shows its answer in the network response, that signing up with someone else's email and then signing in with Google does not hand over the account, that repeated sign-up and sign-in attempts get a plain "try again later", that the prize draw is picked inside the database, and that the site sends security headers.
+
+Planning notes for M10:
+
+- **Email confirmation stays off** (DESIGN.md, Decided). No task may turn it on.
+- **Full bot-proofing is impossible** for a browser game: a determined player can read the screen or run the engine. The aim is that no answer key travels in a response before the player has seen the thing on screen, plus cheap server-side signals. Record this in `docs/DECISIONS.md` (T262).
+- **Judgment calls** (each recorded in `docs/DECISIONS.md` and flagged "please confirm" in `docs/NEEDS_HUMAN.md` by the task named): flagged attempts still count toward the meter and streak (T263); the sign-up message "already exists" is kept (T268); future days' lineups are hidden from clients (T273); the CSP starts report-only if an enforcing one breaks Next (T271); rate-limit numbers are config constants (T266).
+- **Checked while planning:** `src/lib/supabase/admin.ts` and `server.ts` already start with `import "server-only"` and `serverOnly.test.ts` pins it, so no work is needed there. `/api/attempts/start` returns `challenge.paramsFromSeed(seed)` unfiltered (`src/lib/attempts/start.ts`).
+- **Production steps are the owner's** (Supabase dashboard auth settings, Turnstile keys): list them in `docs/NEEDS_HUMAN.md`; agents never touch production.
+
+### T261 Leak audit: no answer keys in the start response
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A unit test walks every registered challenge (stacking, inner-clock, flash-count, echo-path, fair-split, ink) and, for each, lists the fields of `paramsFromSeed(seed)` that would be sent to the client, with an explicit allow-list of fields the screen needs. The test fails for Swift Sum (`levels[].dotCount`) before T262 and names the field.
+  - [ ] For each other engine, the audit records in a short comment or `docs/DECISIONS.md` line whether anything makes the correct input readable beyond what the player sees (for example Second Sense target durations, Echo Path sequence, Confusing Colors ink answers, Fair Split true shares); any real leak found becomes a numbered follow-up task in this batch.
+- Notes: Verify the engines, do not assume. Tests first; the failing allow-list test is the proof. Fair Split and Echo Path may only need what is drawn; if the render needs the value, it is not a leak.
+
+### T262 Swift Sum: answer not in the start response
+- Type: feature
+- Status: todo
+- Depends on: T261
+- Acceptance criteria:
+  - [ ] `ChallengeModule` gains an optional `clientParams(params)` (pure) that returns only what the client needs up front; `start.ts` sends `clientParams(params)` when it exists, otherwise `params` as today. Engines stay pure and `score` still takes the full params, so server replay is unchanged (existing replay and golden tests pass untouched).
+  - [ ] For Swift Sum the start response has no `dotCount`; round data (the dot layout and flash time) comes from `POST /api/attempts/round` with `{ attemptId, round }`, authenticated, input validated, owner-only, and refused (409) when the round is not yet due by server clock (previous round's reveal plus its answer window, with a small config tolerance) or already served. Tests: unauthenticated 401, other user's attempt 404, round out of order 409, valid round 200 with dots drawn from `layoutSeed`.
+  - [ ] The Swift Sum game and practice page still play a full run; practice keeps using local params. The e2e Swift Sum flow stays green.
+  - [ ] `docs/DECISIONS.md` records the design (smallest change: strip answer, reveal per round; layout the player sees can still be counted by a bot, accepted) and that full bot-proofing is impossible.
+- Notes: Full review (attempts, scoring). Under ~400 lines. If the audit (T261) finds other leaks, fix them with the same `clientParams` hook rather than new endpoints where the render does not need the value.
+
+### T263 Server-side timing signal for cheat flags
+- Type: feature
+- Status: todo
+- Depends on: T262
+- Acceptance criteria:
+  - [ ] On submit, the attempt's server elapsed time (submit time minus start time) is compared with the inputs' total span (`lastInputMs`); an attempt whose inputs claim more time than the server saw (beyond a config tolerance `TIMING_TOLERANCE_MS`, default 2 000) gets a cheat flag through the existing flag path. Unit tests: honest timing passes; inputs spanning 60 s submitted 10 s after start is flagged; a slow submit (player idle after finishing) is not flagged.
+  - [ ] Flagged attempts keep today's behaviour (they still count toward the meter and streak; only prize entries are guarded). The new flag appears in the admin flag list.
+  - [ ] `docs/DECISIONS.md` records "flagged attempts still count" with a "please confirm" entry in `docs/NEEDS_HUMAN.md` (the owner may want flagged attempts excluded).
+- Notes: Full review (attempts, scoring). Existing flag code is under `src/lib/cheat/`.
+
+### T264 Reproduce the pre-account takeover
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A test against local Supabase (pgTAP, or a Vitest integration test that runs only when the local stack is up; use whichever the repo already has) creates a password user through the same call as `src/app/signup/actions.ts` (`auth.admin.createUser` with `email_confirm: true`), then simulates a Google sign-in with the same verified email, and asserts the Google identity is linked into the attacker's account. If GoTrue cannot be driven this way locally, record why in the test file and use a unit-level assertion on the sign-up call arguments instead.
+  - [ ] The test is committed expected-to-fail (or documented as the current behaviour) so T265 flips it.
+- Notes: Check `supabase/config.toml` (`enable_confirmations`, `enable_manual_linking`) while here. Tests only, no product change.
+
+### T265 Fix the pre-account takeover without email confirmation
+- Type: feature
+- Status: todo
+- Depends on: T264
+- Acceptance criteria:
+  - [ ] The attack in T264 no longer yields access: after the fix, a victim who signs in with Google gets an account the attacker's password cannot open. Candidate designs for the builder to evaluate, in this order: (a) create password users with `email_confirm: false` while keeping password sign-in working with confirmation off (GoTrue does not auto-link into unverified identities); (b) in `src/app/auth/callback/route.ts`, detect a Google sign-in whose account already has an email (password) identity and remove that identity or force a password reset before continuing. Pick the smallest that passes the T264 test.
+  - [ ] Normal flows still work and are tested: sign up with email and password then sign in (no email confirmation prompt anywhere), Google-only sign-in, and an existing password user signing in with a password.
+  - [ ] `docs/DECISIONS.md` records the choice; `docs/NEEDS_HUMAN.md` gets a "please confirm" entry and, if production auth settings must change, the exact dashboard setting for the owner to apply. Email confirmation is not enabled.
+- Notes: Full review (auth). The chosen design may change `supabase/config.toml` (local only).
+
+### T266 Postgres-backed rate limiter
+- Type: infra
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration adds `rate_limits` (key, window start, count) with row-level security enabled and no client policies, and a security-definer `rate_limit_hit(key text, max int, window_seconds int)` returning whether the call is allowed; execute is revoked from public, anon and authenticated and granted to `service_role` only. pgTAP tests: allowed up to max, the next refused, allowed again after the window, anon and authenticated cannot call it or read the table, old rows are pruned by the function.
+  - [ ] `src/lib/rateLimit.ts` wraps it (service-role client) with `clientIp(headers)` reading the first `x-forwarded-for` entry then `x-real-ip`, and falling back to "unknown". Unit tests for the header cases and for fail-closed behaviour (a database error refuses the request and logs).
+  - [ ] Limits live as named constants in `src/config/` (sign-up per IP, sign-in per IP, sign-in per email) and are recorded in `docs/DECISIONS.md` with a "please confirm" in `docs/NEEDS_HUMAN.md`. The trust assumption is documented: on Vercel the platform sets `x-forwarded-for`, so the header can be trusted there and not elsewhere.
+- Notes: Full review (migration, RLS). In-memory limiting is not enough on serverless (many instances).
+
 ### T52 Sign-up abuse protection
 - Type: maintenance
 - Status: todo
-- Depends on: T05
+- Depends on: T05, T266
 - Acceptance criteria:
-  - [ ] The sign-up action is rate-limited per client IP (for example at most 5 sign-ups per IP per hour, a config constant), enforced on the server, with a unit test that the 6th attempt is refused with a plain message.
-  - [ ] A free CAPTCHA (Cloudflare Turnstile, which Supabase Auth supports) protects `/signup` when `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set, and is skipped with a logged warning when they are not, so local development and e2e tests still work.
-  - [ ] Both keys are listed in `.env.example` with placeholders and comments.
-- Notes: Raised in the T05 quality review. Sign-up uses the service-role `auth.admin.createUser`, so Supabase's built-in sign-up rate limit does not apply, and a prize game attracts bulk account creation. Should land before the public launch (M4 at the latest).
-- needs-human: a free Cloudflare account and a Turnstile widget for the production domain; put the site key and secret key in `.env.local` and Vercel as `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
+  - [ ] The sign-up action is rate-limited per client IP (default at most 5 sign-ups per IP per hour, a config constant) through the T266 limiter, with a unit test that the 6th attempt is refused with a plain message.
+  - [ ] A free CAPTCHA (Cloudflare Turnstile) protects `/signup` when `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set (token verified server-side), and is skipped with a logged warning when they are not, so local development and e2e tests still work. Tests cover: keys set and bad token refused, keys set and good token accepted (mocked verify call), keys unset skipped.
+  - [ ] Both keys are listed in `.env.example` with placeholders and comments (agents cannot edit `.env.example`: if the permission blocks it, add the exact lines to `docs/NEEDS_HUMAN.md`).
+- Notes: Moved from the owner-waiting list. The build is not blocked on the owner; only turning it on in production needs the keys.
+- needs-human: (production only, the build does not wait) a free Cloudflare account and a Turnstile widget for the production domain; put the site key and secret key in `.env.local` and Vercel as `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
+
+### T267 Sign-in rate limits
+- Type: feature
+- Status: todo
+- Depends on: T266
+- Acceptance criteria:
+  - [ ] Password sign-in (`src/app/auth/actions.ts`) is limited per client IP and per lowercased email via the T266 limiter, before calling Supabase. Unit tests: the Nth+1 attempt for one email is refused with a plain "Too many attempts, try again in a few minutes" message even from different IPs; a different email from the same IP is unaffected until the IP limit; a successful sign-in does not reset the IP counter.
+  - [ ] The refusal message is the same whether or not the email exists.
+  - [ ] An e2e or component test shows the message on the sign-in form.
+- Notes: Full review (auth). Supabase's own limits see only the server IP, so a per-attacker limit must live here.
+
+### T268 Account enumeration decision
+- Type: maintenance
+- Status: todo
+- Depends on: T52
+- Acceptance criteria:
+  - [ ] Decision recorded in `docs/DECISIONS.md`: keep "An account with this email already exists" (with email confirmation off there is no clean enumeration-free sign-up), relying on the T52 and T267 rate limits. A "please confirm" entry is in `docs/NEEDS_HUMAN.md`.
+  - [ ] A test pins that the sign-in failure message does not reveal whether the email exists.
+- Notes: Docs plus one small test. Light review.
+
+### T269 Prize draw picked inside the database
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration adds a security-definer `admin_draw_winner(cycle)` that checks the caller is an admin, orders the cycle's tickets deterministically, picks an index with `gen_random_bytes` (pgcrypto) without modulo bias, and stores the winner, the ticket count and the drawn index on the draw record for audit. A second draw for the same cycle is refused.
+  - [ ] `admin_record_winner` (which accepts any entrant) is dropped or revoked, and the admin action in `src/app/admin/actions.ts` calls only `admin_draw_winner`; the TypeScript random pick is removed.
+  - [ ] pgTAP tests: non-admin refused; a cycle with no tickets refused; over 200 draws on one-ticket-per-user fixtures every ticket can win and the stored index and count match the winner; the old function is not callable; anon and authenticated cannot call the new one unless admin. Existing draw e2e and unit tests updated and green.
+- Notes: Full review (migration, RLS). Reuse the existing grant pattern in `supabase/migrations/20261113050000_prize_draw.sql`.
+
+### T270 Admin draw page and docs for the new draw
+- Type: docs
+- Status: todo
+- Depends on: T269
+- Acceptance criteria:
+  - [ ] The admin page shows the audit values (ticket count, drawn index) for a finished draw; the prize rules page and README mention that the draw is made by the database.
+  - [ ] A component test covers the display.
+- Notes: Light review. May be folded into T269 if it stays small.
+
+### T271 Security headers
+- Type: infra
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `next.config.ts` sets `headers()` for all routes: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy` (camera, microphone, geolocation off), and a Content-Security-Policy with `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `connect-src` including `NEXT_PUBLIC_SUPABASE_URL` and its `wss:` form, `form-action` allowing the Google OAuth redirect, and the AdSense hosts needed by T45 (script, frame, img, connect).
+  - [ ] A unit test on the config asserts every header is present and the CSP contains the Supabase origin; a Playwright test fetches `/` and checks the headers on the live response and that the page still loads with no CSP violation in the console.
+  - [ ] If an enforcing `script-src` breaks Next inline scripts, ship the CSP as `Content-Security-Policy-Report-Only` with the other headers enforcing, and record the choice and the follow-up (nonce-based enforcing CSP) in `docs/DECISIONS.md` with a "please confirm".
+- Notes: Light review (workflow files untouched). Check practice pages, sign-in with Google redirect and canvas games in a browser run.
+
+### T272 Revoke unneeded function execute and pin the list
+- Type: infra
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration revokes execute from public, anon and authenticated on every public-schema function that clients do not call, including `check_rotation`, `check_pool`, `cycle_drawable`, `pass_targets_are_valid` and any other function created in `supabase/migrations/` without a revoke and grant pair (list them in the migration comment, found by grepping the migrations); functions the app calls through the user client keep their grants.
+  - [ ] A pgTAP test queries every public-schema function that anon or authenticated can execute and compares it with a fixed list in the test, so a future migration that exposes a function fails until the list is edited on purpose.
+  - [ ] `npm run test:db` and the e2e flows still pass.
+- Notes: Full review (migration, RLS). Mind default privileges: new functions are executable by public unless revoked.
+
+### T273 Hide future lineups from clients
+- Type: feature
+- Status: todo
+- Depends on: T272
+- Acceptance criteria:
+  - [ ] Before changing anything, list what the app and pages read: `/play` shows today's first game, practice and results pages use `lineup_for` and `game_day_games`; the notes in the task record what was found.
+  - [ ] `game_day_games` select policy and the grants on `daily_seed`, `lineup_for` and `lineup_of` allow anon and authenticated only days up to and including today (UTC game day); future days are readable by admins and the service role only. pgTAP tests: anon and a normal user get no rows or an error for tomorrow, today's rows are visible, an admin sees tomorrow.
+  - [ ] Pages and admin lineup editor still work (unit and e2e green).
+  - [ ] Decision recorded in `docs/DECISIONS.md` with a "please confirm" in `docs/NEEDS_HUMAN.md`.
+- Notes: Full review (migration, RLS). If the app genuinely needs tomorrow (for example a "tomorrow's games" teaser), keep that one read and say so in the decision.
+
+### T274 Second guard on local tools, and dependency review
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `localToolsEnabled` also returns false when `NODE_ENV === "production"` unless `LOCAL_TOOLS=1` is set; the e2e setup (check how Playwright starts the app, production build or dev) sets the flag so e2e stays green. Unit tests for all four combinations of localhost URL and production and flag. `LOCAL_TOOLS` is listed in `.env.example` (or in `docs/NEEDS_HUMAN.md` if the permission blocks the edit).
+  - [ ] `npm audit` is run; high and critical findings are fixed where a non-breaking update exists; anything left is listed with a reason in `docs/DECISIONS.md`.
+  - [ ] `src/lib/supabase/admin.ts` still starts with `import "server-only"` (already pinned by `serverOnly.test.ts`; no change needed, only keep it green).
+- Notes: Light review.
+
+### T275 M10 end-to-end and phone checks
+- Type: maintenance
+- Status: todo
+- Depends on: T262, T265, T267, T52, T269, T271
+- Acceptance criteria:
+  - [ ] Playwright tests: a Swift Sum daily run completes with round data fetched per round and no `dotCount` in the start response; sign-up then sign-in works with Turnstile unset; repeated bad sign-ins show the limit message; response headers are present.
+  - [ ] A phone-size run (existing phone project) of sign-up, sign-in and one daily game passes.
+  - [ ] `README.md` "Running the app" is updated if setup changed (Turnstile keys, `LOCAL_TOOLS`); `docs/NEEDS_HUMAN.md` lists the production steps (Supabase dashboard auth settings from T265, Turnstile keys, confirmations of each recorded decision).
+- Notes: Light review; docs touched here only if the earlier tasks did not already.
 
 ## M9 New games: Bank Shot and Ink
 
