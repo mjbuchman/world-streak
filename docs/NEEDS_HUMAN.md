@@ -12,6 +12,12 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Please confirm: content security policy allows inline scripts (M10, T271; blocks nothing)
+- What is needed: accept the policy as it is, or ask for the stricter nonce-based version.
+- Where to put it: reply in chat (the policy is in `src/config/securityHeaders.ts`).
+- Why: the CSP is enforced but allows inline scripts. Next.js needs them unless every page gets a per-request nonce, which makes all pages dynamic (DECISIONS, Nov 30).
+- Agent's recommendation: accept for launch; consider the nonce version later.
+
 ### Please confirm: rate limits and sign-up wording (M10, T266, T52, T267, T268; blocks nothing)
 - What is needed: confirm these limits, or give new numbers:
   - 5 sign-ups per IP an hour.

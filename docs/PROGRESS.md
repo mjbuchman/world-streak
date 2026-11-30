@@ -5,7 +5,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Current status
 
 - Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
-- Active task: M10-d prize draw in the database (T269, T270).
+- Active task: M10-e security headers (T271).
 - Blocked tasks: none
 - Waiting on the human: M10 "please confirm" entries; Turnstile keys and `.env.example` lines; T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
 - Next: M10-d to M10-g.
@@ -13,6 +13,8 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
+
+- 2026-11-30 M10-d, PR #218: `admin_draw_winner` picks the winner in Postgres (pgcrypto, no modulo bias) and stores the ticket count and index; the app can no longer name a winner. The admin page shows "ticket N of M". Full review (test reviewer in round 2). CI failed once: `cycles.test.sql` pins the table's columns.
 
 - 2026-11-30 M10-c, PR #217: rate limits counted in Postgres (`rate_limit_hit`, fails closed): 5 sign-ups per IP an hour, 30 sign-ins per IP and 10 per email per 15 minutes; Turnstile on sign-up when its keys are set; sign-up keeps "already exists" (T268). Full review, approved first round. e2e tests send a made-up `x-forwarded-for` per test (and per player in the ten-player test, which failed CI once).
 

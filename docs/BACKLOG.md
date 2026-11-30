@@ -26,7 +26,7 @@ M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs 
 - M10-a. Answer leaks and timing signal: T261, T262, T263 (done Nov 30: audit only; T262 and T263 dropped, see DECISIONS)
 - M10-b. Pre-account takeover: T264, T265 (done Nov 30, #216)
 - M10-c. Rate limits and sign-up protection: T266, T52, T267, T268 (done Nov 30, #217)
-- M10-d. Prize draw in the database: T269, T270 (full: migration)
+- M10-d. Prize draw in the database: T269, T270 (done Nov 30, #218)
 - M10-e. Security headers: T271 (light)
 - M10-f. Cleanup: T272, T273 (full: migration, RLS), T274 (light)
 - M10-g. End-to-end, phone checks and docs: T275 (light)
@@ -197,7 +197,7 @@ Planning notes for M10:
 
 ### T269 Prize draw picked inside the database
 - Type: feature
-- Status: in-progress
+- Status: done (#218)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds a security-definer `admin_draw_winner(cycle)` that checks the caller is an admin, orders the cycle's tickets deterministically, picks an index with `gen_random_bytes` (pgcrypto) without modulo bias, and stores the winner, the ticket count and the drawn index on the draw record for audit. A second draw for the same cycle is refused.
@@ -207,7 +207,7 @@ Planning notes for M10:
 
 ### T270 Admin draw page and docs for the new draw
 - Type: docs
-- Status: in-progress
+- Status: done (#218)
 - Depends on: T269
 - Acceptance criteria:
   - [ ] The admin page shows the audit values (ticket count, drawn index) for a finished draw; the prize rules page and README mention that the draw is made by the database.
@@ -216,7 +216,7 @@ Planning notes for M10:
 
 ### T271 Security headers
 - Type: infra
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `next.config.ts` sets `headers()` for all routes: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy` (camera, microphone, geolocation off), and a Content-Security-Policy with `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `connect-src` including `NEXT_PUBLIC_SUPABASE_URL` and its `wss:` form, `form-action` allowing the Google OAuth redirect, and the AdSense hosts needed by T45 (script, frame, img, connect).
