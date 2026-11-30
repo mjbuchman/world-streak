@@ -78,6 +78,20 @@ describe("localToolsEnabled", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co");
     expect(localToolsEnabled()).toBe(false);
   });
+
+  // T274: a production build is off unless LOCAL_TOOLS=1, even with a localhost URL.
+  it.each([
+    { url: "http://127.0.0.1:54321", production: false, flag: undefined, on: true },
+    { url: "http://127.0.0.1:54321", production: true, flag: undefined, on: false },
+    { url: "http://127.0.0.1:54321", production: true, flag: "1", on: true },
+    { url: "http://127.0.0.1:54321", production: true, flag: "true", on: false },
+    { url: "https://abc.supabase.co", production: false, flag: undefined, on: false },
+    { url: "https://abc.supabase.co", production: true, flag: "1", on: false },
+  ])("url $url, production $production, LOCAL_TOOLS $flag: $on", ({ url, production, flag, on }) => {
+    vi.stubEnv("NODE_ENV", production ? "production" : "development");
+    vi.stubEnv("LOCAL_TOOLS", flag);
+    expect(localToolsEnabled(url)).toBe(on);
+  });
 });
 
 describe("runLocalTool guards", () => {

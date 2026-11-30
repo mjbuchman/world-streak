@@ -46,5 +46,7 @@ export default defineConfig({
     // been started with other keys, which would bypass that script's localhost check.
     reuseExistingServer: !isCI && !process.env.E2E_FRESH_SERVER,
     timeout: 180_000,
+    // The admin e2e uses the local tools, which a production build hides without this (T274).
+    env: { LOCAL_TOOLS: "1" },
   },
 });

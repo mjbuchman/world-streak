@@ -12,6 +12,16 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-11-30 — Future lineups are hidden from visitors and players (T272, T273, T274)
+- Choice:
+  - `game_day_games` rows, `lineup_for`, `daily_seed` and `challenge_for` answer anon and authenticated callers only for days up to today's game day; a later day gives no rows or error 42501. Admins, the service role and the server's own functions still see every day (`public.may_see_day`).
+  - Clients lose execute on `check_pool`, `cycle_drawable` and `cycle_for`; `pass_targets_are_valid` stays for authenticated only (admins save settings through it). `supabase/tests/function_grants.test.sql` pins the list.
+  - Local tools stay off in a production build unless `LOCAL_TOOLS=1` (Playwright sets it for the e2e server).
+  - `npm audit fix` cleared the typescript-eslint/minimatch advisories. Left: 3 moderate `uuid` advisories under `autocannon` (dev-only load tool; the fix is a breaking major), no high or critical.
+- Reason: knowing tomorrow's games lets a player practise them a day early. Nothing a player sees needs a future day (BACKLOG T273 notes).
+- How to change it later: replace `public.may_see_day` in a migration (for example to allow tomorrow for a teaser).
+- Confirmed by human: pending (NEEDS_HUMAN)
+
 ### 2026-11-30 — Security headers and an enforced CSP with inline scripts (T271)
 - Choice:
   - Every route sends X-Frame-Options, nosniff, Referrer-Policy, a Permissions-Policy and an enforced Content-Security-Policy (`src/config/securityHeaders.ts`).

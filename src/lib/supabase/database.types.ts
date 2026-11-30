@@ -414,6 +414,9 @@ isOneToOne: false
 "lineup_of":
 { Args: { "d": string }; Returns: (string)[]
                            },
+"may_see_day":
+{ Args: { "d": string }; Returns: boolean
+                           },
 "my_entry_count":
 { Args: { "cycle": number }; Returns: number
                            },
