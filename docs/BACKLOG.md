@@ -288,6 +288,16 @@ Planning notes for M10:
 - Notes: Full review (auth).
 - Finding (Dec 14): little overlap, so no new helper. Both actions already share `clientIp` and `withinLimit` (`src/lib/rateLimit.ts`); only sign-up uses Turnstile, and each action has its own limit keys. Added the missing action-level tests (no token, Cloudflare unreachable, no IP header, the exact email limit); the database's exact-limit boundary is pinned in `rate_limits.test.sql`.
 
+### T278 Explicit table grants for the cloud database (found at deployment)
+- Type: bug
+- Status: in-progress
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration grants anon, authenticated and service_role exactly the table, column and sequence privileges the local database has, and sets the same default privileges for future tables, so a new cloud project (which no longer grants them by default) matches local.
+  - [ ] A pgTAP test pins every public table's and view's client privileges; a new table fails it until its grants are listed.
+  - [ ] `npm run verify` and the database tests pass; no change to the local database's privileges.
+- Notes: Full review (migration, RLS). Found Dec 14: in production, `authenticated` got "permission denied for table profiles", so sign-up and profile completion failed.
+
 ## M9 New games: Bank Shot and Ink
 
 Re-plan approved by the owner (M9 re-plan, 2026-11-24): T247 to T253 are new, T236 to T238 and T246 are superseded, and T234, T235, T239 to T244 were rewritten for Ink. (Older text below that still says "Arrow Flip" or lists the original Bank Shot numbers is superseded by the re-plan notes and by T247, T249 to T253.)

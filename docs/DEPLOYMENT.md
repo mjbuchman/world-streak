@@ -13,13 +13,13 @@ From the repository root on your own machine:
 
 1. `npx supabase login`
 2. `npx supabase link --project-ref <project ref>` (the ref is in the project URL, `https://<project ref>.supabase.co`).
-3. `npx supabase db push` applies everything in `supabase/migrations/`, including the row-level security policies.
+3. `npx supabase db push --remote` applies everything in `supabase/migrations/`, including the row-level security policies and the table grants. The Supabase CLI (v3) targets the local stack unless you pass `--remote`; the first output line names the target.
 
 Do **not** run `supabase/seed.sql` against the cloud project: it creates the local-only admin `admin@local.test`.
 
 ## 3. Check pg_cron and the close jobs
 
-1. In **Database → Extensions**, confirm `pg_cron` is enabled (the migrations enable it; if the dashboard shows it off, switch it on and run `npx supabase db push` again).
+1. In **Database → Extensions**, confirm `pg_cron` is enabled (the migrations enable it; if the dashboard shows it off, switch it on and run `npx supabase db push --remote` again).
 2. In the SQL editor, run `select jobname, schedule, command from cron.job;` and confirm both jobs exist:
    - `close-due-game-days` at `0 0 * * *` (the daily close at midnight UTC)
    - `close-due-game-days-safety-net` at `*/5 * * * *` (catches a missed close)
@@ -74,7 +74,7 @@ These are the names in `.env.example` and the ones the app reads; a unit test (`
 
 ## 7. Deploying changes later
 
-- Vercel deploys `main` on every merge. Database changes go out with `npx supabase db push` (section 2), **before** the code that needs them.
+- Vercel deploys `main` on every merge. Database changes go out with `npx supabase db push --remote` (section 2), **before** the code that needs them.
 - **Engine changes** (a challenge's rules, target ranges or scoring): the server replays each attempt with the engine it runs when the attempt is submitted, so an attempt started on the old engine and submitted on the new one could be scored differently. Deploy them when no attempt is open, for example just after the daily close at midnight UTC.
 - Check `/admin/settings` after a deploy if the change adds a setting.
 
