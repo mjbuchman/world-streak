@@ -8,7 +8,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Active task: none. M10 and its maintenance (T276, T277) complete; the owner confirmed all five M10 decisions Dec 14.
 - Blocked tasks: none
 - Waiting on the human: Turnstile keys and `.env.example` lines (Turnstile, LOCAL_TOOLS); T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
-- Next: only owner-blocked work is left (M10 play-test, then deployment).
+- Next: only owner-blocked work is left (deployment and the pre-launch items). M10 play-test passed Dec 14, no changes.
 
 ## Log
 
