@@ -125,6 +125,19 @@ describe("signInAction rate limits (T267)", () => {
     expect(await attempt("fresh@example.com")).toMatchObject({ message: TOO_MANY_ATTEMPTS });
   });
 
+  it("allows exactly the email limit, then refuses (T277)", async () => {
+    m.counts.set(hashedKey("sign-in:email", "player@example.com"), SIGN_IN_PER_EMAIL.max - 1);
+    expect(await attempt("player@example.com")).toMatchObject({ message: WRONG_CREDENTIALS });
+    expect(await attempt("player@example.com")).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+  });
+
+  it("still limits sign-ins that carry no client IP header, under one shared key (T277)", async () => {
+    m.ip = "";
+    m.counts.set("sign-in:ip:unknown", SIGN_IN_PER_IP.max);
+    expect(await attempt("player@example.com")).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+    expect(m.signInWithPassword).not.toHaveBeenCalled();
+  });
+
   it("keeps counting the address after a successful sign-in", async () => {
     m.signInWithPassword.mockResolvedValueOnce({ data: { user: { id: "u1" } }, error: null });
     await expect(signInAction(null, form("player@example.com", "secret-pass"))).rejects.toThrow("NEXT_REDIRECT");

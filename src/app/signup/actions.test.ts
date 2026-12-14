@@ -12,8 +12,9 @@ const m = vi.hoisted(() => ({
   // The database limiter, in memory: counts every call per key.
   counts: new Map<string, number>(),
   rpc: vi.fn(),
+  requestHeaders: {} as Record<string, string>,
 }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(m.requestHeaders) }));
 
 const createAdmin = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: createAdmin }));
@@ -54,6 +55,7 @@ beforeEach(() => {
     rpc: m.rpc,
   });
   m.counts.clear();
+  m.requestHeaders = { "x-forwarded-for": "203.0.113.7" };
   m.rpc.mockImplementation(async (_name: string, args: { p_key: string; p_max: number }) => {
     const count = (m.counts.get(args.p_key) ?? 0) + 1;
     m.counts.set(args.p_key, count);
@@ -90,6 +92,36 @@ describe("signUpAction abuse protection (T52)", () => {
     await expect(signUpAction(null, form({ "cf-turnstile-response": "good" }))).rejects.toThrow("NEXT_REDIRECT /");
     expect(verify).toHaveBeenCalledTimes(2);
     verify.mockRestore();
+  });
+
+  it("refuses a form with no CAPTCHA token when Turnstile is on, without asking Cloudflare (T277)", async () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const verify = vi.spyOn(globalThis, "fetch");
+    expect(await signUpAction(null, form())).toMatchObject({ ok: false, message: CAPTCHA_FAILED });
+    expect(verify).not.toHaveBeenCalled();
+    expect(m.createUser).not.toHaveBeenCalled();
+    verify.mockRestore();
+  });
+
+  it("fails closed when Cloudflare cannot be reached (T277)", async () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const verify = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    expect(await signUpAction(null, form({ "cf-turnstile-response": "good" }))).toMatchObject({ message: CAPTCHA_FAILED });
+    expect(m.createUser).not.toHaveBeenCalled();
+    verify.mockRestore();
+    log.mockRestore();
+  });
+
+  it("still limits sign-ups that carry no client IP header, under one shared key (T277)", async () => {
+    m.requestHeaders = {};
+    for (let i = 0; i < 5; i++) {
+      await expect(signUpAction(null, form({ email: `p${i}@example.com` }))).rejects.toThrow("NEXT_REDIRECT /");
+    }
+    expect(await signUpAction(null, form({ email: "p6@example.com" }))).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+    expect(m.rpc).toHaveBeenLastCalledWith("rate_limit_hit", { p_key: "sign-up:ip:unknown", p_max: 5, p_window_seconds: 3600 });
   });
 });
 
