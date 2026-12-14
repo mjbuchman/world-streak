@@ -126,6 +126,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **M10 play-test** (Dec 14, 2026): "looks good, no changes".
+
 - **M10 please-confirms** (Dec 14, 2026): all five confirmed as built: future lineups hidden (T273); CSP with inline scripts (T271); rate limits 5 sign-ups per IP an hour, 30 sign-ins per IP and 10 per email per 15 minutes, "already exists" kept (T266, T267, T268); Google sign-in replaces a password on the same email (T265); no per-round answer hiding, flagged attempts still count toward the meter and streak (T262, T263).
 
 - **Daily Three planning calls (M5)** (Nov 28, 2026): all 15 accepted as built ("The M5 choices are all good").
