@@ -5,15 +5,16 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Current status
 
 - Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
-- Active task: T277. M10 complete (Nov 30); the owner confirmed all five M10 decisions Dec 14.
+- Active task: none. M10 and its maintenance (T276, T277) complete; the owner confirmed all five M10 decisions Dec 14.
 - Blocked tasks: none
 - Waiting on the human: Turnstile keys and `.env.example` lines (Turnstile, LOCAL_TOOLS); T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
-- Next: after T277, only owner-blocked work is left.
+- Next: only owner-blocked work is left (M10 play-test, then deployment).
 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-14 T277, PR #224: sign-in and sign-up guards share little beyond `clientIp` and `withinLimit`, so no new helper; added tests for no Turnstile token, Cloudflare unreachable, no IP header and the exact email limit. Full review, all approved first round; CI passed first time.
 - 2026-12-14 T276, PR #223: README Security section (CSP, rate limits, Turnstile test keys, site URL and ads); a docs test fails if README misses a variable the app reads. M10 confirmations resolved. Light review; CI passed first time.
 
 - 2026-11-30 M10-g, PR #221: e2e for the sign-in limit message and a phone sign-up then sign-in; the sign-in page's "Create an account" link grew to a 48 px tap target. Light review; CI passed first time. Maintainer proposals added as T276, T277.
