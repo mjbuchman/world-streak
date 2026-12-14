@@ -12,28 +12,13 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Please confirm: tomorrow's games are hidden, and add LOCAL_TOOLS to .env.example (M10, T273, T274; blocks nothing)
-- What is needed: (1) confirm visitors and players should not see future lineups; (2) add these lines to `.env.example` (agents cannot edit it):
+### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
+- What is needed: add these lines to `.env.example` (agents cannot edit it):
   `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`
   `LOCAL_TOOLS=`
-- Where to put it: reply in chat; `.env.example`.
-- Why: a future lineup let a player practise tomorrow's games a day early (DECISIONS, Nov 30). Admins still see the next 7 days on /admin.
-- Agent's recommendation: confirm both.
-
-### Please confirm: content security policy allows inline scripts (M10, T271; blocks nothing)
-- What is needed: accept the policy as it is, or ask for the stricter nonce-based version.
-- Where to put it: reply in chat (the policy is in `src/config/securityHeaders.ts`).
-- Why: the CSP is enforced but allows inline scripts. Next.js needs them unless every page gets a per-request nonce, which makes all pages dynamic (DECISIONS, Nov 30).
-- Agent's recommendation: accept for launch; consider the nonce version later.
-
-### Please confirm: rate limits and sign-up wording (M10, T266, T52, T267, T268; blocks nothing)
-- What is needed: confirm these limits, or give new numbers:
-  - 5 sign-ups per IP an hour.
-  - 30 sign-ins per IP and 10 per email every 15 minutes.
-  - Sign-up still says when an email already has an account.
-- Where to put it: reply in chat (the numbers are in `src/config/rateLimits.ts`).
-- Why: they slow down bots and password guessing (DECISIONS, Nov 30).
-- Agent's recommendation: confirm.
+- Where to put it: `.env.example`.
+- Why: every variable the app reads should be listed there.
+- Agent's recommendation: add it with the other pending `.env.example` lines.
 
 ### Turnstile CAPTCHA keys for production (M10, T52; production only)
 - What is needed:
@@ -48,17 +33,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: blocks scripted sign-ups.
 - Agent's recommendation: do it before launch.
 
-### Please confirm: Google sign-in locks out a password on the same email (M10, T265; blocks nothing)
-- What is needed: confirm. No production setting changes; keep "Confirm email" off and manual linking off in the Supabase dashboard as now.
-- Where to put it: reply in chat.
-- Why: stops someone signing up with your email before you do and keeping access after you sign in with Google (DECISIONS, Nov 30).
-- Agent's recommendation: confirm; a player who used both on one email simply signs in with Google afterwards.
-
-### Please confirm: no per-round answer hiding (M10, T262 and T263 dropped; blocks nothing)
-- What is needed: confirm, or ask for the per-round endpoint anyway.
-- Where to put it: reply in chat.
-- Why: the audit (DECISIONS, Nov 30) found hiding Swift Sum's dot count would move the answer from one response to another, not remove it, and the timing check T263 asked for already exists as a hard refusal.
-- Agent's recommendation: confirm; flagged attempts also keep counting toward the meter and streak (only prize entries are guarded), as today.
+### Production Supabase auth settings (M10, T265; at deployment)
+- What is needed: keep "Confirm email" off and manual identity linking off in the Supabase dashboard.
+- Where to put it: Supabase → Authentication settings, with `docs/DEPLOYMENT.md` §4.
+- Why: the Google sign-in takeover fix (T265) assumes both are off.
+- Agent's recommendation: check both when creating the cloud project.
 
 ### Please update DESIGN.md for Confusing Colors (M9; blocks nothing)
 - What is needed: add Confusing Colors to the games table and the pool (it lists five games), and note that a full honest run takes about 45 s (3-2-1, then 30 words at about 1.4 s each: answer, feedback and gap; worked out from the engine timings, not timed by a person), at the bottom of the doc's 45 to 90 s run length.
@@ -146,6 +125,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: do it before the public launch. T52 works without the keys locally (it skips the CAPTCHA and logs a warning).
 
 ## Resolved
+
+- **M10 please-confirms** (Dec 14, 2026): all five confirmed as built: future lineups hidden (T273); CSP with inline scripts (T271); rate limits 5 sign-ups per IP an hour, 30 sign-ins per IP and 10 per email per 15 minutes, "already exists" kept (T266, T267, T268); Google sign-in replaces a password on the same email (T265); no per-round answer hiding, flagged attempts still count toward the meter and streak (T262, T263).
 
 - **Daily Three planning calls (M5)** (Nov 28, 2026): all 15 accepted as built ("The M5 choices are all good").
 

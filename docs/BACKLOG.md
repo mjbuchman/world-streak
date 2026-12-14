@@ -269,7 +269,7 @@ Planning notes for M10:
 
 ### T276 Document the M10 security setup (maintainer, end of M10)
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] README gets a short "Security" section: the enforced CSP in `src/config/securityHeaders.ts` and how to allow a new third-party origin; the rate limits in `src/config/rateLimits.ts`; Turnstile's optional keys and Cloudflare's test keys for trying it locally.

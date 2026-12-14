@@ -1,7 +1,7 @@
 /** At most `max` calls per key in each fixed window of `windowSeconds` (T266). */
 export type RateLimit = { max: number; windowSeconds: number };
 
-/** Sign-ups from one IP address (T52). Placeholder values: docs/DECISIONS.md, please confirm. */
+/** Sign-ups from one IP address (T52). Confirmed by the owner Dec 14, 2026 (docs/DECISIONS.md). */
 export const SIGN_UP_PER_IP: RateLimit = { max: 5, windowSeconds: 60 * 60 };
 
 /** Password sign-ins from one IP address, high enough for a shared network (T267). */
