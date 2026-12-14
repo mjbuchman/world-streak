@@ -279,7 +279,7 @@ Planning notes for M10:
 
 ### T277 Check sign-in and sign-up guards for drift (maintainer, end of M10)
 - Type: maintenance
-- Status: in-progress
+- Status: done (#224)
 - Depends on: none
 - Acceptance criteria:
   - [ ] Compare the rate-limit, Turnstile and error steps in `src/lib/signin.ts` and `src/lib/signup.ts`; if they duplicate logic, move it into one helper both use. If the overlap is small, record that in the task and close it.
