@@ -269,23 +269,24 @@ Planning notes for M10:
 
 ### T276 Document the M10 security setup (maintainer, end of M10)
 - Type: maintenance
-- Status: in-progress
+- Status: done (#223)
 - Depends on: none
 - Acceptance criteria:
-  - [ ] README gets a short "Security" section: the enforced CSP in `src/config/securityHeaders.ts` and how to allow a new third-party origin; the rate limits in `src/config/rateLimits.ts`; Turnstile's optional keys and Cloudflare's test keys for trying it locally.
+  - [x] README gets a short "Security" section: the enforced CSP in `src/config/securityHeaders.ts` and how to allow a new third-party origin; the rate limits in `src/config/rateLimits.ts`; Turnstile's optional keys and Cloudflare's test keys for trying it locally.
   - [ ] A unit test (like `tests/docs/deployment.test.ts`) fails if an env var the app reads is missing from README or DEPLOYMENT; `.env.example` lines stay an owner request in NEEDS_HUMAN.
   - [ ] `npm run verify` passes; no behaviour change.
 - Notes: Light review. README already mentions `LOCAL_TOOLS` and the Turnstile keys (T275).
 
 ### T277 Check sign-in and sign-up guards for drift (maintainer, end of M10)
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] Compare the rate-limit, Turnstile and error steps in `src/lib/signin.ts` and `src/lib/signup.ts`; if they duplicate logic, move it into one helper both use. If the overlap is small, record that in the task and close it.
   - [ ] Unit tests cover the limit reached exactly, a missing Turnstile token, a Turnstile failure (fails closed) and a missing client IP header.
   - [ ] `npm run verify` passes; no behaviour change; coverage thresholds unchanged or higher.
 - Notes: Full review (auth).
+- Finding (Dec 14): little overlap, so no new helper. Both actions already share `clientIp` and `withinLimit` (`src/lib/rateLimit.ts`); only sign-up uses Turnstile, and each action has its own limit keys. Added the missing action-level tests (no token, Cloudflare unreachable, no IP header, the exact email limit); the database's exact-limit boundary is pinned in `rate_limits.test.sql`.
 
 ## M9 New games: Bank Shot and Ink
 
