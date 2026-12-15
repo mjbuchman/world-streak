@@ -58,7 +58,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: do it with the rest of `docs/DEPLOYMENT.md` §4.
 
 ### Publish the Google consent screen (blocks Google sign-in for players not on the test-user list; before public launch)
-- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". Draft `/privacy` and `/terms` pages now exist (T279); their wording lives in `src/lib/legal.ts` and uses the sponsor placeholders in `src/config/sponsor.ts` as the contact, so fill those in and have the legal reviewer check both pages with the rules.
+- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". Draft `/privacy` and `/terms` pages now exist (T279); their wording lives in `src/lib/legal.ts`. Set a contact email (for example one on the site's domain) in `src/config/contact.ts` or tell the agent, and have the legal reviewer check both pages with the rules.
 - Where to put it: Google Cloud → Google Auth Platform → Branding (privacy policy URL `https://<domain>/privacy`, terms URL `https://<domain>/terms`), then Audience → Publish app.
 - Why: in Testing, only listed test users can use "Continue with Google"; email sign-up works for everyone.
 - Agent's recommendation: buy the domain first, then publish.
@@ -83,10 +83,10 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: add it now; set the real value at deployment (T50). Next.js builds `NEXT_PUBLIC_` values into the page, so set it before the production build.
 
 ### Legal review of the draft official rules (blocks nothing; before public launch)
-- What is needed: have the text at `/rules` (T38) reviewed by someone qualified for US sweepstakes and contest rules before launch. There is no sponsor yet (T39 dropped Nov 12), so the sponsor's name, address and contact email stay placeholders and the page shows a "Draft" banner.
+- What is needed: have the text at `/rules` (T38) reviewed by someone qualified for US sweepstakes and contest rules before launch. There will be no sponsor (owner, Dec 15; T280), so the rules name none and give only the contact email from `src/config/contact.ts`. All three legal pages show a "Draft" banner until the review; remove it then.
 - Where to put it: reply in chat with changes; the wording lives in `src/lib/rules.ts`, the numbers in `src/config/`.
 - Why: a prize game needs official rules that hold up; the agents drafted them from the design doc.
-- Agent's recommendation: review once T39's sponsor details are in, so the reviewer sees the final page. Ask them in particular about the draw happening only after a cycle that reached the goal (otherwise the prize rolls over, and nobody wins that cycle).
+- Agent's recommendation: ask the reviewer whether running a prize draw with no named sponsor (operator) works, and in particular about the draw happening only after a cycle that reached the goal (otherwise the prize rolls over, and nobody wins that cycle).
 
 ### Accessibility pass (blocks nothing; before launch)
 - What is needed: one session testing the app with a screen reader and keyboard only (and reduced motion on), all at once, once the main screens exist.

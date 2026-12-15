@@ -300,13 +300,23 @@ Planning notes for M10:
 
 ### T279 Draft privacy policy and terms pages (owner request, Dec 15)
 - Type: feature
-- Status: in-progress
+- Status: done (#229)
 - Depends on: none
 - Acceptance criteria:
   - [x] Public `/privacy` and `/terms` pages, drafted from what the app actually collects and does, each with a "Draft" note until a legal review.
   - [x] The site footer links to both, next to the official rules.
   - [x] `npm run verify` passes.
 - Notes: Light review. Google needs both URLs to publish the sign-in consent screen (NEEDS_HUMAN).
+
+### T280 Drop the sponsor (owner request, Dec 15: there will be no sponsor)
+- Type: chore
+- Status: in-progress
+- Depends on: T279
+- Acceptance criteria:
+  - [x] `src/config/sponsor.ts` is gone; the rules, terms and privacy pages name no sponsor and give one contact email (`src/config/contact.ts`, a placeholder until the owner sets one up).
+  - [x] The rules' "Draft" banner stays until a legal review instead of depending on sponsor details.
+  - [x] `npm run verify` passes.
+- Notes: Light review.
 
 ## M9 New games: Bank Shot and Ink
 

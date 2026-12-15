@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { privacySections, termsSections } from "./legal";
 
-const SPONSOR = { name: "Acme LLC", address: "1 Main St, Springfield", email: "hello@example.com" };
+const EMAIL = "hello@example.com";
 
 const text = (sections: { paragraphs: string[] }[]) => sections.flatMap((s) => s.paragraphs).join(" ");
 
 describe("privacySections", () => {
   it("names what the game stores and who to contact", () => {
-    const sections = privacySections(SPONSOR);
+    const sections = privacySections(EMAIL);
     expect(sections.map((s) => s.heading)).toEqual([
       "What we collect",
       "Why we use it",
@@ -19,17 +19,18 @@ describe("privacySections", () => {
     ]);
     const all = text(sections);
     for (const item of ["email address", "date of birth", "country", "IP address", "Google"]) expect(all).toContain(item);
-    expect(all).toContain("hello@example.com");
+    expect(all).toContain(EMAIL);
+    expect(all).not.toMatch(/sponsor/i);
   });
 });
 
 describe("termsSections", () => {
-  it("points to the official rules and names the operator", () => {
-    const sections = termsSections(SPONSOR);
+  it("points to the official rules and gives the contact email", () => {
+    const sections = termsSections(EMAIL);
     expect(sections[0].heading).toBe("Agreeing to these terms");
     const all = text(sections);
     expect(all).toContain("official rules");
-    expect(all).toContain("Acme LLC");
-    expect(all).toContain("hello@example.com");
+    expect(all).toContain(EMAIL);
+    expect(all).not.toMatch(/sponsor/i);
   });
 });
