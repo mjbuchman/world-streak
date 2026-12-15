@@ -290,12 +290,12 @@ Planning notes for M10:
 
 ### T278 Explicit table grants for the cloud database (found at deployment)
 - Type: bug
-- Status: in-progress
+- Status: done (#227)
 - Depends on: none
 - Acceptance criteria:
-  - [ ] A migration grants anon, authenticated and service_role exactly the table, column and sequence privileges the local database has, and sets the same default privileges for future tables, so a new cloud project (which no longer grants them by default) matches local.
-  - [ ] A pgTAP test pins every public table's and view's client privileges; a new table fails it until its grants are listed.
-  - [ ] `npm run verify` and the database tests pass; no change to the local database's privileges.
+  - [x] A migration grants anon, authenticated and service_role exactly the table, column and sequence privileges the local database has, and sets the same default privileges for future tables, so a new cloud project (which no longer grants them by default) matches local.
+  - [x] A pgTAP test pins every public table's and view's client privileges; a new table fails it until its grants are listed.
+  - [x] `npm run verify` and the database tests pass; no change to the local database's privileges.
 - Notes: Full review (migration, RLS). Found Dec 14: in production, `authenticated` got "permission denied for table profiles", so sign-up and profile completion failed.
 
 ## M9 New games: Bank Shot and Ink
