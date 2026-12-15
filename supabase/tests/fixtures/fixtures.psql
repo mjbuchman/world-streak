@@ -21,10 +21,29 @@ create function tests.clear_today() returns date
 language plpgsql as $$
 declare
   today date := public.game_date_at(now());
+  first_type text;
+  first_target numeric;
+  stacking_at integer;
 begin
   delete from public.game_day_counters where game_date = today;
   delete from public.attempts where game_date = today;
   perform public.ensure_game_day(today);
+  -- Pin game 1 to Stacking with a target of 10, so the tests' scores pass or fail the same
+  -- whatever the rotation drew today. A day holds each game once, so a later game that drew
+  -- Stacking takes game 1's draw instead.
+  select challenge_type, pass_target into first_type, first_target
+    from public.game_day_games where game_date = today and position = 1;
+  select position into stacking_at
+    from public.game_day_games where game_date = today and challenge_type = 'stacking' and position > 1;
+  if stacking_at is not null then
+    delete from public.game_day_games where game_date = today and position = stacking_at;
+  end if;
+  update public.game_day_games set challenge_type = 'stacking', pass_target = 10
+   where game_date = today and position = 1;
+  if stacking_at is not null then
+    insert into public.game_day_games (game_date, position, challenge_type, pass_target)
+    values (today, stacking_at, first_type, first_target);
+  end if;
   return today;
 end;
 $$;
