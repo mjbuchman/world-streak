@@ -8,8 +8,10 @@
 
 .link {
   min-height: 48px;
+  min-width: 48px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   color: var(--fs-color-text-muted);
   font-size: var(--fs-text-label);
 }
