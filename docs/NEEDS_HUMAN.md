@@ -58,10 +58,10 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: do it with the rest of `docs/DEPLOYMENT.md` §4.
 
 ### Publish the Google consent screen (blocks Google sign-in for players not on the test-user list; before public launch)
-- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". The site has no `/privacy` or `/terms` page yet.
-- Where to put it: Google Cloud → Google Auth Platform → Branding, then Audience → Publish app.
+- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". Draft `/privacy` and `/terms` pages now exist (T279); their wording lives in `src/lib/legal.ts` and uses the sponsor placeholders in `src/config/sponsor.ts` as the contact, so fill those in and have the legal reviewer check both pages with the rules.
+- Where to put it: Google Cloud → Google Auth Platform → Branding (privacy policy URL `https://<domain>/privacy`, terms URL `https://<domain>/terms`), then Audience → Publish app.
 - Why: in Testing, only listed test users can use "Continue with Google"; email sign-up works for everyone.
-- Agent's recommendation: buy the domain first; ask the agent to add bare `/privacy` and `/terms` pages for the legal reviewer to fill in.
+- Agent's recommendation: buy the domain first, then publish.
 
 ### Add the ad settings to .env.example (T44; blocks nothing)
 - What is needed: add these lines to `.env.example` (my permission settings deny me that file):

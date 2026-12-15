@@ -298,6 +298,16 @@ Planning notes for M10:
   - [x] `npm run verify` and the database tests pass; no change to the local database's privileges.
 - Notes: Full review (migration, RLS). Found Dec 14: in production, `authenticated` got "permission denied for table profiles", so sign-up and profile completion failed.
 
+### T279 Draft privacy policy and terms pages (owner request, Dec 15)
+- Type: feature
+- Status: in-progress
+- Depends on: none
+- Acceptance criteria:
+  - [x] Public `/privacy` and `/terms` pages, drafted from what the app actually collects and does, each with a "Draft" note until a legal review.
+  - [x] The site footer links to both, next to the official rules.
+  - [x] `npm run verify` passes.
+- Notes: Light review. Google needs both URLs to publish the sign-in consent screen (NEEDS_HUMAN).
+
 ## M9 New games: Bank Shot and Ink
 
 Re-plan approved by the owner (M9 re-plan, 2026-11-24): T247 to T253 are new, T236 to T238 and T246 are superseded, and T234, T235, T239 to T244 were rewritten for Ink. (Older text below that still says "Arrow Flip" or lists the original Bank Shot numbers is superseded by the re-plan notes and by T247, T249 to T253.)
