@@ -47,7 +47,6 @@ export function deadlineLabel(hour: number): string {
   return `${String(hour).padStart(2, "0")}:00 UTC`;
 }
 
-
 export type RulesSection = { heading: string; paragraphs: string[] };
 
 export function rulesSections(c: RulesConfig): RulesSection[] {
