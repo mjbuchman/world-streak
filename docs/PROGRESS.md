@@ -4,16 +4,18 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 ## Current status
 
-- Milestone: M10 Security hardening (owner asked Nov 30 to fix every security-review finding).
-- Active task: none. M10 and its maintenance (T276, T277) complete; the owner confirmed all five M10 decisions Dec 14.
+- Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
+- Active task: none.
 - Blocked tasks: none
-- Waiting on the human: Turnstile keys and `.env.example` lines (Turnstile, LOCAL_TOOLS); T45 AdSense; deployment (docs/DEPLOYMENT.md, then T128). See docs/NEEDS_HUMAN.md.
-- Next: only owner-blocked work is left (deployment and the pre-launch items). M10 play-test passed Dec 14, no changes.
+- Waiting on the human: pre-launch items (domain, Google consent screen publishing, Turnstile, legal review, T45 AdSense) and `.env.example` lines. See docs/NEEDS_HUMAN.md.
+- Next: only owner-blocked work is left. Database changes now need `npx supabase db push --remote` before their code merges.
 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-15 Deployment: owner deployed to Supabase cloud and Vercel. Found at deployment: Supabase CLI v3 `db push` targets local unless `--remote`; new cloud projects grant clients no table privileges, so every table read failed.
+- 2026-12-14 T278, PR #227: migration restates the local table, column and sequence grants and default privileges; `table_grants.test.sql` pins them (simulated cloud database fails without it, passes with it). DEPLOYMENT.md says `db push --remote`. Full review, all approved first round; CI passed first time.
 - 2026-12-14 T277, PR #224: sign-in and sign-up guards share little beyond `clientIp` and `withinLimit`, so no new helper; added tests for no Turnstile token, Cloudflare unreachable, no IP header and the exact email limit. Full review, all approved first round; CI passed first time.
 - 2026-12-14 T276, PR #223: README Security section (CSP, rate limits, Turnstile test keys, site URL and ads); a docs test fails if README misses a variable the app reads. M10 confirmations resolved. Light review; CI passed first time.
 

@@ -23,7 +23,7 @@ Do **not** run `supabase/seed.sql` against the cloud project: it creates the loc
 2. In the SQL editor, run `select jobname, schedule, command from cron.job;` and confirm both jobs exist:
    - `close-due-game-days` at `0 0 * * *` (the daily close at midnight UTC)
    - `close-due-game-days-safety-net` at `*/5 * * * *` (catches a missed close)
-3. The next morning, `select jobname, status, start_time from cron.job_run_details order by start_time desc limit 5;` should show successful runs.
+3. The next morning, `select j.jobname, d.status, d.start_time from cron.job_run_details d join cron.job j on j.jobid = d.jobid order by d.start_time desc limit 5;` should show successful runs.
 
 ## 4. Set up authentication
 

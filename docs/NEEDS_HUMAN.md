@@ -57,23 +57,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: pages verify sessions locally instead of asking the Auth server each time. See DECISIONS (T58).
 - Agent's recommendation: do it with the rest of `docs/DEPLOYMENT.md` §4.
 
-### Create the Supabase cloud project (T50; blocks deployment)
-- What is needed: a free-plan Supabase project with the migrations applied, pg_cron jobs checked and auth set up.
-- Where to put it: follow `docs/DEPLOYMENT.md` sections 1–4; the keys go into Vercel (section 5), never the repository.
-- Why: the agents never create accounts or touch production.
-- Agent's recommendation: do it when you are ready to put a preview online; nothing local depends on it.
-
-### Create the Vercel project (T50; blocks deployment)
-- What is needed: a Vercel project linked to the repository with every variable in the table of `docs/DEPLOYMENT.md` section 5.
-- Where to put it: Vercel → Settings → Environment Variables; then check `/api/health` on the deployment.
-- Why: hosting is a human step.
-- Agent's recommendation: start on Hobby; move to Pro before ads (section 8).
-
-### Make the production owner account an admin (T50; blocks using /admin in production)
-- What is needed: sign up on the deployed site, then run the SQL in `docs/DEPLOYMENT.md` section 6 with your email.
-- Where to put it: Supabase SQL editor.
-- Why: the local admin from `supabase/seed.sql` must never exist in production.
-- Agent's recommendation: do it right after the first deploy.
+### Publish the Google consent screen (blocks Google sign-in for players not on the test-user list; before public launch)
+- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". The site has no `/privacy` or `/terms` page yet.
+- Where to put it: Google Cloud → Google Auth Platform → Branding, then Audience → Publish app.
+- Why: in Testing, only listed test users can use "Continue with Google"; email sign-up works for everyone.
+- Agent's recommendation: buy the domain first; ask the agent to add bare `/privacy` and `/terms` pages for the legal reviewer to fill in.
 
 ### Add the ad settings to .env.example (T44; blocks nothing)
 - What is needed: add these lines to `.env.example` (my permission settings deny me that file):
@@ -125,6 +113,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: do it before the public launch. T52 works without the keys locally (it skips the CAPTCHA and logs a warning).
 
 ## Resolved
+
+- **Deployment** (Dec 15, 2026): Supabase cloud project created, migrations pushed, pg_cron runs succeed; Vercel project live on `*.vercel.app`; owner made admin; smoke test passed. Needed T278 (#227) first: the cloud project had no client table grants.
 
 - **M10 play-test** (Dec 14, 2026): "looks good, no changes".
 
