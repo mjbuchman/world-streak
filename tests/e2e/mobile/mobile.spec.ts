@@ -87,6 +87,8 @@ for (const path of [
   "/practice/fair-split",
   "/practice/ink",
   "/rules",
+  "/terms",
+  "/privacy",
   "/signin",
 ]) {
   test(`${path} fits the phone and every control is big enough to tap`, async ({ page }) => {

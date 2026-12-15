@@ -40,9 +40,11 @@ describe("RulesContent", () => {
 });
 
 describe("SiteFooter", () => {
-  it("links to the official rules", () => {
+  it("links to the official rules, terms and privacy policy", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("contentinfo")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Official rules" }).getAttribute("href")).toBe("/rules");
+    expect(screen.getByRole("link", { name: "Terms" }).getAttribute("href")).toBe("/terms");
+    expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/privacy");
   });
 });

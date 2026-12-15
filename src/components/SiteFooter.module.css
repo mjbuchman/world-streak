@@ -1,13 +1,17 @@
 .footer {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
   padding: var(--space-4) var(--space-4) var(--space-6);
 }
 
 .link {
   min-height: 48px;
+  min-width: 48px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   color: var(--fs-color-text-muted);
   font-size: var(--fs-text-label);
 }
