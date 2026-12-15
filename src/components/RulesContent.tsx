@@ -1,12 +1,7 @@
 import { LegalContent } from "@/components/LegalContent";
-import { isDraft, rulesSections, type RulesConfig } from "@/lib/rules";
+import { rulesSections, type RulesConfig } from "@/lib/rules";
 
-/** The official rules, with a "Draft" banner while any sponsor detail is a placeholder (T38). */
+/** The official rules (T38), marked as a draft until a legal review. */
 export function RulesContent({ config }: { config: RulesConfig }) {
-  return (
-    <LegalContent
-      sections={rulesSections(config)}
-      draftNote={isDraft(config.sponsor) ? "Draft: these rules are not final and the prize draw is not open yet." : undefined}
-    />
-  );
+  return <LegalContent sections={rulesSections(config)} draftNote="Draft: these rules have not had a legal review yet." />;
 }

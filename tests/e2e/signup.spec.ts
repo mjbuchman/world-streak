@@ -31,7 +31,7 @@ test("every page's footer links to the draft official rules", async ({ page }) =
   await gotoReady(page, "/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Official rules" }).click();
   await expect(page).toHaveURL("/rules");
-  await expect(page.getByRole("note")).toHaveText("Draft: these rules are not final and the prize draw is not open yet.");
+  await expect(page.getByRole("note")).toHaveText("Draft: these rules have not had a legal review yet.");
   await expect(page.getByRole("region", { name: "The prize" })).toContainText("The prize is $200 per cycle");
 });
 

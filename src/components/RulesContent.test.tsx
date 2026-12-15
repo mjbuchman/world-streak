@@ -7,18 +7,15 @@ import { SiteFooter } from "./SiteFooter";
 
 afterEach(cleanup);
 
-const FILLED = { name: "Acme LLC", address: "1 Main St, Springfield", email: "rules@example.com" };
-
 describe("RulesContent", () => {
-  it("shows a Draft banner while a sponsor detail is a placeholder", () => {
+  it("shows a Draft banner until the legal review", () => {
     render(<RulesContent config={RULES_CONFIG} />);
-    expect(screen.getByRole("note").textContent).toBe("Draft: these rules are not final and the prize draw is not open yet.");
+    expect(screen.getByRole("note").textContent).toBe("Draft: these rules have not had a legal review yet.");
   });
 
-  it("drops the banner once every sponsor detail is filled in", () => {
-    render(<RulesContent config={{ ...RULES_CONFIG, sponsor: FILLED }} />);
-    expect(screen.queryByRole("note")).toBeNull();
-    expect(screen.getByRole("region", { name: "Sponsor" }).textContent).toContain("Acme LLC");
+  it("lists the contact email", () => {
+    render(<RulesContent config={{ ...RULES_CONFIG, contactEmail: "hello@example.com" }} />);
+    expect(screen.getByRole("region", { name: "Contact" }).textContent).toContain("hello@example.com");
   });
 
   it("gives each rule a heading, and follows the config (a different age and prize change the text)", () => {
@@ -32,7 +29,7 @@ describe("RulesContent", () => {
       "The prize",
       "Entries and the draw",
       "Winner and payment",
-      "Sponsor",
+      "Contact",
     ]);
     expect(screen.getByRole("region", { name: "Who can enter" }).textContent).toContain("at least 21 years old");
     expect(screen.getByRole("region", { name: "The prize" }).textContent).toContain("The prize is $500 per cycle");

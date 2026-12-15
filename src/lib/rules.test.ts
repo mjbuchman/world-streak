@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryName, deadlineLabel, isDraft, RULES_CONFIG, rulesSections, type RulesConfig } from "./rules";
+import { countryName, deadlineLabel, RULES_CONFIG, rulesSections, type RulesConfig } from "./rules";
 
 describe("countryName", () => {
   it("gives a United country its article, others none, and an unknown code as itself", () => {
@@ -75,18 +75,10 @@ describe("rulesSections", () => {
     expect(text(RULES_CONFIG)).not.toMatch(/formula|floor|\bcaps?\b|revenue|share/i);
   });
 
-  it("names the sponsor and how to reach them", () => {
-    const rules = text({ ...RULES_CONFIG, sponsor: { name: "Acme LLC", address: "1 Main St, Springfield", email: "rules@example.com" } });
-    expect(rules).toContain("Acme LLC, 1 Main St, Springfield. Questions: rules@example.com.");
-  });
-});
-
-describe("isDraft", () => {
-  it("is a draft while any sponsor detail is still a placeholder", () => {
-    expect(isDraft(RULES_CONFIG.sponsor)).toBe(true);
-    const filled = { name: "Acme LLC", address: "1 Main St", email: "rules@example.com" };
-    expect(isDraft(filled)).toBe(false);
-    expect(isDraft({ ...filled, email: "[Sponsor contact email]" })).toBe(true);
+  it("gives the contact email for questions, and names no sponsor", () => {
+    const rules = text({ ...RULES_CONFIG, contactEmail: "hello@example.com" });
+    expect(rules).toContain("Questions: hello@example.com.");
+    expect(rules).not.toMatch(/sponsor/i);
   });
 });
 

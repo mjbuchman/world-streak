@@ -1,10 +1,9 @@
 // Bare-bones privacy policy and terms of use (T279), drafted from what the app actually does so a
 // legal reviewer has something accurate to start from. Google needs both URLs to publish the
-// sign-in consent screen. The operator is the rules' sponsor until the owner says otherwise.
-import type { Sponsor } from "@/config/sponsor";
+// sign-in consent screen.
 import type { RulesSection } from "@/lib/rules";
 
-export function privacySections(operator: Sponsor): RulesSection[] {
+export function privacySections(contactEmail: string): RulesSection[] {
   return [
     {
       heading: "What we collect",
@@ -34,26 +33,23 @@ export function privacySections(operator: Sponsor): RulesSection[] {
     {
       heading: "Keeping and deleting your data",
       paragraphs: [
-        `We keep your data while your account exists and as long as needed for the prize draw records. To delete your account and its data, email ${operator.email}.`,
+        `We keep your data while your account exists and as long as needed for the prize draw records. To delete your account and its data, email ${contactEmail}.`,
       ],
     },
     {
       heading: "Children",
       paragraphs: ["The game is not meant for children, and accounts are only for people old enough to enter the prize draw."],
     },
-    {
-      heading: "Contact",
-      paragraphs: [`${operator.name}, ${operator.address}. Email: ${operator.email}.`],
-    },
+    contactSection(contactEmail),
   ];
 }
 
-export function termsSections(operator: Sponsor): RulesSection[] {
+export function termsSections(contactEmail: string): RulesSection[] {
   return [
     {
       heading: "Agreeing to these terms",
       paragraphs: [
-        `World Streak is run by ${operator.name}. By creating an account or playing, you agree to these terms and to the official rules, which govern the prize draw.`,
+        "By creating an account or playing World Streak, you agree to these terms and to the official rules, which govern the prize draw.",
       ],
     },
     {
@@ -78,9 +74,10 @@ export function termsSections(operator: Sponsor): RulesSection[] {
       heading: "Changes",
       paragraphs: ["We may update these terms. If you keep playing after an update, you accept the new terms."],
     },
-    {
-      heading: "Contact",
-      paragraphs: [`${operator.name}, ${operator.address}. Email: ${operator.email}.`],
-    },
+    contactSection(contactEmail),
   ];
+}
+
+function contactSection(contactEmail: string): RulesSection {
+  return { heading: "Contact", paragraphs: [`Questions: ${contactEmail}.`] };
 }

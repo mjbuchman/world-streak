@@ -5,7 +5,7 @@ import { ALLOWED_COUNTRIES, MIN_AGE } from "@/config/eligibility";
 import { COUNTRY_OPTIONS } from "@/config/countries";
 import { CYCLE_LENGTH_DAYS, FIRST_CYCLE_START, PAYOUT_WITHIN_DAYS, PRIZE_PER_CYCLE_CENTS, STREAK_GOAL_DAYS } from "@/config/prize";
 import { DEADLINE_UTC_HOUR } from "@/config/schedule";
-import { SPONSOR, type Sponsor } from "@/config/sponsor";
+import { CONTACT_EMAIL } from "@/config/contact";
 import { longDayLabel as longDate } from "@/lib/dates";
 import { dollars } from "@/lib/prize";
 
@@ -19,7 +19,7 @@ export type RulesConfig = {
   firstCycleStart: string;
   payoutWithinDays: number;
   deadlineUtcHour: number;
-  sponsor: Sponsor;
+  contactEmail: string;
 };
 
 /** A country as a sentence names it: "the United States", "Canada". */
@@ -37,7 +37,7 @@ export const RULES_CONFIG: RulesConfig = {
   firstCycleStart: FIRST_CYCLE_START,
   payoutWithinDays: PAYOUT_WITHIN_DAYS,
   deadlineUtcHour: DEADLINE_UTC_HOUR,
-  sponsor: SPONSOR,
+  contactEmail: CONTACT_EMAIL,
 };
 
 /** "midnight UTC", "noon UTC" or "05:00 UTC". */
@@ -45,14 +45,6 @@ export function deadlineLabel(hour: number): string {
   if (hour === 0) return "midnight UTC";
   if (hour === 12) return "noon UTC";
   return `${String(hour).padStart(2, "0")}:00 UTC`;
-}
-
-
-const isPlaceholder = (value: string) => /^\[.*\]$/.test(value.trim());
-
-/** True while any sponsor detail is still a "[...]" placeholder. */
-export function isDraft(sponsor: Sponsor): boolean {
-  return Object.values(sponsor).some(isPlaceholder);
 }
 
 export type RulesSection = { heading: string; paragraphs: string[] };
@@ -113,8 +105,8 @@ export function rulesSections(c: RulesConfig): RulesSection[] {
       ],
     },
     {
-      heading: "Sponsor",
-      paragraphs: [`${c.sponsor.name}, ${c.sponsor.address}. Questions: ${c.sponsor.email}.`],
+      heading: "Contact",
+      paragraphs: [`Questions: ${c.contactEmail}.`],
     },
   ];
 }
