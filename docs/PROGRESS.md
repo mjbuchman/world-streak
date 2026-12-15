@@ -14,6 +14,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-15 T280, PR #230: no sponsor (owner): `src/config/sponsor.ts` removed; rules, terms and privacy share one contact email (`src/config/contact.ts`, placeholder); Draft banners stay until the legal review. Light review, approved first round; CI passed first time.
 - 2026-12-15 T279, PR #229: draft `/privacy` and `/terms` pages (wording in `src/lib/legal.ts`), linked from the footer; `LegalContent` renders all three legal pages. Light review, approved first round; CI failed once (footer "Terms" link under 44 px on phones; links now at least 48 px, both pages added to the phone checks).
 - 2026-12-15 Deployment: owner deployed to Supabase cloud and Vercel. Found at deployment: Supabase CLI v3 `db push` targets local unless `--remote`; new cloud projects grant clients no table privileges, so every table read failed.
 - 2026-12-14 T278, PR #227: migration restates the local table, column and sequence grants and default privileges; `table_grants.test.sql` pins them (simulated cloud database fails without it, passes with it). DEPLOYMENT.md says `db push --remote`. Full review, all approved first round; CI passed first time.

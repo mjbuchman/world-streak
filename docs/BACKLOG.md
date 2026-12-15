@@ -310,7 +310,7 @@ Planning notes for M10:
 
 ### T280 Drop the sponsor (owner request, Dec 15: there will be no sponsor)
 - Type: chore
-- Status: in-progress
+- Status: done (#230)
 - Depends on: T279
 - Acceptance criteria:
   - [x] `src/config/sponsor.ts` is gone; the rules, terms and privacy pages name no sponsor and give one contact email (`src/config/contact.ts`, a placeholder until the owner sets one up).
