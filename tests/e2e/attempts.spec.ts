@@ -2,13 +2,33 @@ import { paramsFromSeed, simulate } from "../../src/challenges/stacking/engine";
 import { tapsForAMiss } from "./support/tower";
 import { gameDateAt } from "../../src/lib/gameDay";
 import { expect, test } from "./support/fixtures";
-import { signUpViaForm } from "./support/pages";
-import { adminClient, findUserByEmail } from "./support/supabase";
+import { deletePlayerOf, playerIdOf } from "./support/player";
+import { adminClient } from "./support/supabase";
 
-test("a signed-out request to start an attempt is refused", async ({ request }) => {
-  const response = await request.post("/api/attempts/start");
-  expect(response.status()).toBe(401);
-  expect(await response.json()).toEqual({ error: "unauthenticated" });
+test("a visitor with no account starts game 1 and becomes a player by cookie (T295)", async ({ page }) => {
+  expect(await playerIdOf(page.context())).toBeNull();
+  const response = await page.request.post("/api/attempts/start");
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({ position: 1 });
+  const playerId = await playerIdOf(page.context());
+  expect(playerId).not.toBeNull();
+  const { data, error } = await adminClient().from("players").select("id").eq("id", playerId!);
+  if (error) throw error;
+  expect(data).toHaveLength(1);
+});
+
+test("a second browser is a different player with its own day (T295)", async ({ page, browser }) => {
+  const other = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": "10.9.9.9" } });
+  try {
+    const first = await (await page.request.post("/api/attempts/start")).json();
+    const second = await (await other.request.post("/api/attempts/start")).json();
+    // Each starts its own game 1.
+    expect([first.position, second.position]).toEqual([1, 1]);
+    expect(await playerIdOf(other)).not.toBe(await playerIdOf(page.context()));
+  } finally {
+    await deletePlayerOf(other);
+    await other.close();
+  }
 });
 
 /** Today's lineup, in order, as the database holds it. */
@@ -22,12 +42,8 @@ async function lineup(gameDate: string) {
   return data.map((game) => ({ position: game.position, challengeType: game.challenge_type, passTarget: Number(game.pass_target) }));
 }
 
-test("an eligible player starts today's games in lineup order, each once, then no more (T154)", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
-
-  // page.request shares the browser's session cookies.
+test("a player starts today's games in lineup order, each once, then no more (T154)", async ({ page }) => {
+  // page.request shares the browser's cookies, so every start is the same player.
   const before = gameDateAt(new Date());
   const first = await page.request.post("/api/attempts/start");
   const after = gameDateAt(new Date());
@@ -40,8 +56,8 @@ test("an eligible player starts today's games in lineup order, each once, then n
   expect(body.params).toEqual(paramsFromSeed(body.seed));
 
   // The database row holds the same seed the player was given.
-  const user = await findUserByEmail(email);
-  const { data: rows, error } = await adminClient().from("attempts").select("id, position, seed, submitted_at").eq("user_id", user!.id);
+  const playerId = await playerIdOf(page.context());
+  const { data: rows, error } = await adminClient().from("attempts").select("id, position, seed, submitted_at").eq("user_id", playerId!);
   if (error) throw error;
   expect(rows).toEqual([{ id: body.attemptId, position: 1, seed: body.seed, submitted_at: null }]);
   // Each game's target comes with its instance, read from the lineup the start just created.
@@ -60,10 +76,8 @@ test("an eligible player starts today's games in lineup order, each once, then n
   expect(await done.json()).toEqual({ error: "day-complete" });
 });
 
-test("two players starting today's three games get different params for each game (T197)", async ({ page, accounts }) => {
+test("two players starting today's three games get different params for each game (T197)", async ({ page }) => {
   const startAll = async () => {
-    await signUpViaForm(page, { email: accounts.uniqueEmail() });
-    await expect(page).toHaveURL("/");
     const games: { challengeType: string; params: unknown }[] = [];
     for (let i = 0; i < 3; i++) {
       const response = await page.request.post("/api/attempts/start");
@@ -71,7 +85,8 @@ test("two players starting today's three games get different params for each gam
       const { challengeType, params } = await response.json();
       games.push({ challengeType, params });
     }
-    // The next player signs up in the same browser.
+    // Without the cookie, the same browser is a new player.
+    await deletePlayerOf(page.context());
     await page.context().clearCookies();
     return games;
   };
@@ -82,10 +97,7 @@ test("two players starting today's three games get different params for each gam
   for (const [i, game] of second.entries()) expect(game.params).not.toEqual(first[i].params);
 });
 
-test("the server scores a submission itself and accepts it only once", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
+test("the server scores a submission itself and accepts it only once", async ({ page }) => {
   const { attemptId, params, gameDate } = await (await page.request.post("/api/attempts/start")).json();
   // A short finished run on the issued instance. The server refuses taps later than the attempt
   // has really been running (its own clock, plus 2 s), so this test waits in real time until
@@ -137,44 +149,31 @@ test("the server scores a submission itself and accepts it only once", async ({ 
   expect(await restart.json()).toMatchObject({ position: 2 });
 });
 
-test("a signed-out submission is refused", async ({ request }) => {
+test("a submission with no player cookie finds no attempt (T295)", async ({ request }) => {
   const response = await request.post("/api/attempts/submit", { data: { attemptId: "x", inputs: {} } });
-  expect(response.status()).toBe(401);
+  expect(response.status()).toBe(404);
+  expect(await response.json()).toEqual({ error: "not-found" });
 });
 
-test("two simultaneous starts never start one game twice", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
+test("two simultaneous starts never start one game twice", async ({ page }) => {
+  // One start first, so both racing starts carry the same player cookie.
+  expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
 
   const responses = await Promise.all([page.request.post("/api/attempts/start"), page.request.post("/api/attempts/start")]);
   const statuses = responses.map((response) => response.status()).sort();
-  // Both racing for game 1: the unique constraint lets one in and the other gets "already-started".
-  // Under load the first can commit before the second reads the day, which then starts game 2.
+  // Both racing for game 2: the unique constraint lets one in and the other gets "already-started".
+  // Under load the first can commit before the second reads the day, which then starts game 3.
   expect([
     [200, 409],
     [200, 200],
   ]).toContainEqual(statuses);
   const bodies = await Promise.all(responses.map((response) => response.json()));
   const started = bodies.filter((_, i) => responses[i].status() === 200).map((body) => body.position).sort();
-  expect(started).toEqual(statuses[1] === 200 ? [1, 2] : [1]);
+  expect(started).toEqual(statuses[1] === 200 ? [2, 3] : [2]);
   if (statuses[1] === 409) expect(bodies).toContainEqual({ error: "already-started" });
 
-  const user = await findUserByEmail(email);
-  const { data, error } = await adminClient().from("attempts").select("position").eq("user_id", user!.id).order("position");
+  const playerId = await playerIdOf(page.context());
+  const { data, error } = await adminClient().from("attempts").select("position").eq("user_id", playerId!).order("position");
   if (error) throw error;
-  expect(data.map((row) => row.position)).toEqual(started);
-});
-
-test("a signed-in account without a profile cannot start an attempt", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
-  const user = await findUserByEmail(email);
-  const { error } = await adminClient().from("profiles").delete().eq("id", user!.id);
-  if (error) throw error;
-
-  const response = await page.request.post("/api/attempts/start");
-  expect(response.status()).toBe(403);
-  expect(await response.json()).toEqual({ error: "profile-required" });
+  expect(data.map((row) => row.position)).toEqual([1, ...started]);
 });

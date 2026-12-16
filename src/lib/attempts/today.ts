@@ -65,7 +65,7 @@ export async function todaysLineup(supabase: Db, now: Date): Promise<ChallengeTy
 export type GameStatus = LineupGame &
   ({ status: "not-started" | "in-progress" } | { status: "won" | "lost"; score: number });
 
-/** What `/play` shows a signed-in player for today: the lineup in order, and their day. */
+/** What `/play` shows a player for today: the lineup in order, and their day. */
 export type TodaysDay = DayResult & {
   gameDate: string;
   /** Empty while nobody has started today, so the day and its lineup do not exist yet. */
@@ -73,6 +73,8 @@ export type TodaysDay = DayResult & {
   /** The game a start would begin, or null once all of them have started. */
   nextPosition: number | null;
 };
+
+const NO_RESULT: DayResult = { wins: 0, losses: 0, outcome: null };
 
 function gameStatus(game: LineupGame, attempt: GameAttempt | undefined): GameStatus {
   if (!attempt) return { ...game, status: "not-started" };
@@ -82,16 +84,17 @@ function gameStatus(game: LineupGame, attempt: GameAttempt | undefined): GameSta
 }
 
 /**
- * Today's lineup and the player's progress through it. Pass the server client: players may read
- * their own attempts and day results under row-level security, and lineups are public.
+ * Today's lineup and the player's progress through it; a fresh day for `null`, a visitor with no
+ * player cookie yet. Pass the service-role client: players are anonymous (T296), so row-level
+ * security cannot tell whose attempts are whose, and the player ID comes from the signed cookie.
  */
-export async function todaysDay(supabase: Db, userId: string, now: Date): Promise<TodaysDay> {
+export async function todaysDay(supabase: Db, userId: string | null, now: Date): Promise<TodaysDay> {
   const gameDate = gameDateAt(now);
   const store = supabaseAttemptStore(supabase);
   const [day, attempts, result] = await Promise.all([
     store.gameDay(gameDate),
-    store.dayAttempts(userId, gameDate),
-    store.dayResult(userId, gameDate),
+    userId ? store.dayAttempts(userId, gameDate) : [],
+    userId ? store.dayResult(userId, gameDate) : NO_RESULT,
   ]);
   if (!day) return { ...result, gameDate, games: [], nextPosition: 1 };
   return {

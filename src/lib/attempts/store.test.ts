@@ -36,15 +36,9 @@ function fakeDb(result: Result) {
 }
 
 const failure: Result = { data: null, error: { message: "connection refused" } };
+const newAttempt = (position: number) => ({ userId: "u1", gameDate: "2026-11-08", position, seed: 42, ipHash: "hash-1" });
 
 describe("supabaseAttemptStore", () => {
-  it("hasProfile looks the player up by id", async () => {
-    const found = fakeDb({ data: { id: "u1" }, error: null });
-    expect(await found.store.hasProfile("u1")).toBe(true);
-    expect(found.calls).toEqual([["from", "profiles"], ["select", "id"], ["eq", "id", "u1"], ["maybeSingle"]]);
-    expect(await fakeDb({ data: null, error: null }).store.hasProfile("u1")).toBe(false);
-  });
-
   it("ensureGameDay calls the ensure_game_day function", async () => {
     const { store, calls } = fakeDb({ data: null, error: null });
     await store.ensureGameDay("2026-11-08");
@@ -137,12 +131,12 @@ describe("supabaseAttemptStore", () => {
     await expect(fakeDb({ data: row, error: null }).store.findAttemptById("a1")).rejects.toThrow(/seed/);
   });
 
-  it("insertAttempt stores the game's position and the seed, and returns the new id", async () => {
+  it("insertAttempt stores the game's position, the seed and the IP hash, and returns the new id", async () => {
     const { store, calls } = fakeDb({ data: { id: "attempt-1" }, error: null });
-    expect(await store.insertAttempt({ userId: "u1", gameDate: "2026-11-08", position: 2, seed: 42 })).toEqual({ id: "attempt-1" });
+    expect(await store.insertAttempt(newAttempt(2))).toEqual({ id: "attempt-1" });
     expect(calls).toEqual([
       ["from", "attempts"],
-      ["insert", { user_id: "u1", game_date: "2026-11-08", position: 2, seed: 42 }],
+      ["insert", { user_id: "u1", game_date: "2026-11-08", position: 2, seed: 42, ip_hash: "hash-1" }],
       ["select", "id"],
       ["single"],
     ]);
@@ -150,12 +144,12 @@ describe("supabaseAttemptStore", () => {
 
   it("insertAttempt reports a unique violation as a duplicate", async () => {
     const { store } = fakeDb({ data: null, error: { code: "23505", message: "duplicate key" } });
-    expect(await store.insertAttempt({ userId: "u1", gameDate: "2026-11-08", position: 1, seed: 42 })).toBe("duplicate");
+    expect(await store.insertAttempt(newAttempt(1))).toBe("duplicate");
   });
 
   it("insertAttempt reports the database's closed-day refusal (WS001) as day-closed", async () => {
     const { store } = fakeDb({ data: null, error: { code: "WS001", message: "game day 2026-11-08 is closed" } });
-    expect(await store.insertAttempt({ userId: "u1", gameDate: "2026-11-08", position: 1, seed: 42 })).toBe("day-closed");
+    expect(await store.insertAttempt(newAttempt(1))).toBe("day-closed");
   });
 
   it("findAttemptById reads the attempt's owner, day, game, seed, start time and submission state", async () => {
@@ -226,12 +220,11 @@ describe("supabaseAttemptStore", () => {
 
   it("throws on any other database error, naming the operation, so the endpoint answers 500", async () => {
     const { store } = fakeDb(failure);
-    await expect(store.hasProfile("u1")).rejects.toThrow("Profile lookup failed: connection refused");
     await expect(store.ensureGameDay("2026-11-08")).rejects.toThrow("ensure_game_day failed: connection refused");
     await expect(store.gameDay("2026-11-08")).rejects.toThrow("Game day lookup failed: connection refused");
     await expect(store.dayAttempts("u1", "2026-11-08")).rejects.toThrow("Day attempts lookup failed: connection refused");
     await expect(store.dayResult("u1", "2026-11-08")).rejects.toThrow("Day result lookup failed: connection refused");
-    await expect(store.insertAttempt({ userId: "u1", gameDate: "2026-11-08", position: 1, seed: 1 })).rejects.toThrow(
+    await expect(store.insertAttempt(newAttempt(1))).rejects.toThrow(
       "Attempt insert failed: connection refused",
     );
     await expect(store.findAttemptById("a1")).rejects.toThrow("Attempt lookup by id failed: connection refused");

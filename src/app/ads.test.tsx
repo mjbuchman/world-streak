@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Where ad slots may and may not appear (T44), with the development placeholders on so that
 // every slot that exists renders. The pages' own data is stubbed where they read any.
-const getClaims = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => ({ auth: { getClaims } })) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("@/lib/player", () => ({ readPlayerId: () => "player-1" }));
+vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({}) }));
 vi.mock("@/lib/attempts/today", () => ({
   todaysChallenge: vi.fn(async () => "stacking"),
   // A decided day, so /play/results shows its page.
   todaysDay: vi.fn(async () => ({ gameDate: "2026-11-08", games: [], wins: 2, losses: 0, outcome: "passed", nextPosition: 3 })),
 }));
-vi.mock("@/lib/profiles", () => ({ landingPath: vi.fn(async () => "/") }));
 vi.mock("@/components/Meter", () => ({ Meter: () => null }));
 vi.mock("@/components/ShareCard", () => ({ ShareCard: () => null }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn(), useRouter: () => ({ refresh: vi.fn() }) }));
@@ -40,12 +40,10 @@ describe("ad slots", () => {
   });
 
   it("/play never has one: its games run there (T157 moved the slot to the results page)", async () => {
-    getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
     expect(slots(renderToStaticMarkup(await PlayPage()))).toEqual([]);
   });
 
   it("/play/results has one, below the results", async () => {
-    getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
     expect(slots(renderToStaticMarkup(await ResultsPage()))).toEqual(["play-result"]);
   });
 

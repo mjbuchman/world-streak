@@ -13,18 +13,15 @@ import {
 } from "./outcomes";
 
 const started = { attemptId: "a1", position: 2, challengeType: "stacking", params: { seed: 1 }, passTarget: 10 };
-const SESSION_ENDED = "Your session has ended. Sign in again to play.";
 
 describe("startOutcome", () => {
   it.each([
     ["a started game, with its position", 200, started, { name: "playing", ...started }],
     ["an unknown challenge", 200, { ...started, challengeType: "chess" }, { name: "ready", error: START_FAILED }],
-    ["401", 401, { error: "unauthenticated" }, { name: "ready", error: SESSION_ENDED }],
-    ["403", 403, { error: "profile-required" }, { name: "ready", error: "Finish setting up your account to play." }],
     ["409 day-closed: the next day's lineup, saying why", 409, { error: "day-closed" }, { name: "refresh", notice: START_DAY_CLOSED }],
     ["409 already-started (another tab)", 409, { error: "already-started" }, { name: "refresh" }],
     ["409 day-complete", 409, { error: "day-complete" }, { name: "refresh" }],
-    ["the status wins over the error", 401, { error: "day-closed" }, { name: "ready", error: SESSION_ENDED }],
+    ["the status wins over the error", 500, { error: "day-closed" }, { name: "ready", error: START_FAILED }],
     ["429", 429, { error: "busy" }, { name: "ready", error: START_FAILED }],
     ["another status", 500, { error: "server-error" }, { name: "ready", error: START_FAILED }],
   ] as const)("%s", (_, status, body, outcome) => {

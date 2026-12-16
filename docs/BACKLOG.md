@@ -240,7 +240,7 @@ Planning notes for M11:
 
 ### T292 Players table and RLS
 - Type: infra
-- Status: in-progress
+- Status: done
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `players` (id uuid primary key default random, created_at, weight default 1.0, flagged default false) and an `ip_hash` text column on `attempts` (nullable for old rows).
@@ -252,7 +252,7 @@ Planning notes for M11:
 
 ### T293 Anonymous player cookie
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T292
 - Acceptance criteria:
   - [ ] `src/lib/player.ts` exposes `getOrCreatePlayer(request)`: reads a signed player cookie (`__Host-` prefix in production, http-only, secure, SameSite=Lax, one-year expiry, 128 bits of randomness); if absent or invalid, inserts a new `players` row via the service role and sets the cookie.
@@ -263,7 +263,7 @@ Planning notes for M11:
 
 ### T294 IP hash and per-IP daily limit
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T292
 - Acceptance criteria:
   - [ ] `hashIp(ip, date)` returns a salted, per-game-day hash (secret salt `IP_HASH_SALT`); the raw IP is never stored. Unit tests: same IP and day gives the same hash, different day gives a different one, missing IP gives a sentinel that is limited as one bucket with a logged warning.
@@ -276,7 +276,7 @@ Planning notes for M11:
 
 ### T295 Start and submit work for anonymous players
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T293, T294
 - Acceptance criteria:
   - [ ] `POST /api/attempts/start` and `/submit` identify the player through `getOrCreatePlayer`; no sign-in is required. Input is validated as before; the seed, replay and server scoring are unchanged (existing replay and golden tests pass untouched).
@@ -289,7 +289,7 @@ Planning notes for M11:
 
 ### T296 Play, results and home without sign-in
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T295, T283
 - Acceptance criteria:
   - [ ] `/play`, `/play/results` and the home page work with no session: no redirect to sign-in or profile completion, no eligibility step, no rules checkbox.

@@ -24,7 +24,6 @@ const open = (position: number): GameAttempt => ({ position, submitted: false })
 
 function fakeStore(overrides: Partial<AttemptStore> = {}): AttemptStore {
   return {
-    hasProfile: vi.fn(async () => true),
     ensureGameDay: vi.fn(async () => undefined),
     gameDay: vi.fn(async () => lineup),
     dayAttempts: vi.fn(async () => []),
@@ -36,16 +35,11 @@ function fakeStore(overrides: Partial<AttemptStore> = {}): AttemptStore {
 const withAttempts = (attempts: GameAttempt[], overrides: Partial<AttemptStore> = {}) =>
   fakeStore({ dayAttempts: vi.fn(async () => attempts), ...overrides });
 
-const start = (store: AttemptStore, seed = 1234) => startAttempt({ userId, now, store, randomSeed: () => seed });
+// Stands in for hashIp: proves the start hashes for the game day it worked out.
+const ipHash = (gameDate: string) => `ip-hash-${gameDate}`;
+const start = (store: AttemptStore, seed = 1234) => startAttempt({ userId, ipHash, now, store, randomSeed: () => seed });
 
 describe("startAttempt", () => {
-  it("refuses a player with no profile, and creates nothing", async () => {
-    const store = fakeStore({ hasProfile: vi.fn(async () => false) });
-    expect(await start(store)).toEqual({ status: 403, body: { error: "profile-required" } });
-    expect(store.hasProfile).toHaveBeenCalledWith(userId);
-    expect(store.ensureGameDay).not.toHaveBeenCalled();
-    expect(store.insertAttempt).not.toHaveBeenCalled();
-  });
 
   it("creates today's game day, then starts game 1 with a server seed, and returns its instance and target", async () => {
     const store = fakeStore();
@@ -67,7 +61,13 @@ describe("startAttempt", () => {
     // On a fresh day the lineup only exists once ensureGameDay has run.
     const order = (fn: unknown) => (fn as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0];
     expect(order(store.ensureGameDay)).toBeLessThan(order(store.gameDay));
-    expect(store.insertAttempt).toHaveBeenCalledWith({ userId, gameDate: "2026-11-08", position: 1, seed: 4294967295 });
+    expect(store.insertAttempt).toHaveBeenCalledWith({
+      userId,
+      gameDate: "2026-11-08",
+      position: 1,
+      seed: 4294967295,
+      ipHash: "ip-hash-2026-11-08",
+    });
   });
 
   it.each([
@@ -79,7 +79,7 @@ describe("startAttempt", () => {
       status: 200,
       body: { attemptId: "attempt-1", gameDate: "2026-11-08", position, challengeType, seed: 99, params: paramsFor(99), passTarget },
     });
-    expect(store.insertAttempt).toHaveBeenCalledWith({ userId, gameDate: "2026-11-08", position, seed: 99 });
+    expect(store.insertAttempt).toHaveBeenCalledWith({ userId, gameDate: "2026-11-08", position, seed: 99, ipHash: "ip-hash-2026-11-08" });
   });
 
   it("moves on to the next game when the previous one was started but never submitted (it stays a loss)", async () => {

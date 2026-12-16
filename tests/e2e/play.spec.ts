@@ -4,7 +4,8 @@ import { expect, test } from "./support/fixtures";
 import { gotoReady, signUpViaForm } from "./support/pages";
 import { reachedRow, targetRow } from "../../src/components/stacking/rows";
 import { playTaps, skipCountdown, tapsForAMiss } from "./support/tower";
-import { adminClient, findUserByEmail } from "./support/supabase";
+import { adminClient } from "./support/supabase";
+import { CYNIC_LINES } from "../../src/config/cynic";
 
 test("the home page lists today's three games and offers Play", async ({ page }) => {
   await gotoReady(page, "/");
@@ -50,26 +51,22 @@ test("a run finished after the attempt was submitted elsewhere shows the stored 
   expect(stored?.score).toBe(simulate(instance.params, taps).score);
 });
 
-test("a signed-out visitor is asked to sign in, or to practice", async ({ page }) => {
+test("a visitor with no account plays without signing in, and a reload keeps the day (T295, T296)", async ({ page }) => {
   await gotoReady(page, "/play");
   const main = page.getByRole("main");
-  await expect(main.getByText("Sign in to play today's three games.")).toBeVisible();
-  await expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin");
-  await expect(main.getByRole("link", { name: "Practice" })).toHaveAttribute("href", "/practice/stacking");
-  await expect(main.getByRole("button", { name: "Start" })).toHaveCount(0);
-  await expect(main.getByRole("link", { name: "Back", exact: true })).toHaveAttribute("href", "/");
-});
+  await expect(main.getByText(CYNIC_LINES.freshDay)).toBeVisible();
+  await expect(main.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Game 1 of 3: Teetering Tower" })).toBeVisible();
 
-test("a signed-in player without a profile is sent to complete it", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
-  const user = await findUserByEmail(email);
-  const { error } = await adminClient().from("profiles").delete().eq("id", user!.id);
-  if (error) throw error;
-
+  // Games 1 and 2 started and left: two losses decide the day for this browser's player.
+  for (let game = 1; game <= 2; game++) expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
+  // Opened again (and hydrated before the click below), the page shows the same player's day.
   await gotoReady(page, "/play");
-  await expect(page).toHaveURL("/complete-profile");
+  await expect(main.getByText(CYNIC_LINES.freshDay)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Not today: two losses" })).toBeVisible();
+  await page.getByRole("link", { name: "See results" }).click();
+  await expect(page).toHaveURL("/play/results");
+  await expect(page.getByRole("heading", { name: "Not today: two losses" })).toBeVisible();
 });
 
 test("a player loses game 1 on purpose, sees the server's result, and after a reload is offered game 2", async ({ page, accounts }) => {
@@ -209,9 +206,7 @@ test("a decided day's results: the verdict, three rows and the share card, also 
   await expect(rows).toHaveCount(3);
 });
 
-test("a signed-out visitor to the results is asked to sign in", async ({ page }) => {
+test("a visitor with no player cookie is sent from the results to /play (T296)", async ({ page }) => {
   await gotoReady(page, "/play/results");
-  const main = page.getByRole("main");
-  await expect(main.getByText("Sign in to see your results for today.")).toBeVisible();
-  await expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin");
+  await expect(page).toHaveURL("/play");
 });

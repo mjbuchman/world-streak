@@ -1,15 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const getUser = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser } }) }));
-
-import { errorResponse, jsonNoStore, readJsonBody, requireUser, withServerErrors } from "./route";
+import { errorResponse, jsonNoStore, readJsonBody, withServerErrors } from "./route";
 
 const request = (body: string, headers?: Record<string, string>) =>
   new Request("http://localhost/api/test", { method: "POST", body, headers });
 
 beforeEach(() => {
-  getUser.mockReset();
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -34,22 +30,6 @@ describe("errorResponse", () => {
     expect(response.status).toBe(422);
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({ error: "implausible-timing" });
-  });
-});
-
-describe("requireUser", () => {
-  it("returns the user the Auth server verified", async () => {
-    getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
-    expect(await requireUser()).toEqual({ user: { id: "u1" } });
-  });
-
-  it("returns a ready 401 when nobody is signed in", async () => {
-    getUser.mockResolvedValue({ data: { user: null }, error: { message: "Auth session missing" } });
-    const result = await requireUser();
-    if (!("response" in result)) throw new Error("expected a response");
-    expect(result.response.status).toBe(401);
-    expect(result.response.headers.get("cache-control")).toBe("no-store");
-    expect(await result.response.json()).toEqual({ error: "unauthenticated" });
   });
 });
 
