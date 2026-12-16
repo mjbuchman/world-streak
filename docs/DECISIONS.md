@@ -16,7 +16,7 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 - Choice: as DESIGN.md recommends, the first day of each 60-day cycle ends the streak from before it, so Vault deposits count streak days inside the cycle (a perfect cycle deposits $233). The ladder is seeded at $2 from day 1, $3 from 10, $4 from 20, $5 from 40. Survived days before cycle 1 (preseason) deposit nothing. A ladder edit applies to later deposits only; deposits are never changed or deleted.
 - Reason: DESIGN.md "The Vault" recommends keeping the fresh streak; the ladder amounts are the doc's.
 - How to change it later: the ladder rows in `public.vault_ladder` (admin editing comes in T290); the cycle length in `src/config/cycle.ts` and `prepare_next_cycle` in SQL together.
-- Confirmed by human: pending
+- Confirmed by human: yes, Dec 16, 2026 (fresh streak)
 
 ### 2026-12-16 — Cynic noir look and lines (T282, T283)
 - Choice: brass (#D4B46C) for brand and good news, oxblood (#C85A4A) for actions and warnings, on near-black grounds; Oswald for display type, Manrope kept for body. The v2 token names (mint, tangerine) are kept so no component changes. Cynic speaks in muted italic: a greeting on the home page, a remark on yesterday in the streak panel, and a remark under the player's verdict (two extra lines, playerPassed and playerFailed).
