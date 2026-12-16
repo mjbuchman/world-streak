@@ -102,6 +102,11 @@ describe("readDonations (T289)", () => {
     );
   });
 
+  it.each(["javascript:alert(1)", "http://example.org/receipt", "not a url"])("drops a receipt link that is not https (%s)", async (receipt_url) => {
+    const { db } = fakeSupabase([{ data: [{ ...donated, receipt_url }], error: null }]);
+    expect((await readDonations(db))[0].receiptUrl).toBeNull();
+  });
+
   it("throws when the read fails", async () => {
     const { db } = fakeSupabase([{ data: null, error: { message: "boom" } }]);
     await expect(readDonations(db)).rejects.toThrow(/boom/);

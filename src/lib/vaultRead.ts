@@ -34,6 +34,16 @@ export async function readLadder(db: Db): Promise<LadderStep[]> {
   }));
 }
 
+/** The receipt link goes into an href, so anything but an https URL (a `javascript:` one) is dropped. */
+function httpsOnly(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Every recorded donation, newest cycle first (T289). A cycle counts once its charity, date and amount are all set. */
 export async function readDonations(db: Db): Promise<Donation[]> {
   const { data, error } = await db
@@ -50,7 +60,7 @@ export async function readDonations(db: Db): Promise<Donation[]> {
             charityName: row.charity_name,
             donatedOn: row.donated_on,
             amountCents: dbInteger(row.donation_cents, "donation_cents"),
-            receiptUrl: row.receipt_url,
+            receiptUrl: httpsOnly(row.receipt_url),
             note: row.charity_note,
           },
         ]
