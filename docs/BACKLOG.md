@@ -318,6 +318,16 @@ Planning notes for M10:
   - [x] `npm run verify` passes.
 - Notes: Light review.
 
+### T281 Hide the prize wording (owner request, Dec 15: sweepstakes dropped for Cynic's Vault)
+- Type: chore
+- Status: done (#232)
+- Depends on: T280
+- Acceptance criteria:
+  - [x] No prize panel on the home page and no official rules link in the footer; `/rules` is noindex. The prize code stays.
+  - [x] The privacy and terms text no longer mentions a prize, draw, entries or winners.
+  - [x] `npm run verify` passes.
+- Notes: Light review. The Cynic pivot (M11) retires `/rules` and the sign-up rules checkbox.
+
 ## M9 New games: Bank Shot and Ink
 
 Re-plan approved by the owner (M9 re-plan, 2026-11-24): T247 to T253 are new, T236 to T238 and T246 are superseded, and T234, T235, T239 to T244 were rewritten for Ink. (Older text below that still says "Arrow Flip" or lists the original Bank Shot numbers is superseded by the re-plan notes and by T247, T249 to T253.)

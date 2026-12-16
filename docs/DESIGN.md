@@ -1,20 +1,28 @@
-# World Streak: Game Design Doc
+# Cynic's World Streak: Game Design Doc
 
-Nov 5, 2026 · @Michael
+Nov 5, 2026 · @Michael · Revised Dec 15, 2026: the Cynic pivot (no sweepstakes; The Vault; no accounts)
 
-World Streak is a free daily browser game where the whole world shares one streak. Each day every player gets one attempt at a short skill challenge; if enough of the world passes, humanity's streak survives another day, and if not, it resets to zero for everyone. Reaching a 30-day streak within a 60-day cycle awards a cash prize to one player. The working title "World Streak" is a placeholder.
+Cynic's World Streak is a free daily browser game where the whole world shares one streak. Each day every player gets one attempt at a short skill challenge; if enough of the world passes, humanity's streak survives another day, and if not, it resets to zero for everyone. Cynic, a supervillain, is sure humanity can't pull together, and he backs that with his own money: for every day the world survives, he adds to **The Vault**, and the longer the streak, the more he adds. At the end of each 60-day cycle the Vault is donated to a charity chosen by the community.
 
 **How to use this doc:** decisions marked *Decided* are settled; items marked *Open* still need a call. An AI agent helping with development should treat Decided items as requirements and ask before resolving Open ones.
 
 ## Design principles
 
-The game must be explainable in one sentence: *play today's three games; win two to pass; if enough of the world passes, humanity's streak survives.*
+The game must be explainable in one sentence: *play today's three games; win two to pass; if enough of the world passes, the streak survives and Cynic pays into the Vault.*
 
 1. **Simplicity over depth.** Each game is won or lost, and the day is passed or failed. No extra choices, currencies or roles. Depth comes from fun, well-tuned games.
 2. **One shared fate.** Every player's result feeds a single world streak.
 3. **Chaos is allowed, never rewarded.** Players can deliberately fail. The game never labels players or rewards sabotage, and a deliberate failure looks identical to an honest one.
 4. **Honest players have the upper hand.** The survival threshold sits well below the normal pass rate, so breaking the streak takes a large share of players failing.
 5. **Skill, not knowledge.** Challenges test performance, not answers, and each player's instance is randomized so nothing can be shared.
+6. **No friction to play.** Anyone can play the scored day without an account.
+
+## Cynic and the brand (Decided)
+
+- **Name:** Cynic's World Streak.
+- **Cynic** is the antagonist and the game's voice: a supervillain who bets against humanity. His lines are dry, condescending and grudging ("Fine. Two more dollars. Don't get used to it."). Cynic is a persona of the owner.
+- **Adult tone, for legal reasons.** The look and copy are aimed at adults: a restrained, dark palette; a noir or corporate-villain style; no cartoon mascot, bright toy-like colours, or content that appeals to children. Cynic appears as a voice, a wordmark or a silhouette, not a character illustration. The site is not directed at children.
+- Keep this in mind for every user-facing change: when in doubt, choose the more understated option.
 
 ## Core daily loop
 
@@ -22,15 +30,16 @@ Each game day, every player gets one scored run of three games; the streak survi
 
 1. **Play.** The player plays today's three games once each, in the order the day sets. Practice is available for every game but never counts.
 2. **Win two of three.** Each game is won if its score meets that game's pass target for the day. Winning two of the three passes the day. Once the day is decided (two wins or two losses), the result is locked; the remaining game is still offered.
-3. **Watch.** A live meter shows the world's pass rate against the survival threshold, so players can check in through the day.
-4. **Deadline.** At a single global deadline the day closes: *survived* (streak +1) or *broken* (streak resets to 0 for everyone).
+3. **Watch.** A live meter shows the world's pass rate against the survival threshold, so players can check in through the day, along with what Cynic owes the Vault if the world survives tonight.
+4. **Deadline.** At a single global deadline the day closes: *survived* (streak +1, Cynic pays into the Vault) or *broken* (streak resets to 0 for everyone, nothing is paid that day).
 5. **Share.** The result card shows the player's own outcome and the world's status without spoilers, and becomes a call for help when the world is close to the line.
 
 **Definitions (Decided unless marked)**
 
 | Term | Definition |
 | --- | --- |
-| Pass rate | Passed days ÷ completed days for the game day, among counted accounts |
+| Player | Whoever plays the scored day, identified by an anonymous player ID (no account) |
+| Pass rate | Passed days ÷ completed days for the game day, among counted players |
 | Survival threshold | Minimum pass rate for the streak to survive; set well below the normal pass rate (example: 60% when about 80% normally pass) |
 | Completed day | A player's day once its result is decided (two wins or two losses). Leaving a game early is a loss for that game |
 | Lineup | The three games for the game day; the same for everyone |
@@ -81,44 +90,69 @@ Light Trail, Odd One Out, Sort Rush, Orbit Shot, Fill Line, True Angle, Color Re
 - Device and screen lag affect timing games; the lineup mixes them with memory and estimation.
 - Some lineups will be harder than others; per-game adaptive targets keep the day's pass rate steady.
 
-## Streak cycle and prize
+## The Vault and the cycle
 
-If the world holds a 30-day streak at any point in a 60-day cycle, one player wins the prize; if not, the prize rolls over.
+For every day the world survives, Cynic adds money to the Vault; at the end of each 60-day cycle the whole Vault is donated to charity. This is a guaranteed donation, not a contest: no player wins anything, there are no entries, and nothing is bought.
 
 **Cycle rules (Decided)**
 
 - A cycle lasts 60 days. The first cycle starts January 1, 2027.
-- Goal: reach a 30-day world streak at any point within the cycle. A collapse resets the streak, and the world can try again while time remains.
-- Tune difficulty so the world has slightly better than even odds of reaching the goal in the first cycle.
+- *Open (recommended: keep the current behaviour):* each cycle starts a fresh streak, as the code does today. The alternative is to let the streak carry over between cycles.
+- Tune difficulty so the world can realistically climb the ladder below.
 
-**Prize (Decided)**
+**The Vault (Decided)**
 
-- Prize = $200
-- The current prize is shown live on the site.
-- One winner is drawn at random from all entries. Each day a player passes earns one entry.
-- If no 30-day streak happens in the cycle, the prize rolls into the next cycle.
-- Paid within 45 days of the cycle ending.
+- Each survived day, Cynic adds an amount set by the world streak including that day (the streak's day number):
 
-**Official rules (required)**
+  | Streak day | Added to the Vault |
+  | --- | --- |
+  | 1–9 | $2 |
+  | 10–19 | $3 |
+  | 20–39 | $4 |
+  | 40 and up | $5 |
 
-The site needs an official rules page: free entry with no purchase or payment of any kind; the prize formula, floor and cap stated; age and location eligibility enforced at sign-up.
+- A broken day adds nothing, and the next survived day is streak day 1 again ($2). There is no other penalty.
+- Money added to the Vault is never removed.
+- The ladder amounts are admin-editable settings. With a fresh streak each cycle, a perfect cycle adds $233.
+- The site shows live: the Vault total for this cycle, what tonight's survival adds, and how far the world is from the next step on the ladder. A history lists each day's deposit.
+
+**Funding (Decided)**
+
+- The Vault is funded personally by the owner, as Cynic. It is completely separate from the site's ad revenue: ads never add to or affect the Vault. The site says so plainly (on a "How the Vault works" page and in the footer or about text).
+
+**Donation (Decided)**
+
+- At the end of each cycle, the full Vault is donated to one charity chosen by a community vote from a pre-vetted list.
+- The vote happens on social media, not on the site, for now. The site shows the cycle's chosen charity once known, and the donation and its receipt once made.
+- *Open:* the vetted charity list and the vote timing.
+
+**Pages (Decided)**
+
+- No official rules page (there is no contest). Instead, a short "How the Vault works" page: the ladder, the funding statement, the donation process and the past donations.
+
+**Leaderboards and personal stats (Open, lower priority)**
+
+Extra incentives such as leaderboards, to be designed later. They must not reward sabotage and must work without accounts.
 
 ## Integrity
 
-Individual saboteurs are part of the game; fake accounts and scripts are not, so protection happens quietly in the background.
+Individual saboteurs are part of the game; bots and scripts are not, so protection happens quietly in the background. Real money now rides on the result, so fake passes cost the owner money and fake fails break the streak.
 
-- **Accounts:** sign in with Google or email and password (Apple deferred). Email addresses are not verified in the MVP, so the prize winner must verify their email before payout; one account per person. A scored attempt requires an account (practice does not).
+- **No accounts (Decided).** Playing the scored day needs no sign-in. The server issues each player an anonymous player ID (a long random ID in a secure, http-only cookie). The existing account code (sign-in, sign-up, profiles, eligibility) stays in the code base but is hidden from players. Admin sign-in still works, at an unlinked URL.
 - **Server-side results:** the server issues each attempt's seed and validates the submitted result; the client never decides pass or fail on its own.
-- **Cheat checks:** flag statistically implausible scores and input patterns typical of scripts. Cheating to pass only helps the streak survive, so the main purpose is protecting prize entries; flagged accounts lose entries.
-- **Rate limits:** one scored attempt per account per game day, enforced on the server.
+- **Rate limits:** one scored attempt per player ID per game per game day, enforced in the database, plus IP-level limits on how many scored days one IP address can start per game day (an admin-editable setting; shared networks need headroom).
+- **Bot checks:** a free human check (Cloudflare Turnstile) before starting a scored day, once the owner has set it up.
+- **Cheat checks:** flag statistically implausible scores and input patterns typical of scripts. *Open (recommended):* flagged attempts and attempts over the IP limit don't count toward the pass rate. A deliberate honest failure still always counts.
+- Clearing cookies gives a new player ID; the IP limits and bot checks are what bound that.
 
 ## Ads
 
 - Google AdSense from launch.
+- Ad revenue is the business side of the site and has no connection to the Vault (see Funding).
 
 ## Technical guidance
 
-A mobile-first Next.js app in TypeScript, with Supabase for the database and auth; the server computes every official score.
+A mobile-first Next.js app in TypeScript, with Supabase for the database; the server computes every official score.
 
 **Tech stack (Decided)**
 
@@ -128,7 +162,7 @@ A mobile-first Next.js app in TypeScript, with Supabase for the database and aut
 | App framework | Next.js (App Router); challenges are client components, API endpoints are route handlers |
 | Rendering | Plain HTML canvas (2D); no game engine, to keep bundles small and loads fast on phones |
 | Database | Supabase Postgres |
-| Auth | Supabase Auth with Google sign-in, plus email and password with email confirmation turned off for the MVP (Supabase's built-in email service sends only 2 emails per hour). Add a custom email provider, which needs an owned domain, at public launch. Sign in with Apple is deferred: it requires a paid Apple Developer Program membership |
+| Players | Anonymous player IDs issued by the server; no player accounts. Supabase Auth (Google and email) remains only for admin sign-in |
 | Scheduled jobs | Supabase scheduled jobs (pg\_cron) |
 | Hosting | Vercel |
 | Testing | Vitest for unit tests, Playwright for end-to-end tests |
@@ -140,7 +174,7 @@ A mobile-first Next.js app in TypeScript, with Supabase for the database and aut
 - Simulation is driven by elapsed time, never by frame count, so results are identical across 60Hz and 120Hz screens.
 - Every challenge module has unit tests covering known seeds, inputs and expected scores.
 - A run's inputs cover all its rounds, and the server replays the whole run.
-- One scored attempt per account per game per game day, enforced by a unique constraint. The day's result is derived from the player's attempts.
+- One scored attempt per player per game per game day, enforced by a unique constraint. The day's result is derived from the player's attempts.
 
 **Live meter (Decided)**
 
@@ -149,49 +183,56 @@ A mobile-first Next.js app in TypeScript, with Supabase for the database and aut
 
 **Daily close job (Decided)**
 
-- Runs at the deadline as a database scheduled job: computes the final pass rate, updates the world streak, records the day's result and prepares the next day's challenge.
-- Keyed by the UTC game date and idempotent, so running it twice is harmless.
+- Runs at the deadline as a database scheduled job: computes the final pass rate, updates the world streak, records the day's result and the day's Vault deposit, and prepares the next day's challenge.
+- Keyed by the UTC game date and idempotent, so running it twice is harmless (and never deposits twice).
 
 **Hosting costs**
 
 - **Development and soft launch:** Vercel's free Hobby plan, with no ads and the free `*.vercel.app` address. Hobby is non-commercial only, and exceeding a Hobby limit can disable that feature for 30 days, so keep meter polling light and upgrade immediately if traffic spikes.
 - **Public launch:** Vercel Pro (about $20/month) from the day ads go live. Pro allows commercial use, includes 1TB of bandwidth and $20 of usage credits, and bills overages instead of shutting features off. Set a spending limit in Vercel's billing settings.
-- **Domain:** buy a custom domain at public launch; it is also required for the custom email provider.
+- **Domain:** buy a custom domain at public launch.
 - **Supabase:** the free plan is enough for the MVP; upgrade to Pro (about $25/month) only if traffic requires it.
 
 **Core data model (suggested)**
 
 | Entity | Key fields |
 | --- | --- |
-| User | id, auth provider, created date, weight, flagged |
+| Player | anonymous id, created date, weight, flagged |
 | GameDay | date, lineup (three games in order), pass target per game, survival threshold, final pass rate, outcome |
-| Attempt | user, game day, game, seed, raw input or summary, score, passed, timestamps |
+| Attempt | player, game day, game, seed, raw input or summary, score, passed, IP hash, timestamps |
 | WorldStreak | cycle, current length, best length, start date, end date |
-| Cycle | number, start, end, prize floor, revenue share, cap, rollover in, winner, paid date |
-| Entry | user, cycle, game day (one per passed day) |
+| Cycle | number, start, end, Vault total, charity, donated date, receipt link |
+| VaultDeposit | cycle, game day, streak day, amount (one per survived day) |
+| VaultLadder | from streak day, amount (admin-editable) |
 
 **Attempt flow**
 
-1. Client requests today's attempt; server checks eligibility and returns a per-player seed.
+1. Client requests today's attempt; the server issues or reads the anonymous player ID, checks the rate limits (and the bot check once set up), and returns a per-player seed.
 2. Client runs the challenge from the seed and submits inputs or a timing summary.
-3. Server replays the challenge module on the seed and submitted inputs to compute the official score, records pass or fail, and adds an entry if passed.
+3. Server replays the challenge module on the seed and submitted inputs to compute the official score and records pass or fail.
 
 **MVP scope (for the soft launch)**
 
-- Sign-in, the five-game pool, the daily three with win-two-of-three, practice for every game.
+- Anonymous play, the game pool, the daily three with win-two-of-three, practice for every game.
 - Live pass-rate meter, daily close job, world streak display and history list.
+- The Vault: live total, tonight's stake, the ladder, deposit history, past donations, and the "How the Vault works" page.
+- Cynic branding and voice across the site, adult in tone.
 - Spoiler-free share card that becomes a call for help when the world is near the threshold.
-- Ad slots outside the challenge, and a draft official rules page.
-- Admin controls to set pass targets and the survival threshold manually.
+- Ad slots outside the challenge; privacy policy and terms.
+- Admin controls to set pass targets, the survival threshold and the Vault ladder manually, and to record a cycle's charity and donation.
 
 ## Open questions
 
-- [ ] Final game name
 - [ ] Exact global deadline time (suggested midnight UTC)
 - [ ] How to handle last-minute sniping (recommended: hide the meter for the final hours)
 - [ ] Survival threshold and pass-target percentile for launch
 - [ ] How pass targets and threshold rise as the streak grows
-- [ ] How much new accounts count, and after how many days they count fully
+- [ ] How much new players count, and after how many days they count fully
+- [ ] Whether the streak carries over between cycles (recommended: no, each cycle starts fresh, as today)
+- [ ] Whether flagged and over-limit attempts count toward the pass rate (recommended: they don't)
+- [ ] The IP limit per game day (placeholder in settings)
+- [ ] The vetted charity list and the vote timing
+- [ ] Leaderboards and personal stats
 - [ ] Which games join the pool after the first five
 - [ ] Incentive to play the remaining game once the day is decided (for example a "perfect day" on the result and share card)
 - [ ] Results page after the run (percentile, score distribution, history); planned separately
