@@ -12,11 +12,27 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Push the Vault admin migration (M11-d, T290, T291; blocks merging its PR)
-- What is needed: run `npx supabase db push --remote` from the M11-d branch, then reply "pushed".
-- Where to put it: your terminal; it applies `20261217000000_vault_admin.sql` (ladder change log, charity and donation functions, text limits on `cycles`).
-- Why: the code calls the new functions, so the database must have them first.
+### Push the players migrations (M11-e, T292, T294; blocks merging its PR)
+- What is needed: run `npx supabase db push --remote` from the M11-e branch, then reply "pushed".
+- Where to put it: your terminal; it applies `20261218000000_players.sql` (players table, every account copied in, attempts and results now belong to players) and `20261218010000_ip_start_limit.sql` (`attempts.ip_hash`, `attempts.over_limit`, the `ip_daily_start_limit` setting).
+- Why: the settings page reads the new column, so the database must have it first.
 - Agent's recommendation: push when the PR's checks are green.
+
+### Set PLAYER_COOKIE_SECRET and IP_HASH_SALT (M11-e, T293, T294; blocks launch of anonymous play in T295)
+- What is needed: two long random values (for example from `openssl rand -base64 32`, one each) in Vercel's environment variables (Production and Preview) as `PLAYER_COOKIE_SECRET` and `IP_HASH_SALT`. Also add to `.env.example` (agents cannot edit it):
+  `# Signs the anonymous player cookie. Required in production; changing it makes every player new.`
+  `PLAYER_COOKIE_SECRET=`
+  `# Salts the per-day IP hashes for the per-IP start limit. Required in production.`
+  `IP_HASH_SALT=`
+- Where to put it: Vercel project settings, Environment Variables; `.env.example`.
+- Why: production refuses to create players or hash IPs without them.
+- Agent's recommendation: set both before T295 merges.
+
+### Please confirm: per-IP limit of 20 players a day (T294; blocks nothing)
+- What is needed: confirm 20 distinct players per IP per game day, or give another number (also editable in `/admin/settings`).
+- Where to put it: reply in chat.
+- Why: DESIGN.md gives no number; see docs/DECISIONS.md "Anonymous players".
+- Agent's recommendation: keep 20.
 
 ### Please confirm: Vault admin rules (T290, T291; blocks nothing)
 - What is needed: confirm or change the choices in docs/DECISIONS.md "Vault admin" (free-text charity editable until the donation; a donation recorded once, after the cycle ends, with an https receipt; ladder edits logged in `vault_ladder_changes`).

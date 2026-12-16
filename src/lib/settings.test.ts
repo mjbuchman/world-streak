@@ -8,7 +8,7 @@ import { loadGameSettings, parseGameSettings, type GameSettings } from "./settin
 // Named, not "*": a new column must be added here (and to the parser) on purpose (T89).
 const SETTINGS_COLUMNS =
   "default_survival_threshold, pass_target_percentile, pass_target_streak_step, threshold_streak_step, " +
-  "percentile_lookback_days, percentile_min_sample, default_pass_targets, new_account_weight, full_weight_after_days, pool";
+  "percentile_lookback_days, percentile_min_sample, default_pass_targets, new_account_weight, full_weight_after_days, pool, ip_daily_start_limit";
 
 /** The launch row as PostgREST returns it. */
 const launchRow = {
@@ -23,6 +23,7 @@ const launchRow = {
   new_account_weight: 1,
   full_weight_after_days: 0,
   pool: ["stacking", "inner-clock", "flash-count", "echo-path", "fair-split", "ink"],
+  ip_daily_start_limit: 20,
 };
 
 const launchSettings: GameSettings = {
@@ -36,6 +37,7 @@ const launchSettings: GameSettings = {
   newAccountWeight: 1,
   fullWeightAfterDays: 0,
   pool: ["stacking", "inner-clock", "flash-count", "echo-path", "fair-split", "ink"],
+  ipDailyStartLimit: 20,
 };
 
 // The same boundary rows are checked against the table's constraints in game_settings.test.sql,
@@ -100,6 +102,7 @@ describe("parseGameSettings", () => {
     ["a zero minimum sample", { ...launchRow, percentile_min_sample: 0 }],
     ["a new-account weight above 1", { ...launchRow, new_account_weight: 1.1 }],
     ["a negative full-weight wait", { ...launchRow, full_weight_after_days: -1 }],
+    ["a fractional IP start limit", { ...launchRow, ip_daily_start_limit: 2.5 }],
     ["a non-numeric string", { ...launchRow, new_account_weight: "lots" }],
     ["an empty string", { ...launchRow, new_account_weight: "" }],
     ["a hex string", { ...launchRow, pass_target_streak_step: "0x10" }],

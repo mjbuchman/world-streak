@@ -17,6 +17,8 @@ export type GameSettings = {
   fullWeightAfterDays: number;
   /** The games a day's lineup is drawn from (T150). */
   pool: ChallengeType[];
+  /** How many different players one IP address may start the scored day for, per game day (T294). */
+  ipDailyStartLimit: number;
 };
 
 // Numeric columns take numbers or decimal strings (see numericSchema); integer columns always
@@ -42,6 +44,7 @@ const rowSchema = z.object({
     .array(z.enum(CHALLENGE_TYPES))
     .min(3)
     .refine((pool) => new Set(pool).size === pool.length, "names a game more than once"),
+  ip_daily_start_limit: z.number().int().min(1),
 });
 
 const SETTINGS_COLUMNS = Object.keys(rowSchema.shape).join(", ");
@@ -62,6 +65,7 @@ export function parseGameSettings(row: unknown): GameSettings {
     newAccountWeight: r.new_account_weight,
     fullWeightAfterDays: r.full_weight_after_days,
     pool: r.pool,
+    ipDailyStartLimit: r.ip_daily_start_limit,
   };
 }
 

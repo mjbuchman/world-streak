@@ -1,5 +1,5 @@
 begin;
-select plan(63);
+select plan(64);
 -- These tests prepare Tower days; the lineup rule has its own tests in lineups.test.sql.
 \ir fixtures/tower_lineup.psql
 
@@ -15,6 +15,7 @@ select col_type_is('public', 'game_settings', 'percentile_min_sample', 'integer'
 select col_type_is('public', 'game_settings', 'default_pass_targets', 'jsonb', 'default_pass_targets is jsonb');
 select col_type_is('public', 'game_settings', 'new_account_weight', 'numeric', 'new_account_weight is numeric');
 select col_type_is('public', 'game_settings', 'full_weight_after_days', 'integer', 'full_weight_after_days is an integer');
+select col_type_is('public', 'game_settings', 'ip_daily_start_limit', 'integer', 'ip_daily_start_limit is an integer');
 select results_eq(
   $$select default_survival_threshold, pass_target_percentile, pass_target_streak_step, threshold_streak_step,
       percentile_lookback_days, percentile_min_sample, default_pass_targets, new_account_weight, full_weight_after_days
@@ -129,6 +130,8 @@ begin
   { "column": "new_account_weight", "value": 1.01, "accepted": false },
   { "column": "full_weight_after_days", "value": 0, "accepted": true },
   { "column": "full_weight_after_days", "value": -1, "accepted": false },
+  { "column": "ip_daily_start_limit", "value": 1, "accepted": true },
+  { "column": "ip_daily_start_limit", "value": 0, "accepted": false },
   { "column": "pool", "value": ["stacking", "inner-clock", "flash-count"], "accepted": true },
   { "column": "pool", "value": ["stacking", "inner-clock"], "accepted": false },
   { "column": "pool", "value": ["stacking", "stacking", "inner-clock"], "accepted": false },
