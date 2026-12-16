@@ -5,6 +5,7 @@ import { Meter } from "@/components/Meter";
 import { TodaysGames, type HomeGame } from "@/components/TodaysGames";
 import { WorldStreak } from "@/components/WorldStreak";
 import { PageShell } from "@/components/ui/PageShell";
+import { CYNIC_LINES } from "@/config/cynic";
 import { GAME_NAME } from "@/config/game";
 import { DEFAULT_CHALLENGE, todaysDay, todaysLineup, type GameStatus } from "@/lib/attempts/today";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -53,6 +54,7 @@ export default async function Home() {
     <PageShell>
       <header className={styles.top}>
         <h1 className="visually-hidden">{GAME_NAME}</h1>
+        <p className={styles.cynic}>{CYNIC_LINES.firstVisit}</p>
         <Countdown />
       </header>
       <Meter />

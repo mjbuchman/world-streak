@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Unbounded } from "next/font/google";
+import { Manrope, Oswald } from "next/font/google";
 import { AccountHeader } from "@/components/AccountHeader";
 import { AdSenseScript } from "@/components/AdSlot";
 import { HydrationMarker } from "@/components/HydrationMarker";
@@ -8,8 +8,8 @@ import { GAME_NAME, GAME_PITCH } from "@/config/game";
 import "./tokens.css";
 import "./globals.css";
 
-// Fresh Sport type (docs/UI_GUIDELINES.md): Unbounded for display, Manrope for everything else.
-const displayFont = Unbounded({ variable: "--fs-typeface-display", subsets: ["latin"] });
+// v3 type (docs/UI_GUIDELINES.md): Oswald, a condensed noir title face, for display; Manrope for the rest.
+const displayFont = Oswald({ variable: "--fs-typeface-display", subsets: ["latin"] });
 const bodyFont = Manrope({ variable: "--fs-typeface-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {

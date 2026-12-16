@@ -55,7 +55,7 @@ describe("buildShareText", () => {
   it("says the game, the date, the outcome, a square per game, the world streak, the meter and the site", () => {
     expect(buildShareText({ ...base, meter: open(0.7) })).toBe(
       [
-        "World Streak · Nov 12, 2026",
+        "Cynic's World Streak · Nov 12, 2026",
         "I passed today.",
         "✅❌✅",
         "🔥 World streak: 12 days",
@@ -108,7 +108,7 @@ describe("buildShareText", () => {
   it("leaves out the world's lines when the meter has nothing to say yet, or could not be read", () => {
     for (const meter of [open(null), open(0.7, null), null]) {
       expect(buildShareText({ ...base, meter }).split("\n")).toEqual([
-        "World Streak · Nov 12, 2026",
+        "Cynic's World Streak · Nov 12, 2026",
         "I passed today.",
         "✅❌✅",
         "🔥 World streak: 12 days",

@@ -96,7 +96,7 @@ test("someone one day short of 18 is refused and no account is created", async (
   await signUpViaForm(page, { email, birthDate: oneDayShortOf18() });
   // Next.js renders its own empty role="alert" route announcer, so pick ours by content.
   await expect(page.getByRole("alert").filter({ hasText: "Sorry" })).toHaveText(
-    "Sorry, World Streak is open only to US residents aged 18 or over.",
+    "Sorry, Cynic's World Streak is open only to US residents aged 18 or over.",
   );
   await expect(page).toHaveURL("/signup");
   expect(await hasSessionCookie(page)).toBe(false);

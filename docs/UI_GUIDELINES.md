@@ -1,5 +1,20 @@
 # UI guidelines
 
+## Version 3: Cynic noir (T282, Dec 2026)
+
+Version 3 replaces the Fresh Sport look for the Cynic pivot (docs/DESIGN.md, "Cynic and the brand"). Where it conflicts with version 2 below, version 3 wins.
+
+- **Restrained and dark.** Near-black charcoal ground (`#1C1C21` to `#0B0B0D`), warm off-white text, quiet translucent surfaces. Two muted accents: **brass** (`#D4B46C`, the brand and "good" colour: the streak, the Vault, passing, links) and **oxblood** (`#C85A4A`, the action and warning colour: the main button, below the line, a broken day). No bright, toy-like or candy colours, no rainbow or neon. Glows and shadows stay soft and low.
+- **Noir or corporate-villain type.** Oswald (condensed, set like a film title or a ledger heading) for display: the streak, the Vault, verdicts, scores. Manrope for everything else. Generous spacing, few words per screen.
+- **Cynic is a voice, a wordmark or a silhouette.** No mascot, no character illustration, nothing aimed at children. When in doubt, choose the more understated option.
+- **Game pieces** may use their own colours where the game needs them (Confusing Colors' four inks), and nowhere else.
+- **Token names stay.** The CSS variables keep their v2 names so no component changes: `--fs-color-mint*` is brass and `--fs-color-tangerine*` is oxblood.
+- **Still in force from version 2:** plain CSS Modules and the one token stylesheet (no hard-coded colours, enforced by a test); contrast at least 4.5:1 (tested over every token pair); 48 px touch targets; back buttons on every screen below home; spinners on every button that waits; short motion that respects reduced motion; no emojis outside the share text; no em dashes in UI text; sentence case; no marketing words; no invented social proof; no Tailwind, shadcn or MUI.
+
+The v2 rules on mint, tangerine, Unbounded and "a little energetic" copy are replaced by the above; Cynic's copy is dry and understated.
+
+## Version 2 (history)
+
 Version 2, approved by the human owner on 2026-11-09 (replaces the Material 3 version of 2026-11-07). Every task that touches the user interface follows these rules, and the spec reviewer checks them.
 
 The goal: **clean, modern and visually exciting.** First impressions and the urge to come back tomorrow matter, so the look is a feature, not an afterthought. The chosen direction is **Fresh Sport** (mockup: https://claude.ai/artifact/3Lpden7TLXog2zTMaeUQZ8, artboard C): deep teal, mint and tangerine, a wide geometric display face, scoreboard energy.

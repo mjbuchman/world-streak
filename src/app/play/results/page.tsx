@@ -6,6 +6,7 @@ import { ShareCard } from "@/components/ShareCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageShell } from "@/components/ui/PageShell";
 import { Surface } from "@/components/ui/Surface";
+import { CYNIC_LINES } from "@/config/cynic";
 import { todaysDay } from "@/lib/attempts/today";
 import { isPerfectDay } from "@/lib/share";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -48,6 +49,7 @@ export default async function ResultsPage() {
     <PageShell title={TITLE} backHref="/">
       <Surface>
         <h2 className={styles.verdict}>{verdict}</h2>
+        <p className={styles.cynic}>{day.outcome === "passed" ? CYNIC_LINES.playerPassed : CYNIC_LINES.playerFailed}</p>
         {/* A reason to play the last game (DECISIONS, T159); it changes nothing that is counted. */}
         {isPerfectDay(games) && <p className={styles.perfect}>Perfect day: all three games won</p>}
         <p>{daySoFar(day)}.</p>

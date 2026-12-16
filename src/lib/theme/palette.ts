@@ -1,27 +1,29 @@
 /**
- * The Fresh Sport palette (docs/UI_GUIDELINES.md v2). `src/app/tokens.css` declares each of
- * these as `--fs-color-<kebab-name>`; a test keeps the two identical and checks text contrast.
+ * The v3 noir palette (docs/UI_GUIDELINES.md v3). The roles keep their v2 names so no component
+ * changes: "mint" is the brass brand and "good" accent, "tangerine" the oxblood action and warning
+ * accent. `src/app/tokens.css` declares each of these as `--fs-color-<kebab-name>`; a test keeps
+ * the two identical and checks text contrast.
  */
 export const PALETTE = {
-  groundTop: "#063C3F",
-  groundBottom: "#022426",
-  groundDeep: "#02191B",
-  surface: "rgba(255,255,255,0.06)",
-  surfaceStrong: "rgba(255,255,255,0.1)",
+  groundTop: "#1C1C21",
+  groundBottom: "#131316",
+  groundDeep: "#0B0B0D",
+  surface: "rgba(255,255,255,0.05)",
+  surfaceStrong: "rgba(255,255,255,0.09)",
   surfaceBorder: "rgba(255,255,255,0.14)",
-  mint: "#34F5B5",
-  mintLight: "#5BFFC8",
-  mintDark: "#1FCB91",
-  onMint: "#022426",
-  tangerine: "#FF7A1A",
-  tangerineLight: "#FFB050",
-  onTangerine: "#1A0E02",
-  text: "#F2FBF8",
-  textMuted: "#A3C4BD",
-  error: "#FFB3A8",
-  errorSurface: "rgba(255,120,100,0.14)",
-  meterSurface: "#052E30",
-  tangerinePale: "#FFC27A",
+  mint: "#D4B46C",
+  mintLight: "#E8CF95",
+  mintDark: "#B8974F",
+  onMint: "#16130C",
+  tangerine: "#C85A4A",
+  tangerineLight: "#E08876",
+  onTangerine: "#120706",
+  text: "#F8F6F2",
+  textMuted: "#A8A39A",
+  error: "#F0A69A",
+  errorSurface: "rgba(200,90,74,0.16)",
+  meterSurface: "#1F1F25",
+  tangerinePale: "#E9A598",
   // Ink's four inks (T250): luminance about 0.16, 0.38, 0.68 and 0.01, so they differ in lightness too.
   inkRed: "#D42A2A",
   inkBlue: "#5AA9FF",
@@ -29,16 +31,15 @@ export const PALETTE = {
   inkBlack: "#141414",
 } as const;
 
-/** The mint tint at the bright end of the highlight surface's gradient (`--fs-gradient-highlight`). */
-export const HIGHLIGHT_TINT = "rgba(52,245,181,0.14)";
+/** The brass tint at the bright end of the highlight surface's gradient (`--fs-gradient-highlight`). */
+export const HIGHLIGHT_TINT = "rgba(212,180,108,0.14)";
 
 /** The gauge meter's tints and glows, as tokens.css declares them (`--fs-tint-*`, `--fs-glow-*`). */
 export const METER_TINTS = {
-  "tint-mint": "rgba(52,245,181,0.14)",
-  "tint-tangerine": "rgba(255,176,80,0.16)",
-  // Softer than the mockup's 0.22, which left the muted text under the rate at 4.3:1.
-  "glow-mint": "rgba(52,245,181,0.16)",
-  "glow-tangerine": "rgba(255,122,26,0.22)",
+  "tint-mint": "rgba(212,180,108,0.14)",
+  "tint-tangerine": "rgba(219,124,107,0.16)",
+  "glow-mint": "rgba(212,180,108,0.16)",
+  "glow-tangerine": "rgba(200,90,74,0.22)",
 } as const;
 
 type Rgba = { r: number; g: number; b: number; a: number };

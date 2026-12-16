@@ -3,13 +3,13 @@ import { GAME_NAME } from "@/config/game";
 import styles from "./AccountHeader.module.css";
 import { AccountStatus } from "./AccountStatus";
 
-/** "World Streak" as the wordmark: lower case, the last word in mint. */
+/** The name as the wordmark: lower case, "cynic's" set apart, the rest run together, the last word in the accent. */
 function Wordmark() {
   const words = GAME_NAME.toLowerCase().split(" ");
   const last = words.pop();
   return (
     <span aria-hidden="true">
-      {words.join("")}
+      {words.map((word) => (word.endsWith("'s") ? `${word} ` : word)).join("")}
       <span className={styles.accent}>{last}</span>
     </span>
   );

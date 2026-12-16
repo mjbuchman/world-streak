@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { HIGHLIGHT_TINT, METER_TINTS, PALETTE, TEXT_PAIRS, composite, contrastRatio } from "./palette";
+import { HIGHLIGHT_TINT, METER_TINTS, PALETTE, TEXT_PAIRS, composite, contrastRatio, luminance } from "./palette";
 
 const tokensCss = readFileSync(path.resolve(import.meta.dirname, "../../app/tokens.css"), "utf8");
 
@@ -62,7 +62,9 @@ describe("Fresh Sport palette", () => {
     for (const [name, value] of Object.entries(METER_TINTS)) expect(tokensCss).toContain(`--fs-${name}: ${value};`);
   });
 
-  it("keeps the brand colours from the approved mockup", () => {
-    expect(PALETTE).toMatchObject({ mint: "#34F5B5", tangerine: "#FF7A1A", text: "#F2FBF8", groundDeep: "#02191B" });
+  // UI_GUIDELINES v3 (T282): the roles keep their v2 names, mint for brass and tangerine for oxblood.
+  it("is the restrained v3 noir palette: near-black ground, brass and oxblood accents", () => {
+    expect(PALETTE).toMatchObject({ mint: "#D4B46C", tangerine: "#C85A4A", text: "#F8F6F2", groundDeep: "#0B0B0D" });
+    for (const ground of [PALETTE.groundTop, PALETTE.groundBottom, PALETTE.groundDeep]) expect(luminance(ground)).toBeLessThan(0.02);
   });
 });

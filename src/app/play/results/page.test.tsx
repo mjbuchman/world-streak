@@ -19,6 +19,7 @@ vi.mock("@/components/ShareCard", () => ({
 }));
 vi.mock("@/components/AdSlot", () => ({ AdSlot: ({ name }: { name: string }) => <div data-ad-slot={name} /> }));
 
+import { CYNIC_LINES } from "@/config/cynic";
 import ResultsPage from "./page";
 
 const render = async () => renderToStaticMarkup(await ResultsPage());
@@ -106,6 +107,17 @@ describe("ResultsPage", () => {
       "Game 3: Second Sense Won You got through 4 of 4 rounds. Today's target was all 4.",
     ]);
     expect(html).not.toContain('href="/play"');
+  });
+
+  it.each([
+    [passedDay, CYNIC_LINES.playerPassed, CYNIC_LINES.playerFailed],
+    [failedDay, CYNIC_LINES.playerFailed, CYNIC_LINES.playerPassed],
+  ])("adds Cynic's remark on the player's day under the verdict (T283)", async (day, said, notSaid) => {
+    m.todaysDay.mockResolvedValueOnce(day);
+    const html = (await render()).replace(/&#x27;/g, "'");
+    expect(html).toContain(said);
+    expect(html).not.toContain(notSaid);
+    expect(html.indexOf(said)).toBeGreaterThan(html.indexOf("<h2"));
   });
 
   it("calls a day with all three games won a perfect day, and shares it", async () => {

@@ -44,7 +44,7 @@ function expectNoAccountCreated() {
 
 describe("refusalMessage", () => {
   it("names the game, region and age from config", () => {
-    expect(refusalMessage()).toBe("Sorry, World Streak is open only to US residents aged 18 or over.");
+    expect(refusalMessage()).toBe("Sorry, Cynic's World Streak is open only to US residents aged 18 or over.");
   });
 });
 

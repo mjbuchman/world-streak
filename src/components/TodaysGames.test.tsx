@@ -17,7 +17,7 @@ describe("TodaysGames", () => {
     render(<TodaysGames games={games} />);
     expect(within(card()).getByText("Your part today")).toBeTruthy();
     expect(
-      within(card()).getByText("Play today's three games; win two to pass; if enough of the world passes, humanity's streak survives."),
+      within(card()).getByText("Play today's three games; win two to pass; if enough of the world passes, the streak survives and Cynic pays into the Vault."),
     ).toBeTruthy();
   });
 

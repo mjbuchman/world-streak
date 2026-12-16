@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({ getClaims: vi.fn(), todaysLineup: vi.fn(), todaysD
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => ({ auth: { getClaims: m.getClaims } })) }));
 vi.mock("@/lib/attempts/today", () => ({ todaysLineup: m.todaysLineup, todaysDay: m.todaysDay, DEFAULT_CHALLENGE: "stacking" }));
 
+import { CYNIC_LINES } from "@/config/cynic";
+import { GAME_PITCH } from "@/config/game";
 import Home from "./page";
 
 const lineup = ["stacking", "flash-count", "inner-clock"];
@@ -40,10 +42,16 @@ afterEach(() => {
 describe("Home", () => {
   it("has the game name as its heading and the countdown in its header, before the meter", async () => {
     const { container } = render(await Home());
-    expect(screen.getByRole("heading", { level: 1, name: "World Streak" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Cynic's World Streak" })).toBeTruthy();
     const header = container.querySelector("main > header");
     expect(header?.querySelector('[role="timer"]')).toBeTruthy();
     expect(header?.nextElementSibling?.getAttribute("aria-label")).toBe("Today's meter");
+  });
+
+  it("greets the visitor in Cynic's voice and explains the game in one sentence (T283)", async () => {
+    const { container } = render(await Home());
+    expect(container.querySelector("main > header")?.textContent).toContain(CYNIC_LINES.firstVisit);
+    expect(screen.getByText(GAME_PITCH)).toBeTruthy();
   });
 
   it("puts the meter first, then today's games and the world streak, with no prize panel (T281)", async () => {

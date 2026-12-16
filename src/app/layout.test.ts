@@ -11,7 +11,7 @@ vi.mock("next/font/google", () => {
     fontCalls.push({ family, variable: options.variable });
     return { variable: `${family}-class` };
   };
-  return { Unbounded: font("unbounded"), Manrope: font("manrope") };
+  return { Oswald: font("oswald"), Manrope: font("manrope") };
 });
 
 afterEach(() => {
@@ -20,16 +20,16 @@ afterEach(() => {
 });
 
 describe("root layout fonts", () => {
-  it("loads Unbounded as the display face and Manrope as the body face, both on <html>", async () => {
+  it("loads Oswald as the display face and Manrope as the body face, both on <html>", async () => {
     vi.resetModules();
     fontCalls.length = 0;
     const { default: RootLayout } = await import("./layout");
     expect(fontCalls).toEqual([
-      { family: "unbounded", variable: "--fs-typeface-display" },
+      { family: "oswald", variable: "--fs-typeface-display" },
       { family: "manrope", variable: "--fs-typeface-body" },
     ]);
     const html = RootLayout({ children: null } as never) as { props: { className: string } };
-    expect(html.props.className.split(" ").sort()).toEqual(["manrope-class", "unbounded-class"]);
+    expect(html.props.className.split(" ").sort()).toEqual(["manrope-class", "oswald-class"]);
   });
 });
 
@@ -37,8 +37,8 @@ describe("root layout metadata", () => {
   it("uses GAME_NAME as the page title, and after each page's own part", async () => {
     const { GAME_NAME } = await import("@/config/game");
     const { metadata } = await import("./layout");
-    expect(GAME_NAME).toBe("World Streak");
-    expect(metadata.title).toEqual({ default: "World Streak", template: "%s | World Streak" });
+    expect(GAME_NAME).toBe("Cynic's World Streak");
+    expect(metadata.title).toEqual({ default: "Cynic's World Streak", template: "%s | Cynic's World Streak" });
   });
 
   it("follows the constants when the name or pitch changes", async () => {
