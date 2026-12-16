@@ -54,11 +54,12 @@ export default async function Home() {
     <PageShell>
       <header className={styles.top}>
         <h1 className="visually-hidden">{GAME_NAME}</h1>
-        <p className={styles.cynic}>{CYNIC_LINES.firstVisit}</p>
         <Countdown />
       </header>
       <Meter />
       <TodaysGames games={games} />
+      {/* Under the games, so the Play button stays above the fold on a phone. */}
+      <p className={styles.cynic}>{CYNIC_LINES.firstVisit}</p>
       <WorldStreak />
       <AdSlot name="home" />
     </PageShell>

@@ -16,9 +16,9 @@ test("the main button shows the mint focus ring when reached with the keyboard",
     await page.keyboard.press("Tab");
   }
   await expect(start).toBeFocused();
-  // The ring is mint (52, 245, 181), drawn over the tangerine glow; wait out the shadow's
+  // The ring is brass (212, 180, 108), drawn over the oxblood glow; wait out the shadow's
   // short transition before reading it.
-  await expect.poll(() => start.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("rgb(52, 245, 181)");
+  await expect.poll(() => start.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("rgb(212, 180, 108)");
 });
 
 test("a busy Start keeps its name and its focus while the request is in flight", async ({ page, accounts }) => {
@@ -78,7 +78,7 @@ test("the back button hides during a run and returns with the result", async ({ 
   await expect(heading).toBeVisible();
   await expect(back).toBeVisible();
   // The stylesheet colours a practice result mint by its data-tone (T88).
-  await expect(heading).toHaveCSS("color", "rgb(52, 245, 181)");
+  await expect(heading).toHaveCSS("color", "rgb(212, 180, 108)");
 });
 
 for (const { game, path, canvasName, names } of [

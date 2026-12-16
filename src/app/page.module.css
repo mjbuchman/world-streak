@@ -1,16 +1,12 @@
-/* The page header: Cynic's greeting on the left, the countdown on the right, above the meter. */
+/* The countdown sits in the page header, right-aligned above the meter. */
 .top {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-4);
+  justify-content: flex-end;
 }
 
 /* Cynic speaks quietly: muted italic, no quote marks or portrait. */
 .cynic {
-  flex: 1 1 0;
-  min-width: 0;
   color: var(--fs-color-text-muted);
-  font-size: var(--fs-text-small);
   font-style: italic;
+  text-align: center;
 }

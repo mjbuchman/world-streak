@@ -50,7 +50,10 @@ describe("Home", () => {
 
   it("greets the visitor in Cynic's voice and explains the game in one sentence (T283)", async () => {
     const { container } = render(await Home());
-    expect(container.querySelector("main > header")?.textContent).toContain(CYNIC_LINES.firstVisit);
+    // Under today's games, so the Play button stays above the fold on a phone.
+    const greeting = screen.getByText(CYNIC_LINES.firstVisit);
+    const games = container.querySelector('[aria-labelledby="todays-games"]');
+    expect(games?.compareDocumentPosition(greeting)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.getByText(GAME_PITCH)).toBeTruthy();
   });
 
