@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(19);
 
 -- Flagged and over-limit days do not count toward the pass rate (T298).
 \ir fixtures/fixtures.psql
@@ -55,6 +55,7 @@ select is(
   'setup: those three are marked over the limit'
 );
 select is(tests.counts(), array[12, 10, 12, 10], 'over-limit failures do not count');
+-- Players 16 and 17 only held the IP's places; without them the counted players are the first 10.
 delete from public.attempts where user_id in (tests.player(16), tests.player(17));
 select public.recount_game_day((select d from today));
 select is(tests.counts(), array[10, 8, 10, 8], 'the 10 counted players give 8 of 10: a pass rate of 80%');
@@ -87,6 +88,25 @@ select is(tests.recounted(), array[12, 9, 12, 9], 'the recount agrees after revi
 select public.record_cheat_flags(tests.attempt(1), array['timing-mismatch']);
 select is(tests.counts(), array[11, 8, 11, 8], 'a newly flagged passed day leaves the counters');
 select is(tests.recounted(), array[11, 8, 11, 8], 'and the recount agrees');
+
+-- The close judges by counted days only: 8 of 11 (0.727) survives a 0.7 threshold, while counting
+-- the 4 flagged passes and 3 over-limit failures too (12 of 18, 0.667) would break the day.
+update public.game_days set survival_threshold = 0.7 where game_date = (select d from today);
+update public.game_days set closed_at = now(), outcome = 'broken' where game_date < (select d from today) and closed_at is null;
+select is(public.close_game_day_unchecked((select d from today)), 'survived', 'the close survives on the counted days');
+select is(
+  (select final_pass_rate from public.game_days where game_date = (select d from today)), 8::numeric / 11,
+  'and stores their rate, 8 of 11'
+);
+
+-- A closed day's numbers are final: a later flag or recount changes nothing.
+select public.record_cheat_flags(tests.attempt(2), array['timing-mismatch']);
+select is(tests.counts(), array[11, 8, 11, 8], 'a flag after the close leaves the counters alone');
+select is(tests.recounted(), array[11, 8, 11, 8], 'as does a recount');
+select is(
+  (select final_pass_rate from public.game_days where game_date = (select d from today)), 8::numeric / 11,
+  'and the stored rate stays'
+);
 
 select * from finish();
 rollback;
