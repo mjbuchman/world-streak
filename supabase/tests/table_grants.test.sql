@@ -31,11 +31,13 @@ select results_eq(
     ('game_settings', 'anon', 'siud'), ('game_settings', 'authenticated', 'siud'), ('game_settings', 'service_role', 'siud'),
     ('profiles', 'anon', 'siud'), ('profiles', 'authenticated', 'siud'), ('profiles', 'service_role', 'siud'),
     ('rate_limits', 'service_role', 'siud'),
-    ('streak_runs', 'anon', 's'), ('streak_runs', 'authenticated', 's'), ('streak_runs', 'service_role', 'siud')$$,
+    ('streak_runs', 'anon', 's'), ('streak_runs', 'authenticated', 's'), ('streak_runs', 'service_role', 'siud'),
+    ('vault_deposits', 'anon', 's'), ('vault_deposits', 'authenticated', 's'), ('vault_deposits', 'service_role', 'siud'),
+    ('vault_ladder', 'anon', 's'), ('vault_ladder', 'authenticated', 's'), ('vault_ladder', 'service_role', 'siud')$$,
   'clients hold exactly the listed privileges on each public table and view (row-level security still applies)'
 );
 
--- Column-only grants: the public columns of cycles, and the admin-editable columns of game days.
+-- Column-only grants: the public columns of cycles (the charity and donation too, T284), and the admin-editable columns of game days.
 select results_eq(
   $$select c.relname::text collate "default", a.attname::text collate "default",
            has_column_privilege('anon', c.oid, a.attnum, 'select'),
@@ -46,11 +48,16 @@ select results_eq(
      order by c.relname::text collate "C", a.attname::text collate "C"$$,
   $$values
     ('cycles', 'base_prize_cents', true, true, false),
+    ('cycles', 'charity_name', true, true, false),
+    ('cycles', 'charity_note', true, true, false),
+    ('cycles', 'donated_on', true, true, false),
+    ('cycles', 'donation_cents', true, true, false),
     ('cycles', 'drawn_at', true, true, false),
     ('cycles', 'end_date', true, true, false),
     ('cycles', 'goal_reached_on', true, true, false),
     ('cycles', 'number', true, true, false),
     ('cycles', 'paid_on', true, true, false),
+    ('cycles', 'receipt_url', true, true, false),
     ('cycles', 'rollover_in_cents', true, true, false),
     ('cycles', 'start_date', true, true, false),
     ('game_day_games', 'challenge_type', true, true, true),

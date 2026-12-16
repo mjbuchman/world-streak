@@ -72,6 +72,8 @@ export type SimulateDeps = {
   recordResult: (attemptId: string, score: number, passed: boolean) => Promise<string>;
   /** close_game_day_unchecked; returns the outcome. */
   closeDay: (date: string) => Promise<string>;
+  /** The Vault deposit the close made for `date`, or null (T285). */
+  deposit: (date: string) => Promise<{ streakDay: number; amountCents: number } | null>;
   worldStreak: () => Promise<{ current: number; best: number }>;
   log: (message: string) => void;
 };
@@ -92,6 +94,8 @@ async function closeEmptyDaysBefore(from: string, deps: SimulateDeps): Promise<n
   return closed;
 }
 
+const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
 /** The whole simulation. Fake players use fresh emails (`runId`), which remove-fake-players matches. */
 export async function runSimulation(args: SimulateArgs, runId: string, deps: SimulateDeps): Promise<void> {
   // A day closed on or after --from would make the run close out of order.
@@ -106,6 +110,7 @@ export async function runSimulation(args: SimulateArgs, runId: string, deps: Sim
   for (let i = 0; i < args.players; i++) players.push(await deps.createPlayer(`seed-${runId}-${i + 1}@example.test`));
   const passing = passingIndices(args.players, args.passRate);
 
+  let depositedCents = 0;
   for (let day = 0; day < args.days; day++) {
     const date = addDays(args.from, day);
     await deps.ensureGameDay(date);
@@ -114,10 +119,17 @@ export async function runSimulation(args: SimulateArgs, runId: string, deps: Sim
       await playDay(deps.startAttempt, deps.recordResult, userId, date, lineup, passing.has(i));
     }
     const names = lineupNames(lineup.map((game) => game.challenge));
-    deps.log(`${date} (${names}) ${await deps.closeDay(date)}.`);
+    const outcome = await deps.closeDay(date);
+    const deposit = await deps.deposit(date);
+    depositedCents += deposit?.amountCents ?? 0;
+    const vault = deposit ? ` Vault +${usd(deposit.amountCents)} (streak day ${deposit.streakDay}).` : "";
+    deps.log(`${date} (${names}) ${outcome}.${vault}`);
   }
   const streak = await deps.worldStreak();
-  deps.log(`Simulated ${args.days} days with ${args.players} players. World streak: ${streak.current} (best ${streak.best}).`);
+  deps.log(
+    `Simulated ${args.days} days with ${args.players} players. World streak: ${streak.current} (best ${streak.best}).` +
+      ` Deposited ${usd(depositedCents)} into the Vault.`,
+  );
 }
 
 /** The simulation steps over a service-role client to the local database. */
@@ -154,6 +166,13 @@ export function supabaseSimulateDeps(db: SupabaseClient, log: (message: string) 
       const outcome = check("Close", await db.rpc("close_game_day_unchecked", { d: date }));
       if (outcome !== "survived" && outcome !== "broken") throw new Error(`Unexpected outcome ${JSON.stringify(outcome)}`);
       return outcome;
+    },
+    async deposit(date) {
+      const rows = check(
+        "Deposit lookup",
+        await db.from("vault_deposits").select("streak_day, amount_cents").eq("game_date", date),
+      ) as { streak_day: number; amount_cents: number }[];
+      return rows.length === 0 ? null : { streakDay: rows[0].streak_day, amountCents: rows[0].amount_cents };
     },
     worldStreak: supabaseCloseDayDeps(db).worldStreak,
     log,

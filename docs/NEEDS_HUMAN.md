@@ -12,6 +12,12 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Please confirm: a fresh streak each cycle (M11, T286; blocks nothing)
+- What is needed: confirm that each 60-day cycle starts a fresh streak (the Vault ladder restarts at $2), or say the streak should carry over.
+- Where to put it: reply in chat.
+- Why: DESIGN.md leaves it Open; DECISIONS.md, 2026-12-16 "Each cycle starts a fresh streak".
+- Agent's recommendation: keep the fresh streak, as the doc recommends.
+
 ### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
 - What is needed: add these lines to `.env.example` (agents cannot edit it):
   `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`

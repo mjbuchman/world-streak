@@ -36,10 +36,11 @@ select results_eq(
 
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and p.proname in ('check_pool', 'cycle_drawable', 'cycle_for')
+    where n.nspname = 'public'
+      and p.proname in ('check_pool', 'cycle_drawable', 'cycle_for', 'vault_ladder_amount', 'reject_vault_deposit_change')
       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))),
   0,
-  'the trigger and draw helpers are closed to clients'
+  'the trigger, draw and Vault helpers are closed to clients'
 );
 
 select * from finish();

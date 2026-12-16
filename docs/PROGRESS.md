@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: none. Next: batch M11-a (T282, T283).
+- Active task: batch M11-b (T284, T285, T286).
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-16 M11-a (T282, T283), PR #235: v3 noir tokens (brass, oxblood, near-black; token names kept), Oswald display type, UI_GUIDELINES v3; name "Cynic's World Streak"; Cynic's lines in `src/config/cynic.ts` on home (under the games card, so Play stays above the fold), the streak panel and results. Light review, approved first round; CI failed once (old mint colour in look.spec; greeting in the header pushed Play below the fold).
 - 2026-12-15 T281, PR #232: prize wording hidden from public pages (home panel, footer rules link, privacy/terms text); `/rules` noindex; prize code kept. Light review, approved first round; CI passed first time.
 - 2026-12-15 T280, PR #230: no sponsor (owner): `src/config/sponsor.ts` removed; rules, terms and privacy share one contact email (`src/config/contact.ts`, placeholder); Draft banners stay until the legal review. Light review, approved first round; CI passed first time.
 - 2026-12-15 T279, PR #229: draft `/privacy` and `/terms` pages (wording in `src/lib/legal.ts`), linked from the footer; `LegalContent` renders all three legal pages. Light review, approved first round; CI failed once (footer "Terms" link under 44 px on phones; links now at least 48 px, both pages added to the phone checks).

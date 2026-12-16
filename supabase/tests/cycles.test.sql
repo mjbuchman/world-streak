@@ -6,8 +6,9 @@ select has_table('public', 'cycles', 'cycles exists');
 select columns_are('public', 'cycles', array[
   'number', 'start_date', 'end_date', 'base_prize_cents', 'rollover_in_cents',
   'goal_reached_on', 'winner_user_id', 'drawn_at', 'paid_on',
-  'draw_ticket_count', 'draw_ticket_index'
-], 'only the flat-prize columns, plus the draw audit (T269)');
+  'draw_ticket_count', 'draw_ticket_index',
+  'charity_name', 'donated_on', 'donation_cents', 'receipt_url', 'charity_note'
+], 'the flat-prize columns, the draw audit (T269) and the charity and donation (T284)');
 select col_is_pk('public', 'cycles', 'number', 'number is the key');
 select col_default_is('public', 'cycles', 'base_prize_cents', '20000', 'the prize is $200 a cycle');
 select col_default_is('public', 'cycles', 'rollover_in_cents', '0', 'nothing rolls in by default');
@@ -31,8 +32,9 @@ select is(public.cycle_for('2027-03-02'), 2, 'and then it is cycle 2');
 
 -- Everyone may read cycles, but not who won.
 select columns_are('public', 'cycles_public', array[
-  'number', 'start_date', 'end_date', 'base_prize_cents', 'rollover_in_cents', 'goal_reached_on', 'drawn_at', 'paid_on'
-], 'the public view has every column but the winner');
+  'number', 'start_date', 'end_date', 'base_prize_cents', 'rollover_in_cents', 'goal_reached_on', 'drawn_at', 'paid_on',
+  'charity_name', 'donated_on', 'donation_cents', 'receipt_url', 'charity_note'
+], 'the public view has every column but the winner and the draw audit');
 \ir fixtures/fixtures.psql
 select tests.make_player('00000000-0000-0000-0000-0000000000b0');
 update public.cycles set winner_user_id = '00000000-0000-0000-0000-0000000000b0' where number = 1;

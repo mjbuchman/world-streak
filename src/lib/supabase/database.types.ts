@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"cycles": {
                   Row: {
-                    "base_prize_cents": number,"draw_ticket_count": number | null,"draw_ticket_index": number | null,"drawn_at": string | null,"end_date": string,"goal_reached_on": string | null,"number": number,"paid_on": string | null,"rollover_in_cents": number,"start_date": string,"winner_user_id": string | null,"cycle_drawable": boolean | null
+                    "base_prize_cents": number,"charity_name": string | null,"charity_note": string | null,"donated_on": string | null,"donation_cents": number | null,"draw_ticket_count": number | null,"draw_ticket_index": number | null,"drawn_at": string | null,"end_date": string,"goal_reached_on": string | null,"number": number,"paid_on": string | null,"receipt_url": string | null,"rollover_in_cents": number,"start_date": string,"winner_user_id": string | null,"cycle_drawable": boolean | null
                   }
                   ComputedFields: "cycle_drawable"
                   Insert: {
-                    "base_prize_cents"?: number,"draw_ticket_count"?: number | null,"draw_ticket_index"?: number | null,"drawn_at"?: string | null,"end_date": string,"goal_reached_on"?: string | null,"number": number,"paid_on"?: string | null,"rollover_in_cents"?: number,"start_date": string,"winner_user_id"?: string | null
+                    "base_prize_cents"?: number,"charity_name"?: string | null,"charity_note"?: string | null,"donated_on"?: string | null,"donation_cents"?: number | null,"draw_ticket_count"?: number | null,"draw_ticket_index"?: number | null,"drawn_at"?: string | null,"end_date": string,"goal_reached_on"?: string | null,"number": number,"paid_on"?: string | null,"receipt_url"?: string | null,"rollover_in_cents"?: number,"start_date": string,"winner_user_id"?: string | null
                   }
                   Update: {
-                    "base_prize_cents"?: number,"draw_ticket_count"?: number | null,"draw_ticket_index"?: number | null,"drawn_at"?: string | null,"end_date"?: string,"goal_reached_on"?: string | null,"number"?: number,"paid_on"?: string | null,"rollover_in_cents"?: number,"start_date"?: string,"winner_user_id"?: string | null
+                    "base_prize_cents"?: number,"charity_name"?: string | null,"charity_note"?: string | null,"donated_on"?: string | null,"donation_cents"?: number | null,"draw_ticket_count"?: number | null,"draw_ticket_index"?: number | null,"drawn_at"?: string | null,"end_date"?: string,"goal_reached_on"?: string | null,"number"?: number,"paid_on"?: string | null,"receipt_url"?: string | null,"rollover_in_cents"?: number,"start_date"?: string,"winner_user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -301,19 +301,59 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"vault_deposits": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"cycle_number": number,"game_date": string,"streak_day": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"cycle_number": number,"game_date": string,"streak_day": number
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"cycle_number"?: number,"game_date"?: string,"streak_day"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vault_deposits_cycle_number_fkey"
+      columns: ["cycle_number"]
+isOneToOne: false
+      referencedRelation: "cycles"
+      referencedColumns: ["number"]
+    },{
+      foreignKeyName: "vault_deposits_cycle_number_fkey"
+      columns: ["cycle_number"]
+isOneToOne: false
+      referencedRelation: "cycles_public"
+      referencedColumns: ["number"]
+    }
+                  ]
+                },"vault_ladder": {
+                  Row: {
+                    "amount_cents": number,"from_streak_day": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"from_streak_day": number
+                  }
+                  Update: {
+                    "amount_cents"?: number,"from_streak_day"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             "cycles_public": {
                   Row: {
-                    "base_prize_cents": number,"drawn_at": string | null,"end_date": string,"goal_reached_on": string | null,"number": number,"paid_on": string | null,"rollover_in_cents": number,"start_date": string
+                    "base_prize_cents": number,"charity_name": string | null,"charity_note": string | null,"donated_on": string | null,"donation_cents": number | null,"drawn_at": string | null,"end_date": string,"goal_reached_on": string | null,"number": number,"paid_on": string | null,"receipt_url": string | null,"rollover_in_cents": number,"start_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                           "base_prize_cents"?: number | null,"drawn_at"?: string | null,"end_date"?: string | null,"goal_reached_on"?: string | null,"number"?: number | null,"paid_on"?: string | null,"rollover_in_cents"?: number | null,"start_date"?: string | null
+                           "base_prize_cents"?: number | null,"charity_name"?: string | null,"charity_note"?: string | null,"donated_on"?: string | null,"donation_cents"?: number | null,"drawn_at"?: string | null,"end_date"?: string | null,"goal_reached_on"?: string | null,"number"?: number | null,"paid_on"?: string | null,"receipt_url"?: string | null,"rollover_in_cents"?: number | null,"start_date"?: string | null
                          }
                         Update: {
-                           "base_prize_cents"?: number | null,"drawn_at"?: string | null,"end_date"?: string | null,"goal_reached_on"?: string | null,"number"?: number | null,"paid_on"?: string | null,"rollover_in_cents"?: number | null,"start_date"?: string | null
+                           "base_prize_cents"?: number | null,"charity_name"?: string | null,"charity_note"?: string | null,"donated_on"?: string | null,"donation_cents"?: number | null,"drawn_at"?: string | null,"end_date"?: string | null,"goal_reached_on"?: string | null,"number"?: number | null,"paid_on"?: string | null,"receipt_url"?: string | null,"rollover_in_cents"?: number | null,"start_date"?: string | null
                          }
                         Relationships: [
                     
@@ -460,6 +500,9 @@ isOneToOne: false
                            },
 "uniform_random_below":
 { Args: { "n": number }; Returns: number
+                           },
+"vault_ladder_amount":
+{ Args: { "streak_day": number }; Returns: number
                            },
 "world_streak":
 { Args: Record<PropertyKey, never>; Returns: {
