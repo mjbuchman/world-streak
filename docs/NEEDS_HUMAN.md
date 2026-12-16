@@ -40,6 +40,18 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: DESIGN.md leaves the charity list and vote timing open.
 - Agent's recommendation: keep them.
 
+### Push the uncounted-days migration (M11-g, T298; blocks merging its PR)
+- What is needed: run `npx supabase db push --remote` from the M11-g branch, then reply "pushed".
+- Where to put it: your terminal; it applies `20261219000000_uncounted_days.sql` (`day_results.counted`, and flagged or over-limit days leave the pass-rate counters).
+- Why: the meter and the close should leave out flagged and over-limit days from the day this merges.
+- Agent's recommendation: push when the PR's checks are green.
+
+### Please confirm: flagged and over-limit days do not count (T298; blocks nothing)
+- What is needed: confirm, or keep the M10 rule that flagged attempts still count (docs/DECISIONS.md "Flagged and over-limit days do not count").
+- Where to put it: reply in chat.
+- Why: this reverses your Dec 14 confirmation of T263.
+- Agent's recommendation: confirm; a flagged day keeps its result for the player but does not move the meter.
+
 ### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
 - What is needed: add these lines to `.env.example` (agents cannot edit it):
   `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`
