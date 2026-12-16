@@ -1,0 +1,43 @@
+/* The Vault panel (T288): the total in brass display type, the stake and the step under it. */
+.eyebrow {
+  margin: 0;
+  font-size: var(--fs-text-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fs-color-text-muted);
+}
+
+.total {
+  margin: 0;
+  font-family: var(--fs-font-display);
+  font-weight: 800;
+  font-size: var(--fs-text-display);
+  line-height: 1;
+  color: var(--fs-color-mint);
+  font-variant-numeric: tabular-nums;
+}
+
+.stake {
+  margin: 0;
+  font-weight: 700;
+}
+
+.muted {
+  margin: 0;
+  color: var(--fs-color-text-muted);
+}
+
+/* Cynic's remark: quiet, under the facts, as on the streak panel. */
+.cynic {
+  margin: 0;
+  color: var(--fs-color-text-muted);
+  font-style: italic;
+}
+
+.link {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+}

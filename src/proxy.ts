@@ -10,5 +10,5 @@ export const config = {
   // Skip static files, images and the public meter (its answers are cached for everyone, so it
   // must never refresh a session or set a cookie); everything else gets a fresh session. The `$`
   // after api/meter matters: without it /api/meters or a future /api/meter/... would skip too.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/meter$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/meter$|api/vault$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

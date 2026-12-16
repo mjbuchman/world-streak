@@ -3,6 +3,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { Countdown } from "@/components/Countdown";
 import { Meter } from "@/components/Meter";
 import { TodaysGames, type HomeGame } from "@/components/TodaysGames";
+import { VaultPanel } from "@/components/VaultPanel";
 import { WorldStreak } from "@/components/WorldStreak";
 import { PageShell } from "@/components/ui/PageShell";
 import { CYNIC_LINES } from "@/config/cynic";
@@ -60,6 +61,7 @@ export default async function Home() {
       <TodaysGames games={games} />
       {/* Under the games, so the Play button stays above the fold on a phone. */}
       <p className={styles.cynic}>{CYNIC_LINES.firstVisit}</p>
+      <VaultPanel />
       <WorldStreak />
       <AdSlot name="home" />
     </PageShell>

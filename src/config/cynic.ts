@@ -12,6 +12,8 @@ export const CYNIC_LINES = {
   broken: "The streak broke, as I said it would. The Vault keeps what it has. I keep the rest.",
   /** When tonight's pass rate is near the line. */
   closeCall: "Close tonight. I can almost hear it snap.",
+  /** Beside tonight's stake in the Vault panel. */
+  stake: "Tonight's money is on the table. I fully expect to keep it.",
   /** When the nightly deposit goes into the Vault. */
   deposit: "Deposited. Under protest.",
   /** Under a player's passed day. */

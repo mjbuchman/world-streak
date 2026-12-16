@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { VAULT_FUNDING_STATEMENT } from "@/config/vault";
 import { RULES_CONFIG } from "@/lib/rules";
 import { RulesContent } from "./RulesContent";
 import { SiteFooter } from "./SiteFooter";
@@ -43,5 +44,11 @@ describe("SiteFooter", () => {
     expect(screen.queryByRole("link", { name: "Official rules" })).toBeNull();
     expect(screen.getByRole("link", { name: "Terms" }).getAttribute("href")).toBe("/terms");
     expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/privacy");
+  });
+
+  it("links to how the Vault works and says on every page that ads never fund the Vault (T289)", () => {
+    render(<SiteFooter />);
+    expect(screen.getByRole("link", { name: "The Vault" }).getAttribute("href")).toBe("/vault");
+    expect(screen.getByText(VAULT_FUNDING_STATEMENT)).toBeTruthy();
   });
 });

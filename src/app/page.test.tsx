@@ -57,10 +57,10 @@ describe("Home", () => {
     expect(screen.getByText(GAME_PITCH)).toBeTruthy();
   });
 
-  it("puts the meter first, then today's games and the world streak, with no prize panel (T281)", async () => {
+  it("puts the meter first, then today's games, the Vault (T288) and the world streak, with no prize panel (T281)", async () => {
     render(await Home());
     const order = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.textContent);
-    expect(order).toEqual(["Today's meter", expect.stringContaining("Today's three games"), "World streak"]);
+    expect(order).toEqual(["Today's meter", expect.stringContaining("Today's three games"), "The Vault", "World streak"]);
   });
 
   it("lists today's three games in order, all to play, for a visitor", async () => {
