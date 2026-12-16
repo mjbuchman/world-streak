@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-16 — Anonymous players and the per-IP start limit (T292, T293, T294)
+- Choice: a `players` table owns attempts, day results, entries and cheat flags; every account is also a player with the same ID, kept in step by a trigger on `profiles` (weight and flag mirrored, deleted with the account). `cycles.winner_user_id` still points at profiles, since the draw is retired in T301. The player cookie is `<uuid>.<HMAC-SHA256>` (`__Host-player` in production, http-only, SameSite=Lax, one year); the ID is a v4 UUID (122 random bits) and the HMAC makes it unforgeable. `PLAYER_COOKIE_SECRET` and `IP_HASH_SALT` are required in production (fail closed) and fall back to fixed development values elsewhere, because agents cannot edit `.env.example`. IP hashes are HMACs of `date|ip`, so they cannot be linked across days; starts without an IP share one bucket. The limit is 20 distinct players per IP hash per game day (placeholder), soft: the attempts trigger marks a start over the limit `over_limit` (play continues; T298 drops it from the pass rate), and a player already counted for that IP keeps counting.
+- Reason: BACKLOG T292-T294 and the owner's Dec 16 note (soft limit, nothing dropped). Shared networks (schools, carriers) need headroom.
+- How to change it later: the limit is "Players per IP per day" in `/admin/settings`; a hard refusal would be a check of `startAllowed` in the start route (T295).
+- Confirmed by human: soft limit yes (Dec 16); the value 20 pending.
+
 ### 2026-12-16 — Vault admin: free-text charity, ladder change log (T290, T291)
 - Choice: the charity list and the vote happen off-site, so a cycle's charity is free text (up to 200 characters, an optional note up to 1000), editable until its donation is recorded. A donation is recorded once, only after the cycle ends, with a date after the cycle's end and not in the future, an https receipt link, and an amount that starts at the cycle's Vault total. Ladder edits are logged whole (who, when, all steps) in a new `vault_ladder_changes` table instead of `updated_at`/`updated_by` columns, because there is no admin audit trail to reuse and columns could not record a removed step.
 - Reason: BACKLOG T291 notes the vote is off-site and the site stores free text; T290 asks for an audit record.

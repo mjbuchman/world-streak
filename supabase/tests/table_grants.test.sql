@@ -29,6 +29,7 @@ select results_eq(
     ('game_day_games', 'anon', 'siud'), ('game_day_games', 'authenticated', 'siud'), ('game_day_games', 'service_role', 'siud'),
     ('game_days', 'anon', 'sid'), ('game_days', 'authenticated', 'sid'), ('game_days', 'service_role', 'siud'),
     ('game_settings', 'anon', 'siud'), ('game_settings', 'authenticated', 'siud'), ('game_settings', 'service_role', 'siud'),
+    ('players', 'service_role', 'siud'),
     ('profiles', 'anon', 'siud'), ('profiles', 'authenticated', 'siud'), ('profiles', 'service_role', 'siud'),
     ('rate_limits', 'service_role', 'siud'),
     ('streak_runs', 'anon', 's'), ('streak_runs', 'authenticated', 's'), ('streak_runs', 'service_role', 'siud'),

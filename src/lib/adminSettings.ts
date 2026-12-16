@@ -70,6 +70,12 @@ export const SETTINGS_FIELDS = [
     hint: "Days until a new account counts fully.",
     schema: wholeNumber("Full weight after", 0, "Full weight after must be a whole number, 0 or more."),
   },
+  {
+    name: "ip_daily_start_limit",
+    label: "Players per IP per day",
+    hint: "Different players one IP address can start the day for; more still play but do not count.",
+    schema: wholeNumber("Players per IP per day", 1, "Players per IP per day must be a whole number, at least 1."),
+  },
 ] as const;
 
 export type SettingsForm = Record<string, string>;
@@ -147,6 +153,7 @@ export async function readSettingsForm(db: Pick<SupabaseClient<Database>, "from"
     percentile_min_sample: String(settings.percentileMinSample),
     new_account_weight: String(settings.newAccountWeight),
     full_weight_after_days: String(settings.fullWeightAfterDays),
+    ip_daily_start_limit: String(settings.ipDailyStartLimit),
   };
   for (const type of CHALLENGE_TYPES) values[targetField(type)] = String(settings.defaultPassTargets[type] ?? "");
   values.pool = settings.pool.join(", ");

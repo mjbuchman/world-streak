@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: batch M11-d (T290, T291); its migration needs `db push --remote` before merge.
+- Active task: batch M11-e (T292, T293, T294); its migrations need `db push --remote` before merge.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-16 M11-d (T290, T291), PR #238: admin edits the Vault ladder (future cycles only, audit log) and records each cycle's charity and donation (receipt link https only); `/api/vault` gains `lastDonation`. Full review; CI failed once (vault e2e expected the old key list).
 - 2026-12-16 M11-c (T287, T288, T289), PR #237: `GET /api/vault` (public, cached until the deadline), the home Vault panel polled with the meter, and the public `/vault` page (ladder, this cycle's deposits, donations, funding statement in the footer). Light review approved first round; its suggestion (https-only receipt links) applied.
 - 2026-12-16 M11-b (T284, T285, T286), PR #236: `vault_ladder` and final `vault_deposits` (trigger blocks update, delete and truncate), charity columns on `cycles`; the close job deposits the ladder amount on each survived day inside a cycle; cycle config in `src/config/cycle.ts`; owner confirmed a fresh streak each cycle. Full review, all three approved first round. CI failed once on the 390 px Play-above-fold check (also failing on main after #235); fixed with a smaller gauge on phones. Local e2e was stopped for low memory.
 - 2026-12-16 M11-a (T282, T283), PR #235: v3 noir tokens (brass, oxblood, near-black; token names kept), Oswald display type, UI_GUIDELINES v3; name "Cynic's World Streak"; Cynic's lines in `src/config/cynic.ts` on home (under the games card, so Play stays above the fold), the streak panel and results. Light review, approved first round; CI failed once (old mint colour in look.spec; greeting in the header pushed Play below the fold).

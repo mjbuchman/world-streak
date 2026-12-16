@@ -216,7 +216,7 @@ Planning notes for M11:
 
 ### T290 Admin edits the Vault ladder
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T284
 - Acceptance criteria:
   - [ ] `/admin/settings` (or a new `/admin/vault`) lists the ladder steps and lets an admin add, change or remove a step through an admin-only RPC (security definer, checks the admin role); the first step must be streak day 1; amounts are whole cents at least 0; duplicates rejected.
@@ -228,7 +228,7 @@ Planning notes for M11:
 
 ### T291 Admin records the charity and donation
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T284
 - Acceptance criteria:
   - [ ] An admin form per cycle sets `charity_name` (can be set before the donation), then `donated_on`, `donation_cents` and `receipt_url` (must be an https URL), via an admin-only RPC. A donation cannot be recorded for a cycle that has not ended, and `donation_cents` defaults to the cycle's Vault total but can be edited.
@@ -240,7 +240,7 @@ Planning notes for M11:
 
 ### T292 Players table and RLS
 - Type: infra
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `players` (id uuid primary key default random, created_at, weight default 1.0, flagged default false) and an `ip_hash` text column on `attempts` (nullable for old rows).
@@ -252,7 +252,7 @@ Planning notes for M11:
 
 ### T293 Anonymous player cookie
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T292
 - Acceptance criteria:
   - [ ] `src/lib/player.ts` exposes `getOrCreatePlayer(request)`: reads a signed player cookie (`__Host-` prefix in production, http-only, secure, SameSite=Lax, one-year expiry, 128 bits of randomness); if absent or invalid, inserts a new `players` row via the service role and sets the cookie.
@@ -263,7 +263,7 @@ Planning notes for M11:
 
 ### T294 IP hash and per-IP daily limit
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T292
 - Acceptance criteria:
   - [ ] `hashIp(ip, date)` returns a salted, per-game-day hash (secret salt `IP_HASH_SALT`); the raw IP is never stored. Unit tests: same IP and day gives the same hash, different day gives a different one, missing IP gives a sentinel that is limited as one bucket with a logged warning.

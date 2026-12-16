@@ -50,7 +50,7 @@ select policy_roles_are(
   'public', 'attempts', 'attempts_select_own', array['authenticated'],
   'only signed-in users have an attempts policy'
 );
-select fk_ok('public', 'attempts', 'user_id', 'public', 'profiles', 'id', 'user_id references profiles');
+select fk_ok('public', 'attempts', 'user_id', 'public', 'players', 'id', 'user_id references players (T292)');
 
 select function_privs_are(
   'public', 'ensure_game_day', array['date'], 'service_role', array['EXECUTE'],

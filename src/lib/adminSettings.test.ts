@@ -19,6 +19,7 @@ const VALID: Record<string, string> = {
   percentile_min_sample: "50",
   new_account_weight: "1",
   full_weight_after_days: "0",
+  ip_daily_start_limit: "20",
   "target-stacking": "10",
   "target-inner-clock": "0.5",
   "target-flash-count": "15",
@@ -51,6 +52,7 @@ describe("saveGameSettings", () => {
           percentile_min_sample: 50,
           new_account_weight: 1,
           full_weight_after_days: 0,
+          ip_daily_start_limit: 20,
           default_pass_targets: { stacking: 10, "inner-clock": 0.5, "flash-count": 15, "echo-path": 6, "fair-split": 5, ink: 30 },
           pool: ["stacking", "inner-clock", "flash-count"],
         },
@@ -83,6 +85,8 @@ describe("saveGameSettings", () => {
     ["a weight above 1", { new_account_weight: "1.5" }, "New account weight must be from 0 to 1."],
     ["negative full-weight days", { full_weight_after_days: "-3" }, "Full weight after must be a whole number, 0 or more."],
     ["a missing field", { percentile_min_sample: "" }, "Minimum sample is required."],
+    ["an IP limit of 0 (T294)", { ip_daily_start_limit: "0" }, "Players per IP per day must be a whole number, at least 1."],
+    ["a fractional IP limit", { ip_daily_start_limit: "2.5" }, "Players per IP per day must be a whole number, at least 1."],
     ["a negative pass target", { "target-flash-count": "-1" }, "Swift Sum's default pass target must be 0 or more."],
     ["a Tower target off the board", { "target-stacking": "16" }, "Teetering Tower's default pass target must be a row from 1 to 15."],
     ["an unknown game in the pool", { pool: "stacking, inner-clock, chess" }, 'The pool can only name stacking, inner-clock, flash-count, echo-path, fair-split, ink; "chess" is not one.'],
@@ -107,6 +111,7 @@ describe("saveGameSettings", () => {
       percentile_lookback_days: "365",
       percentile_min_sample: "1",
       new_account_weight: "0",
+      ip_daily_start_limit: "1",
       "target-stacking": "1",
       // Past Trail Trace's longest path of 12, as T209 allows.
       "target-echo-path": "13",
@@ -142,6 +147,7 @@ describe("readSettingsForm", () => {
       new_account_weight: 1,
       full_weight_after_days: 0,
       pool: ["stacking", "inner-clock", "flash-count"],
+      ip_daily_start_limit: 20,
     };
     const { db, calls } = fakeDb([{ data: row, error: null }]);
     expect(await readSettingsForm(db)).toEqual(VALID);
@@ -160,6 +166,7 @@ describe("readSettingsForm", () => {
       new_account_weight: 1,
       full_weight_after_days: 0,
       pool: ["fair-split", "stacking", "echo-path"],
+      ip_daily_start_limit: 1,
     };
     expect(await readSettingsForm(fakeDb([{ data: row, error: null }]).db)).toMatchObject({
       "target-flash-count": "",
@@ -178,6 +185,7 @@ describe("readSettingsForm", () => {
       "percentile_min_sample",
       "new_account_weight",
       "full_weight_after_days",
+      "ip_daily_start_limit",
     ]);
     for (const field of SETTINGS_FIELDS) expect(field.label && field.hint).toBeTruthy();
   });

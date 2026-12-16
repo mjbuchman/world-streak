@@ -26,6 +26,8 @@
   { "column": "new_account_weight", "value": 1.01, "accepted": false },
   { "column": "full_weight_after_days", "value": 0, "accepted": true },
   { "column": "full_weight_after_days", "value": -1, "accepted": false },
+  { "column": "ip_daily_start_limit", "value": 1, "accepted": true },
+  { "column": "ip_daily_start_limit", "value": 0, "accepted": false },
   { "column": "pool", "value": ["stacking", "inner-clock", "flash-count"], "accepted": true },
   { "column": "pool", "value": ["stacking", "inner-clock"], "accepted": false },
   { "column": "pool", "value": ["stacking", "stacking", "inner-clock"], "accepted": false },

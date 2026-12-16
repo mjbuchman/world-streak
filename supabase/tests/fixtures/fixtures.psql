@@ -15,6 +15,13 @@ language sql as $$
   select player;
 $$;
 
+-- An anonymous player (T292): no account, only a player row.
+create function tests.make_anonymous_player(player uuid, weight numeric default 1) returns uuid
+language sql as $$
+  insert into public.players (id, weight) values (player, weight);
+  select player;
+$$;
+
 -- Today's game date with an open game day and no attempts or counters yet. The local database
 -- may hold real attempts for today from e2e runs; the test's rollback brings them back.
 create function tests.clear_today() returns date

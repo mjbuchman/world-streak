@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "attempts": {
                   Row: {
-                    "challenge_type": string,"counted_weight": number,"game_date": string,"id": string,"inputs": Json | null,"passed": boolean | null,"position": number,"score": number | null,"seed": number,"started_at": string,"submitted_at": string | null,"user_id": string
+                    "challenge_type": string,"counted_weight": number,"game_date": string,"id": string,"inputs": Json | null,"ip_hash": string | null,"over_limit": boolean,"passed": boolean | null,"position": number,"score": number | null,"seed": number,"started_at": string,"submitted_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "challenge_type": string,"counted_weight": number,"game_date": string,"id"?: string,"inputs"?: Json | null,"passed"?: boolean | null,"position"?: number,"score"?: number | null,"seed": number,"started_at"?: string,"submitted_at"?: string | null,"user_id": string
+                    "challenge_type": string,"counted_weight": number,"game_date": string,"id"?: string,"inputs"?: Json | null,"ip_hash"?: string | null,"over_limit"?: boolean,"passed"?: boolean | null,"position"?: number,"score"?: number | null,"seed": number,"started_at"?: string,"submitted_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "challenge_type"?: string,"counted_weight"?: number,"game_date"?: string,"id"?: string,"inputs"?: Json | null,"passed"?: boolean | null,"position"?: number,"score"?: number | null,"seed"?: number,"started_at"?: string,"submitted_at"?: string | null,"user_id"?: string
+                    "challenge_type"?: string,"counted_weight"?: number,"game_date"?: string,"id"?: string,"inputs"?: Json | null,"ip_hash"?: string | null,"over_limit"?: boolean,"passed"?: boolean | null,"position"?: number,"score"?: number | null,"seed"?: number,"started_at"?: string,"submitted_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -51,7 +51,7 @@ isOneToOne: false
       foreignKeyName: "attempts_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
-      referencedRelation: "profiles"
+      referencedRelation: "players"
       referencedColumns: ["id"]
     }
                   ]
@@ -91,7 +91,7 @@ isOneToOne: false
       foreignKeyName: "cheat_flags_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
-      referencedRelation: "profiles"
+      referencedRelation: "players"
       referencedColumns: ["id"]
     }
                   ]
@@ -137,7 +137,7 @@ isOneToOne: false
       foreignKeyName: "day_results_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
-      referencedRelation: "profiles"
+      referencedRelation: "players"
       referencedColumns: ["id"]
     }
                   ]
@@ -181,7 +181,7 @@ isOneToOne: false
       foreignKeyName: "entries_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
-      referencedRelation: "profiles"
+      referencedRelation: "players"
       referencedColumns: ["id"]
     }
                   ]
@@ -247,14 +247,28 @@ isOneToOne: false
                   ]
                 },"game_settings": {
                   Row: {
-                    "default_pass_targets": NonNullable<Json>,"default_survival_threshold": number,"full_weight_after_days": number,"id": boolean,"new_account_weight": number,"pass_target_percentile": number,"pass_target_streak_step": number,"percentile_lookback_days": number,"percentile_min_sample": number,"pool": (string)[],"threshold_streak_step": number
+                    "default_pass_targets": NonNullable<Json>,"default_survival_threshold": number,"full_weight_after_days": number,"id": boolean,"ip_daily_start_limit": number,"new_account_weight": number,"pass_target_percentile": number,"pass_target_streak_step": number,"percentile_lookback_days": number,"percentile_min_sample": number,"pool": (string)[],"threshold_streak_step": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"threshold_streak_step"?: number
+                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"ip_daily_start_limit"?: number,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"threshold_streak_step"?: number
                   }
                   Update: {
-                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"threshold_streak_step"?: number
+                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"ip_daily_start_limit"?: number,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"threshold_streak_step"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"players": {
+                  Row: {
+                    "created_at": string,"flagged": boolean,"id": string,"weight": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"flagged"?: boolean,"id"?: string,"weight"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"flagged"?: boolean,"id"?: string,"weight"?: number
                   }
                   Relationships: [
                     
@@ -400,7 +414,7 @@ isOneToOne: false
       foreignKeyName: "entries_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
-      referencedRelation: "profiles"
+      referencedRelation: "players"
       referencedColumns: ["id"]
     }
                   ]
@@ -464,6 +478,9 @@ isOneToOne: false
                            },
 "health_check":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"ip_start_allowed":
+{ Args: { "p_day": string,"p_ip_hash": string,"p_player": string }; Returns: boolean
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
