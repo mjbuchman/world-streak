@@ -27,12 +27,12 @@ test("the rules checkbox links to the official rules page", async ({ page }) => 
   await expect(page.getByRole("main").getByRole("link", { name: "official rules", exact: true })).toHaveAttribute("href", "/rules");
 });
 
-test("every page's footer links to the draft official rules", async ({ page }) => {
+test("the footer links to the terms and privacy, and no longer to the official rules (T281)", async ({ page }) => {
   await gotoReady(page, "/");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Official rules" }).click();
-  await expect(page).toHaveURL("/rules");
-  await expect(page.getByRole("note")).toHaveText("Draft: these rules have not had a legal review yet.");
-  await expect(page.getByRole("region", { name: "The prize" })).toContainText("The prize is $200 per cycle");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Official rules" })).toHaveCount(0);
+  await footer.getByRole("link", { name: "Terms" }).click();
+  await expect(page).toHaveURL("/terms");
 });
 
 test("a field error is shown next to the field and the form keeps what was typed", async ({ page, accounts }) => {

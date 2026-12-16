@@ -1,13 +1,13 @@
 import Link from "next/link";
 import styles from "./SiteFooter.module.css";
 
+// The official rules link (T38) is hidden since the sweepstakes was dropped (T281).
 const LINKS = [
-  { href: "/rules", label: "Official rules" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
 ] as const;
 
-/** On every page: the official rules (a prize game must link them, T38), terms and privacy (T279). */
+/** On every page: terms and privacy (T279). */
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>

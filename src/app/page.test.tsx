@@ -2,9 +2,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The meter, the prize and the streak panel have their own tests; here they are stand-ins.
+// The meter and the streak panel have their own tests; here they are stand-ins.
 vi.mock("@/components/WorldStreak", () => ({ WorldStreak: () => <section aria-label="World streak" /> }));
-vi.mock("@/components/PrizeCycle", () => ({ PrizeCycle: () => <section aria-label="Prize" /> }));
 vi.mock("@/components/Meter", () => ({ Meter: () => <section aria-label="Today's meter" /> }));
 const m = vi.hoisted(() => ({ getClaims: vi.fn(), todaysLineup: vi.fn(), todaysDay: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => ({ auth: { getClaims: m.getClaims } })) }));
@@ -47,10 +46,10 @@ describe("Home", () => {
     expect(header?.nextElementSibling?.getAttribute("aria-label")).toBe("Today's meter");
   });
 
-  it("puts the meter first, then today's games, the prize and the world streak", async () => {
+  it("puts the meter first, then today's games and the world streak, with no prize panel (T281)", async () => {
     render(await Home());
     const order = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.textContent);
-    expect(order).toEqual(["Today's meter", expect.stringContaining("Today's three games"), "Prize", "World streak"]);
+    expect(order).toEqual(["Today's meter", expect.stringContaining("Today's three games"), "World streak"]);
   });
 
   it("lists today's three games in order, all to play, for a visitor", async () => {

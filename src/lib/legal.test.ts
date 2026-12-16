@@ -20,17 +20,16 @@ describe("privacySections", () => {
     const all = text(sections);
     for (const item of ["email address", "date of birth", "country", "IP address", "Google"]) expect(all).toContain(item);
     expect(all).toContain(EMAIL);
-    expect(all).not.toMatch(/sponsor/i);
+    expect(all).not.toMatch(/sponsor|prize|draw|winner/i);
   });
 });
 
 describe("termsSections", () => {
-  it("points to the official rules and gives the contact email", () => {
+  it("gives the contact email and no longer mentions a prize or the official rules (T281)", () => {
     const sections = termsSections(EMAIL);
     expect(sections[0].heading).toBe("Agreeing to these terms");
     const all = text(sections);
-    expect(all).toContain("official rules");
     expect(all).toContain(EMAIL);
-    expect(all).not.toMatch(/sponsor/i);
+    expect(all).not.toMatch(/sponsor|prize|official rules|entries/i);
   });
 });

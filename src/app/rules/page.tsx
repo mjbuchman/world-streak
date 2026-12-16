@@ -4,7 +4,8 @@ import { RulesContent } from "@/components/RulesContent";
 import { PageShell } from "@/components/ui/PageShell";
 import { RULES_CONFIG } from "@/lib/rules";
 
-export const metadata: Metadata = { title: "Official rules" };
+// Unlinked and unindexed since the sweepstakes was dropped (T281); only the sign-up form still links here.
+export const metadata: Metadata = { title: "Official rules", robots: { index: false } };
 
 export default function RulesPage() {
   return (
