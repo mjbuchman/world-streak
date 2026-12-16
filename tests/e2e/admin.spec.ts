@@ -4,7 +4,7 @@ import { dayLabel } from "../../src/lib/streak/streak";
 import { expect, test } from "./support/fixtures";
 import { gotoReady, signUpViaForm, submitAndWait } from "./support/pages";
 import { playerIdOf } from "./support/player";
-import { adminClient } from "./support/supabase";
+import { adminClient, findUserByEmail } from "./support/supabase";
 
 // Each test signs in and loads several admin pages; a cold local dev server under a full parallel
 // run can take longer than the default 30 s to compile them.
@@ -99,6 +99,12 @@ test("an admin clears their own day with the local tools, and can play again", a
     await signInAsAdmin(page);
     // An attempt today for this browser's player (T296): /play then moves past game 1.
     expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
+    // Signed in or not, the attempt belongs to the cookie player, never the account (T295).
+    const playerId = await playerIdOf(page.context());
+    const admin = await findUserByEmail(ADMIN.email);
+    expect(playerId).not.toBe(admin!.id);
+    const { data: owned } = await db.from("attempts").select("user_id").eq("game_date", today).in("user_id", [playerId!, admin!.id]);
+    expect(owned).toEqual([{ user_id: playerId }]);
     await gotoReady(page, "/play");
     await expect(page.getByRole("heading", { name: /^Game 1 of 3: / })).toHaveCount(0);
 

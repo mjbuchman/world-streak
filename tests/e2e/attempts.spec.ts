@@ -25,6 +25,10 @@ test("a second browser is a different player with its own day (T295)", async ({ 
     // Each starts its own game 1.
     expect([first.position, second.position]).toEqual([1, 1]);
     expect(await playerIdOf(other)).not.toBe(await playerIdOf(page.context()));
+    // The second browser cannot submit the first one's attempt.
+    const stolen = await other.request.post("/api/attempts/submit", { data: { attemptId: first.attemptId, inputs: { tapsMs: [] } } });
+    expect(stolen.status()).toBe(404);
+    expect(await stolen.json()).toEqual({ error: "not-found" });
   } finally {
     await deletePlayerOf(other);
     await other.close();
