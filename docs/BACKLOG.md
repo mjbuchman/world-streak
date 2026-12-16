@@ -361,7 +361,7 @@ Planning notes for M11:
 
 ### T302 Share card with the Vault
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T288
 - Acceptance criteria:
   - [ ] The spoiler-free share text names the game (Cynic's World Streak), the world streak day, the player's outcome only as pass or fail, and what the Vault stands at; no scores, no game answers.

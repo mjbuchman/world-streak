@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MeterBody } from "@/lib/meter";
 import { buildShareText, type ShareGame } from "@/lib/share";
+import type { VaultBody } from "@/lib/vault";
 import { ShareCard } from "./ShareCard";
 
 const meter = {
@@ -15,13 +16,24 @@ const meter = {
   closesAt: "2026-11-13T00:00:00.000Z",
   streak: { current: 3, best: 9 },
 };
+const vault: VaultBody = {
+  gameDate: "2026-11-12",
+  closesAt: "2026-11-13T00:00:00.000Z",
+  cycle: { number: 1, startDate: "2026-11-01", endDate: "2027-01-01", charityName: null },
+  totalCents: 4500,
+  stakeCents: 500,
+  nextStep: null,
+  deposits: [],
+  lastDonation: null,
+};
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const answer = (url: string) => json(url === "/api/vault" ? vault : meter);
 
 let share: ReturnType<typeof vi.fn> | undefined;
 let writeText: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn(async () => json(meter)));
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => answer(url)));
   share = vi.fn(async () => undefined);
   writeText = vi.fn(async () => undefined);
   Object.defineProperty(navigator, "share", { configurable: true, get: () => share });
@@ -47,6 +59,7 @@ const expectedText = buildShareText({
   games,
   gameDate: "2026-11-12",
   streak: 3,
+  vaultCents: 4500,
   meter: meter as MeterBody,
   siteUrl: "http://localhost:3000",
 });
@@ -66,6 +79,18 @@ describe("ShareCard", () => {
     expect(card.querySelector("pre")).toBeNull();
     expect(card.textContent).toBe("Share");
     expect(fetch).toHaveBeenCalledWith("/api/meter");
+    expect(fetch).toHaveBeenCalledWith("/api/vault");
+  });
+
+  it("carries the Vault's total from /api/vault (T302)", async () => {
+    expect(await sharedText({ passed: true, siteUrl: "http://localhost:3000" })).toContain("The Vault stands at $45.");
+  });
+
+  it("leaves the Vault out when only the Vault cannot be read (T302)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => (url === "/api/vault" ? json({ error: "down" }, 500) : answer(url))));
+    const text = await sharedText({ passed: true, siteUrl: "http://localhost:3000" });
+    expect(text).not.toContain("Vault");
+    expect(text).toContain("World streak: 3 days");
   });
 
   it("shares with the device's share sheet when there is one", async () => {
@@ -118,10 +143,10 @@ describe("ShareCard", () => {
     expect((await sharedText({ passed: true })).split("\n").at(-1)).toBe(window.location.origin);
   });
 
-  it("still offers a card for today when the meter cannot be read, without the world's lines", async () => {
+  it("still offers a card for today when neither the meter nor the Vault can be read, without the world's lines", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ error: "down" }, 500)));
     expect(await sharedText({ passed: true, siteUrl: "http://localhost:3000", now: new Date("2026-11-12T10:00:00Z") })).toBe(
-      buildShareText({ passed: true, games, gameDate: "2026-11-12", streak: null, meter: null, siteUrl: "http://localhost:3000" }),
+      buildShareText({ passed: true, games, gameDate: "2026-11-12", streak: null, vaultCents: null, meter: null, siteUrl: "http://localhost:3000" }),
     );
   });
 });
