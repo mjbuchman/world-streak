@@ -6,6 +6,7 @@ import { Surface } from "@/components/ui/Surface";
 import { gameDateAt } from "@/lib/gameDay";
 import { isMeterBody, type MeterBody } from "@/lib/meter";
 import { buildShareText, type ShareGame } from "@/lib/share";
+import { isVaultBody, type VaultBody } from "@/lib/vault";
 import styles from "./ShareCard.module.css";
 
 type ShareCardProps = {
@@ -17,20 +18,26 @@ type ShareCardProps = {
   now?: Date;
 };
 
-/** Today's meter, once; null if it cannot be read (the card still works without it). */
-function useMeterOnce(): { meter: MeterBody | null; loaded: boolean } {
-  const [state, setState] = useState<{ meter: MeterBody | null; loaded: boolean }>({ meter: null, loaded: false });
+async function readOnce<T>(url: string, isBody: (value: unknown) => value is T): Promise<T | null> {
+  try {
+    const response = await fetch(url);
+    const body: unknown = response.ok ? await response.json() : null;
+    return isBody(body) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+type Readings = { meter: MeterBody | null; vault: VaultBody | null; loaded: boolean };
+
+/** Today's meter and the Vault, once; each null if it cannot be read (the card still works without them). */
+function useReadingsOnce(): Readings {
+  const [state, setState] = useState<Readings>({ meter: null, vault: null, loaded: false });
   useEffect(() => {
     let active = true;
-    fetch("/api/meter")
-      .then(async (response) => {
-        const body: unknown = response.ok ? await response.json() : null;
-        return isMeterBody(body) ? body : null;
-      })
-      .catch(() => null)
-      .then((meter) => {
-        if (active) setState({ meter, loaded: true });
-      });
+    void Promise.all([readOnce("/api/meter", isMeterBody), readOnce("/api/vault", isVaultBody)]).then(([meter, vault]) => {
+      if (active) setState({ meter, vault, loaded: true });
+    });
     return () => {
       active = false;
     };
@@ -44,7 +51,7 @@ function useMeterOnce(): { meter: MeterBody | null; loaded: boolean } {
  * page shows only the button (M3 play-test), and the text only when copying failed.
  */
 export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
-  const { meter, loaded } = useMeterOnce();
+  const { meter, vault, loaded } = useReadingsOnce();
   const [status, setStatus] = useState<string | null>(null);
   // The text stays off the page (the share sheet shows it) unless it has to be copied by hand.
   const [showText, setShowText] = useState(false);
@@ -56,6 +63,7 @@ export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
     games,
     gameDate: meter?.gameDate ?? gameDateAt(now ?? new Date()),
     streak: meter?.streak.current ?? null,
+    vaultCents: vault?.totalCents ?? null,
     meter,
     siteUrl: siteUrl ?? (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin),
   });

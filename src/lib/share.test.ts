@@ -19,6 +19,7 @@ const base = {
   games: ["won", "lost", "won"] as ShareGame[],
   gameDate: "2026-11-12",
   streak: 12,
+  vaultCents: 1250,
   siteUrl: "https://example.test",
 };
 
@@ -52,17 +53,79 @@ describe("isPerfectDay", () => {
 });
 
 describe("buildShareText", () => {
-  it("says the game, the date, the outcome, a square per game, the world streak, the meter and the site", () => {
+  it("survived comfortably: the game, date, outcome, squares, streak, Vault, meter, a Cynic line and the site (T302)", () => {
     expect(buildShareText({ ...base, meter: open(0.7) })).toBe(
       [
         "Cynic's World Streak · Nov 12, 2026",
         "I passed today.",
         "✅❌✅",
         "🔥 World streak: 12 days",
+        "The Vault stands at $12.50.",
         "🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 70% today, 60% needed",
+        "You passed. One of you had to.",
         "https://example.test",
       ].join("\n"),
     );
+  });
+
+  it("near the threshold: a plain call for help in Cynic's voice instead of his usual line (T302)", () => {
+    expect(buildShareText({ ...base, meter: open(0.63) })).toBe(
+      [
+        "Cynic's World Streak · Nov 12, 2026",
+        "I passed today.",
+        "✅❌✅",
+        "🔥 World streak: 12 days",
+        "The Vault stands at $12.50.",
+        "🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 63% today, 60% needed",
+        "🆘 Close tonight. I can almost hear it snap. Play before the deadline if you want to prove me wrong.",
+        "https://example.test",
+      ].join("\n"),
+    );
+  });
+
+  it("player failed: the fail line and Cynic's line for a failed day (T302)", () => {
+    expect(buildShareText({ ...base, passed: false, games: ["lost", "won", "lost"], meter: open(0.7) })).toBe(
+      [
+        "Cynic's World Streak · Nov 12, 2026",
+        "I didn't make it today.",
+        "❌✅❌",
+        "🔥 World streak: 12 days",
+        "The Vault stands at $12.50.",
+        "🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 70% today, 60% needed",
+        "Two losses. The world will have to manage without you today.",
+        "https://example.test",
+      ].join("\n"),
+    );
+  });
+
+  it("streak 0: says 0 days and an empty Vault (T302)", () => {
+    expect(buildShareText({ ...base, streak: 0, vaultCents: 0, meter: open(0.7) })).toBe(
+      [
+        "Cynic's World Streak · Nov 12, 2026",
+        "I passed today.",
+        "✅❌✅",
+        "🔥 World streak: 0 days",
+        "The Vault stands at $0.",
+        "🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 70% today, 60% needed",
+        "You passed. One of you had to.",
+        "https://example.test",
+      ].join("\n"),
+    );
+  });
+
+  it("leaves out the Vault when it could not be read", () => {
+    expect(buildShareText({ ...base, vaultCents: null, meter: null })).not.toMatch(/Vault/);
+  });
+
+  it("uses no em dashes and no emoji beyond the existing share glyphs (T302)", () => {
+    for (const passed of [true, false]) {
+      for (const meter of [open(0.7), open(0.63), null]) {
+        const text = buildShareText({ ...base, passed, meter });
+        expect(text).not.toContain(String.fromCharCode(0x2014));
+        const glyphs = text.match(/\p{Extended_Pictographic}/gu) ?? [];
+        for (const glyph of glyphs) expect(["✅", "❌", "⬜", "⭐", "🔥", "🟩", "🟧", "🆘", "🙈"]).toContain(glyph);
+      }
+    }
   });
 
   it.each([
@@ -90,18 +153,21 @@ describe("buildShareText", () => {
 
   it.each([0.63, 0.52, 0.649])("at %d passing with 0.6 needed, calls for help", (passRate) => {
     const lines = buildShareText({ ...base, meter: open(passRate) }).split("\n");
-    expect(lines[4]).toBe(`${meterBar(passRate, 0.6)} ${Math.round(passRate * 100)}% today, 60% needed`);
-    expect(lines[5]).toBe("🆘 The world is close to the line. We need you: play before the deadline!");
+    expect(lines[5]).toBe(`${meterBar(passRate, 0.6)} ${Math.round(passRate * 100)}% today, 60% needed`);
+    expect(lines[6]).toMatch(/^🆘 Close tonight\./);
+    expect(lines).not.toContain("You passed. One of you had to.");
   });
 
   it.each([0.65, 0.7])("at %d passing with 0.6 needed, does not call for help", (passRate) => {
-    expect(buildShareText({ ...base, meter: open(passRate) })).not.toMatch(/🆘|We need you/);
+    const text = buildShareText({ ...base, meter: open(passRate) });
+    expect(text).not.toMatch(/🆘|Close tonight|deadline/);
+    expect(text).toContain("You passed. One of you had to.");
   });
 
   it("shows no rate or bar while the meter is hidden", () => {
     const hidden: MeterBody = { gameDate: "2026-11-12", status: "hidden", threshold: 0.6, closesAt, streak };
     const text = buildShareText({ ...base, meter: hidden });
-    expect(text.split("\n")[4]).toBe("🙈 The meter is hidden. Every attempt counts!");
+    expect(text.split("\n")[5]).toBe("🙈 The meter is hidden. Every attempt counts!");
     expect(text).not.toMatch(/%|🟩|🟧|⬜/);
   });
 
@@ -112,6 +178,8 @@ describe("buildShareText", () => {
         "I passed today.",
         "✅❌✅",
         "🔥 World streak: 12 days",
+        "The Vault stands at $12.50.",
+        "You passed. One of you had to.",
         "https://example.test",
       ]);
     }
