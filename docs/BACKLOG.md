@@ -325,7 +325,7 @@ Planning notes for M11:
 
 ### T299 Admin sign-in at an unlinked URL
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `/admin/signin` offers the existing Google and email-and-password sign-in, reuses the existing sign-in code (including its rate limits), is `noindex` and linked from nowhere on the site.

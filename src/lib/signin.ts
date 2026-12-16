@@ -15,6 +15,9 @@ export type SignInState =
   | { ok: true }
   | { ok: false; message?: string; fieldErrors?: Partial<Record<Field, string>>; values: { email: string } };
 
+/** The admin sign-in's refusal for any account that is not an admin (T299). */
+export const ADMINS_ONLY = "This sign-in is for admins only.";
+
 /** For outages and rate limits, so players are not told their password is wrong. */
 export const SIGN_IN_FAILED = GENERIC_ERROR;
 

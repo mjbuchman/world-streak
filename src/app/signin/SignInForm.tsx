@@ -7,8 +7,11 @@ import { FormAlert, SubmitButton } from "@/components/form/FormParts";
 import type { SignInState } from "@/lib/signin";
 import styles from "@/app/auth/authPage.module.css";
 
-export function SignInForm() {
-  const [state, formAction, pending] = useActionState<SignInState | null, FormData>(signInAction, null);
+type SignInAction = (previous: SignInState | null, formData: FormData) => Promise<SignInState>;
+
+/** `action` lets the admin sign-in page (T299) reuse this form with its own server action. */
+export function SignInForm({ action = signInAction }: { action?: SignInAction }) {
+  const [state, formAction, pending] = useActionState<SignInState | null, FormData>(action, null);
   const failed = state && !state.ok ? state : null;
   const errors = failed?.fieldErrors ?? {};
 

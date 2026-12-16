@@ -40,6 +40,12 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: DESIGN.md leaves the charity list and vote timing open.
 - Agent's recommendation: keep them.
 
+### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
+- What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
+- Where to put it: if Google instead lands you on the home page, add `https://<your domain>/auth/callback?next=admin` (or `https://<your domain>/**`) under Supabase dashboard → Authentication → URL Configuration → Redirect URLs.
+- Why: the admin sign-in returns to the same callback with `?next=admin`. Supabase normally allows any address on your Site URL's domain, so no change is expected.
+- Agent's recommendation: just try it once; email and password sign-in at `/admin/signin` works regardless.
+
 ### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
 - What is needed: add these lines to `.env.example` (agents cannot edit it):
   `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`

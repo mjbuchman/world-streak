@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { isAdmin } from "@/lib/admin";
 import { LINK_SECURED_FLAG, needsLinkSecuring, secureGoogleLink } from "@/lib/googleLink";
 import { landingPath } from "@/lib/profiles";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -9,14 +10,17 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const { origin, searchParams } = request.nextUrl;
   const go = (path: string) => NextResponse.redirect(new URL(path, origin));
+  // The admin sign-in page (T299) asks for next=admin; only that exact value changes anything.
+  const forAdmin = searchParams.get("next") === "admin";
+  const failed = forAdmin ? "/admin/signin?error=oauth" : "/signin?error=oauth";
 
   // No code means the player cancelled or Google returned an error.
   const code = searchParams.get("code");
-  if (!code) return go("/signin?error=oauth");
+  if (!code) return go(failed);
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error || !data.user) return go("/signin?error=oauth");
+  if (error || !data.user) return go(failed);
 
   if (needsLinkSecuring(data.user)) {
     try {
@@ -37,9 +41,15 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       // Whoever set the password could still be in: refuse rather than share the account.
       console.error("Securing a Google-linked account failed", thrown);
       await supabase.auth.signOut({ scope: "local" });
-      return go("/signin?error=oauth");
+      return go(failed);
     }
   }
 
+  if (forAdmin) {
+    if (await isAdmin(supabase).catch(() => false)) return go("/admin");
+    // Not an admin: end the session at once, so the refusal leaves no one signed in.
+    await supabase.auth.signOut({ scope: "local" });
+    return go("/admin/signin?error=refused");
+  }
   return go(await landingPath(supabase, data.user.id));
 }

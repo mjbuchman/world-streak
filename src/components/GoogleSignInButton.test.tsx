@@ -20,13 +20,23 @@ afterEach(() => {
   signInWithOAuth.mockReset();
 });
 
-async function clickContinue() {
+async function clickContinue(props: { forAdmin?: boolean } = {}) {
   const user = userEvent.setup();
-  render(<GoogleSignInButton />);
+  render(<GoogleSignInButton {...props} />);
   await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 }
 
 describe("GoogleSignInButton", () => {
+  it("asks the callback to finish an admin sign-in on the admin pages (T299)", async () => {
+    await clickContinue({ forAdmin: true });
+    await vi.waitFor(() =>
+      expect(signInWithOAuth).toHaveBeenCalledWith({
+        provider: "google",
+        options: { redirectTo: "https://worldstreak.test/auth/callback?next=admin" },
+      }),
+    );
+  });
+
   it("starts Google sign-in and asks to come back to this site's callback", async () => {
     await clickContinue();
     // The click handler is async, so wait for the call rather than assume it already happened.

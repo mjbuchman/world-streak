@@ -11,8 +11,9 @@ const START_FAILED = "Google sign-in didn't start. Please try again.";
 /**
  * The secondary button that sends the player to Google. Google returns them to
  * /auth/callback, which finishes sign-in and asks for a profile if they have none yet.
+ * `forAdmin` asks the callback to admit admins only and land them on /admin (T299).
  */
-export function GoogleSignInButton() {
+export function GoogleSignInButton({ forAdmin = false }: { forAdmin?: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -23,7 +24,7 @@ export function GoogleSignInButton() {
     try {
       const { error } = await createSupabaseBrowserClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: `${window.location.origin}/auth/callback${forAdmin ? "?next=admin" : ""}` },
       });
       failed = Boolean(error);
     } catch {
