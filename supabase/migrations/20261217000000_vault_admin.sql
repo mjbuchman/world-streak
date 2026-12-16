@@ -55,6 +55,8 @@ begin
     return 'duplicate-day';
   end if;
 
+  -- Two saves at once must not interleave their delete and insert.
+  lock table public.vault_ladder in share row exclusive mode;
   delete from public.vault_ladder where not (from_streak_day = any (v_days));
   insert into public.vault_ladder (from_streak_day, amount_cents)
     select d, a from unnest(v_days, v_amounts) as t(d, a)

@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(41);
 
 -- Fixtures: an admin, a player, cycle 1 ended long ago with two deposits, cycle 2 still running.
 \ir fixtures/fixtures.psql
@@ -34,9 +34,10 @@ select is(public.admin_save_vault_ladder('[{"from_streak_day":0,"amount_cents":2
 select is(public.admin_save_vault_ladder('[{"from_streak_day":1}]'), 'bad-step', 'every step has an amount');
 select is(public.admin_save_vault_ladder('[]'), 'bad-step', 'the ladder is never empty');
 select is(public.admin_save_vault_ladder('{"from_streak_day":1}'), 'bad-step', 'it is a list of steps');
+select is(public.admin_save_vault_ladder('[{"from_streak_day":1,"amount_cents":0}]'), 'saved', 'an amount of 0 is allowed');
 select is(public.admin_save_vault_ladder('[{"from_streak_day":1,"amount_cents":200},{"from_streak_day":10,"amount_cents":300},{"from_streak_day":20,"amount_cents":400},{"from_streak_day":40,"amount_cents":500}]'), 'saved', 'the default ladder saves');
 reset role;
-select is((select count(*)::int from public.vault_ladder_changes), 1, 'refused saves are not logged');
+select is((select count(*)::int from public.vault_ladder_changes), 2, 'refused saves are not logged');
 
 set local role authenticated;
 select is(
@@ -66,6 +67,7 @@ select results_eq(
 set local role authenticated;
 select is(public.admin_set_cycle_charity(1, '  ', null), 'missing-charity', 'a charity needs a name');
 select is(public.admin_set_cycle_charity(99, 'Food Bank', null), 'unknown-cycle', 'and a real cycle');
+select is(public.admin_set_cycle_charity(1, repeat('x', 201), null), 'too-long', 'a name is at most 200 characters');
 select is(public.admin_record_donation(1, '2000-03-05', null, 'https://example.org/r'), 'no-charity', 'no donation before a charity is chosen');
 select is(public.admin_set_cycle_charity(2, ' Food Bank ', ' Chosen by vote. '), 'saved', 'a charity can be chosen before a cycle ends');
 select is(public.admin_record_donation(2, public.game_date_at(now()), null, 'https://example.org/r'), 'not-ended', 'but the donation waits for the end');
@@ -73,7 +75,10 @@ select is(public.admin_set_cycle_charity(1, 'Food Bank', null), 'saved', 'cycle 
 select is(public.admin_record_donation(1, '2000-02-29', null, 'https://example.org/r'), 'bad-date', 'a donation comes after the cycle''s last day');
 select is(public.admin_record_donation(1, public.game_date_at(now()) + 1, null, 'https://example.org/r'), 'bad-date', 'and not in the future');
 select is(public.admin_record_donation(1, '2000-03-05', -1, 'https://example.org/r'), 'bad-amount', 'an amount is never negative');
+select is(public.admin_record_donation(1, null, null, 'https://example.org/r'), 'bad-date', 'a donation has a date');
 select is(public.admin_record_donation(1, '2000-03-05', null, 'http://example.org/r'), 'bad-receipt', 'a receipt is an https link');
+select is(public.admin_record_donation(1, '2000-03-05', null, 'https://example.org/a b'), 'bad-receipt', 'with no spaces');
+select is(public.admin_record_donation(1, '2000-03-05', null, null), 'bad-receipt', 'and is required');
 select is(public.admin_record_donation(1, '2000-03-05', null, 'https://example.org/r'), 'recorded', 'the donation is recorded');
 reset role;
 select results_eq(
