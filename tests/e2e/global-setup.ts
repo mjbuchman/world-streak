@@ -5,7 +5,7 @@ import { E2E_PASSWORD, gotoReady, signUpViaForm, submitAndWait } from "./support
 import { adminClient, deleteUsersByEmail } from "./support/supabase";
 
 /** Pages a visitor opens. */
-export const VISITOR_PATHS = ["/", "/signin", "/signup", "/rules", "/practice", "/practice/stacking", "/practice/inner-clock", "/practice/flash-count", "/practice/echo-path", "/practice/fair-split", "/practice/ink", "/history", "/admin", "/auth/callback?error=warmup"] as const;
+export const VISITOR_PATHS = ["/", "/signin", "/signup", "/rules", "/practice", "/practice/stacking", "/practice/inner-clock", "/practice/flash-count", "/practice/echo-path", "/practice/fair-split", "/practice/ink", "/history", "/vault", "/admin", "/auth/callback?error=warmup"] as const;
 /** Pages a signed-in player opens. */
 export const PLAYER_PATHS = ["/", "/play", "/complete-profile", "/history"] as const;
 /** Pages the admin opens. */
@@ -92,7 +92,7 @@ async function warmUp(config: FullConfig): Promise<void> {
     await warm(page, VISITOR_PATHS);
     // The API routes, answered without a session (401) or as public data.
     for (const path of ["/api/attempts/start", "/api/attempts/submit"]) await page.request.post(path, { data: {} });
-    for (const path of ["/api/meter", "/api/health"]) await page.request.get(path);
+    for (const path of ["/api/meter", "/api/vault", "/api/health"]) await page.request.get(path);
 
     // A player: the sign-up, sign-out and sign-in actions, and the signed-in pages (the game on /play).
     await signUpViaForm(page, { email });

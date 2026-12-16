@@ -144,7 +144,7 @@ Planning notes for M11:
 
 ### T284 Vault tables and ladder
 - Type: infra
-- Status: in-progress
+- Status: done
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `vault_ladder` (from_streak_day, amount_cents; seeded 1/200, 10/300, 20/400, 40/500; unique from_streak_day, amount at least 0), `vault_deposits` (cycle_number, game_date unique, streak_day, amount_cents) and nullable `cycles` columns `charity_name`, `donated_on`, `donation_cents`, `receipt_url`, `charity_note`.
@@ -156,7 +156,7 @@ Planning notes for M11:
 
 ### T285 Close job deposits into the Vault
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T284
 - Acceptance criteria:
   - [ ] When the daily close marks a day survived, it inserts one `vault_deposits` row in the same transaction, with `streak_day` equal to the new streak length and `amount_cents` from the ladder at that moment. A broken day inserts nothing.
@@ -168,7 +168,7 @@ Planning notes for M11:
 
 ### T286 Cycle of 60 days from Jan 1, 2027 with a fresh streak
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T285
 - Acceptance criteria:
   - [ ] Cycle length (60 days) and first cycle start (2027-01-01) are config or settings, not literals scattered in code; a unit test over the cycle helper pins day 1 of cycle 1 = 2027-01-01 and day 1 of cycle 2 = 2027-03-02.
@@ -179,7 +179,7 @@ Planning notes for M11:
 
 ### T287 Vault read model and cached endpoint
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T285
 - Acceptance criteria:
   - [ ] `src/lib/vault.ts` gains `readVault(now)` returning: current cycle number, total cents, tonight's stake (ladder amount for current streak + 1), the next ladder step (streak day and amount, or null at the top), days to that step, and deposits for the current cycle (newest first).
@@ -190,7 +190,7 @@ Planning notes for M11:
 
 ### T288 Vault panel on the home page
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T287, T283
 - Acceptance criteria:
   - [ ] The home page shows the Vault total for this cycle, "Tonight, if the world survives: $N", and the distance to the next step ("2 more days until Cynic pays $3"), polled with the meter (about once a minute, only while the tab is visible).
@@ -202,7 +202,7 @@ Planning notes for M11:
 
 ### T289 How the Vault works page, history and funding statement
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T287, T291
 - Acceptance criteria:
   - [ ] Public `/vault` page "How the Vault works": the ladder (read from `vault_ladder`), that a broken day adds nothing and money added is never removed, the donation process (community vote on social media, then the full Vault donated), and a list of past donations (charity, amount, date, receipt link) from `cycles`.

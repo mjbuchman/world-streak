@@ -93,6 +93,11 @@ export function meterOutOfDateAt(body: MeterBody): Date {
  * stale copy for as long again while it refreshes, so both periods must fit before that moment.
  */
 export function meterCacheSeconds(body: MeterBody, now: Date): number {
-  const secondsLeft = Math.floor((meterOutOfDateAt(body).getTime() - now.getTime()) / 1000);
+  return cacheSecondsBefore(meterOutOfDateAt(body), now);
+}
+
+/** METER_CACHE_SECONDS, but with the cached copy and its stale grace both over by `outOfDateAt`. */
+export function cacheSecondsBefore(outOfDateAt: Date, now: Date): number {
+  const secondsLeft = Math.floor((outOfDateAt.getTime() - now.getTime()) / 1000);
   return Math.max(0, Math.min(METER_CACHE_SECONDS, Math.floor(secondsLeft / 2)));
 }

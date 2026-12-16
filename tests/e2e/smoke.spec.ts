@@ -40,6 +40,7 @@ test.describe("at 360 px wide", () => {
     ["practice-hub", "/practice"],
     ["play", "/play"],
     ["history", "/history"],
+    ["vault", "/vault"],
   ]) {
     test(`${path} renders with the v3 tokens and no sideways scroll`, async ({ page }) => {
       await page.goto(path);

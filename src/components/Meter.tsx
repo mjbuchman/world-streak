@@ -1,10 +1,11 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { METER_HIDE_HOURS, METER_POLL_SECONDS } from "@/config/meter";
+import { type ReactNode, useEffect, useRef } from "react";
+import { METER_HIDE_HOURS } from "@/config/meter";
 import { isMeterBody, meterHiddenFrom, meterHiddenMessage, type MeterBody } from "@/lib/meter";
 import styles from "./Meter.module.css";
 import { useNow } from "./useNow";
+import { usePolledReading } from "./usePolledReading";
 
 const UNAVAILABLE = "The meter is unavailable right now.";
 const EYEBROW = "Today, the whole world";
@@ -42,64 +43,6 @@ const ARC_LENGTH = 100;
 /** The half circle is 180 degrees for 100%. */
 const DEGREES_PER_PERCENT = 1.8;
 
-/**
- * Fetches /api/meter now and every METER_POLL_SECONDS, but only while the tab is visible.
- * `reload` asks again at once (used when the day closes).
- */
-function useMeterReading(): { body: MeterBody | null; failed: boolean; reload: () => Promise<void> } {
-  const [body, setBody] = useState<MeterBody | null>(null);
-  const [failed, setFailed] = useState(false);
-  // Only the newest request may update the meter, so a slow older reply cannot overwrite it.
-  const latest = useRef(0);
-  const active = useRef(true);
-
-  const load = useCallback(async () => {
-    const request = ++latest.current;
-    const settle = (apply: () => void) => {
-      if (active.current && request === latest.current) apply();
-    };
-    try {
-      const response = await fetch("/api/meter");
-      if (!response.ok) throw new Error(`Meter answered ${response.status}`);
-      const reading: unknown = await response.json();
-      if (!isMeterBody(reading)) throw new Error("Malformed meter reading");
-      settle(() => {
-        setBody(reading);
-        setFailed(false);
-      });
-    } catch {
-      // Keep showing the last good reading; only an empty meter says it is unavailable.
-      settle(() => setFailed(true));
-    }
-  }, []);
-
-  useEffect(() => {
-    active.current = true;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const stop = () => {
-      clearInterval(timer);
-      timer = undefined;
-    };
-    const start = () => {
-      stop();
-      void load();
-      timer = setInterval(() => void load(), METER_POLL_SECONDS * 1000);
-    };
-    const onVisibilityChange = () => (document.visibilityState === "visible" ? start() : stop());
-
-    if (document.visibilityState === "visible") start();
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      active.current = false;
-      stop();
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [load]);
-
-  // `load` is stable (useCallback), so effects that depend on `reload` do not re-run every render.
-  return { body, failed, reload: load };
-}
-
 /** The gauge's frame: the surface whose glow takes the state's colour, and the eyebrow. */
 function Frame({ state, children }: { state: "above" | "below" | "none"; children: ReactNode }) {
   return (
@@ -117,7 +60,8 @@ function Frame({ state, children }: { state: "above" | "below" | "none"; childre
  * it. The countdown to the deadline is the page header's (Countdown).
  */
 export function Meter() {
-  const { body, failed, reload } = useMeterReading();
+  // Only an empty meter says it is unavailable; after a failed poll the last good reading stays.
+  const { body, failed, reload } = usePolledReading("/api/meter", isMeterBody);
   const now = useNow();
 
   // When the day closes, ask for the next day's reading at once rather than at the next poll:
