@@ -1,56 +1,59 @@
 /*
- * Fresh Sport design tokens (docs/UI_GUIDELINES.md v2). The colours mirror PALETTE in
+ * v3 noir design tokens (docs/UI_GUIDELINES.md v3). The colours mirror PALETTE in
  * src/lib/theme/palette.ts; a unit test keeps them identical and checks text contrast.
+ * The roles keep their v2 names: "mint" is the brass accent, "tangerine" the oxblood one.
  * Components use these variables and never hard-code colours.
  */
 :root {
   color-scheme: dark;
 
   /* Colour */
-  --fs-color-ground-top: #063C3F;
-  --fs-color-ground-bottom: #022426;
-  --fs-color-ground-deep: #02191B;
-  --fs-color-surface: rgba(255,255,255,0.06);
-  --fs-color-surface-strong: rgba(255,255,255,0.1);
+  --fs-color-ground-top: #1C1C21;
+  --fs-color-ground-bottom: #131316;
+  --fs-color-ground-deep: #0B0B0D;
+  --fs-color-surface: rgba(255,255,255,0.05);
+  --fs-color-surface-strong: rgba(255,255,255,0.09);
   --fs-color-surface-border: rgba(255,255,255,0.14);
-  --fs-color-mint: #34F5B5;
-  --fs-color-mint-light: #5BFFC8;
-  --fs-color-mint-dark: #1FCB91;
-  --fs-color-on-mint: #022426;
-  --fs-color-tangerine: #FF7A1A;
-  --fs-color-tangerine-light: #FFB050;
-  --fs-color-on-tangerine: #1A0E02;
-  --fs-color-text: #F2FBF8;
-  --fs-color-text-muted: #A3C4BD;
-  --fs-color-error: #FFB3A8;
-  --fs-color-error-surface: rgba(255,120,100,0.14);
-  --fs-color-meter-surface: #052E30;
-  --fs-color-tangerine-pale: #FFC27A;
+  --fs-color-mint: #D4B46C;
+  --fs-color-mint-light: #E8CF95;
+  --fs-color-mint-dark: #B8974F;
+  --fs-color-on-mint: #16130C;
+  --fs-color-tangerine: #C85A4A;
+  --fs-color-tangerine-light: #E08876;
+  --fs-color-on-tangerine: #120706;
+  --fs-color-text: #F8F6F2;
+  --fs-color-text-muted: #A8A39A;
+  --fs-color-error: #F0A69A;
+  --fs-color-error-surface: rgba(200,90,74,0.16);
+  --fs-color-meter-surface: #1F1F25;
+  --fs-color-tangerine-pale: #E9A598;
   /* Ink's inks (T250), set apart by lightness as well as hue. */
   --fs-color-ink-red: #D42A2A;
   --fs-color-ink-blue: #5AA9FF;
   --fs-color-ink-yellow: #FFD21F;
   --fs-color-ink-black: #141414;
+  /* The empty ad slot's placeholder: a neutral grey that reads on any ground. */
+  --fs-color-ad-placeholder: rgba(127,127,127,0.2);
 
-  /* The gauge meter's state tints (T104): mint at or above the line, tangerine below it. */
-  --fs-tint-mint: rgba(52,245,181,0.14);
-  --fs-tint-tangerine: rgba(255,176,80,0.16);
-  --fs-glow-mint: rgba(52,245,181,0.16);
-  --fs-glow-tangerine: rgba(255,122,26,0.22);
-  --fs-glow-tick: rgba(255,122,26,0.8);
+  /* The gauge meter's state tints (T104): brass at or above the line, oxblood below it. */
+  --fs-tint-mint: rgba(212,180,108,0.14);
+  --fs-tint-tangerine: rgba(219,124,107,0.16);
+  --fs-glow-mint: rgba(212,180,108,0.16);
+  --fs-glow-tangerine: rgba(200,90,74,0.22);
+  --fs-glow-tick: rgba(200,90,74,0.8);
 
   /* The streak card (T105): the glowing streak number and the bars that are not in the run. */
-  --fs-glow-streak: rgba(52,245,181,0.45);
-  --fs-bar-broke: rgba(255,176,80,0.55);
+  --fs-glow-streak: rgba(212,180,108,0.35);
+  --fs-bar-broke: rgba(219,124,107,0.55);
   --fs-bar-closed: rgba(255,255,255,0.18);
 
-  /* Gradients and shadows */
+  /* Gradients and shadows: kept low and soft, no glow brighter than the text. */
   --fs-gradient-ground: linear-gradient(170deg, var(--fs-color-ground-top) 0%, var(--fs-color-ground-bottom) 55%, var(--fs-color-ground-deep) 100%);
   --fs-gradient-action: linear-gradient(160deg, var(--fs-color-tangerine-light), var(--fs-color-tangerine));
   --fs-gradient-mint: linear-gradient(160deg, var(--fs-color-mint-light), var(--fs-color-mint-dark));
-  --fs-gradient-highlight: linear-gradient(150deg, rgba(52,245,181,0.14), rgba(52,245,181,0.04));
-  --fs-shadow-action: 0 10px 24px rgba(255,122,26,0.35);
-  --fs-shadow-mint: 0 8px 20px rgba(52,245,181,0.25);
+  --fs-gradient-highlight: linear-gradient(150deg, rgba(212,180,108,0.14), rgba(212,180,108,0.04));
+  --fs-shadow-action: 0 10px 24px rgba(200,90,74,0.25);
+  --fs-shadow-mint: 0 8px 20px rgba(212,180,108,0.18);
   --fs-focus-ring: 0 0 0 3px var(--fs-color-ground-deep), 0 0 0 5px var(--fs-color-mint);
 
   /* Shape */
@@ -59,7 +62,7 @@
   --fs-radius-field: 16px;
   --fs-radius-cell: 8px;
 
-  /* Type: Unbounded for display, Manrope for everything else (fonts set in layout.tsx). */
+  /* Type: Oswald for display, Manrope for everything else (fonts set in layout.tsx). */
   --fs-font-display: var(--fs-typeface-display), system-ui, sans-serif;
   --fs-font-body: var(--fs-typeface-body), system-ui, sans-serif;
   --fs-text-hero: 128px;

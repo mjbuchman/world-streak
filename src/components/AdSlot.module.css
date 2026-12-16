@@ -10,7 +10,7 @@
   place-items: center;
   border: 1px dashed var(--fs-color-text-muted);
   border-radius: var(--fs-radius-field);
-  background: rgba(127, 127, 127, 0.2);
+  background: var(--fs-color-ad-placeholder);
   color: var(--fs-color-text-muted);
   font-size: var(--fs-text-label);
 }

@@ -40,7 +40,7 @@ describe("CompleteProfileForm", () => {
   it("shows the refusal message and keeps what was entered", async () => {
     completeProfileAction.mockResolvedValue({
       ok: false,
-      message: "Sorry, World Streak is open only to US residents aged 18 or over.",
+      message: "Sorry, Cynic's World Streak is open only to US residents aged 18 or over.",
       values: { birthDate: "1990-05-05", country: "US" },
     });
     await fillAndSubmit();

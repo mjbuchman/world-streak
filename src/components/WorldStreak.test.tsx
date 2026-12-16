@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CYNIC_LINES } from "@/config/cynic";
 import type { RecentDay, StreakSummary } from "@/lib/streak/streak";
 
 const readStreakSummary = vi.hoisted(() => vi.fn<() => Promise<StreakSummary>>());
@@ -84,9 +85,23 @@ describe("StreakPanel", () => {
     expect(within(region()).getByText("0").parentElement?.textContent).toBe("0 days");
   });
 
-  it("leaves out yesterday until it has closed", () => {
+  it("leaves out yesterday, and Cynic's remark on it, until it has closed", () => {
     render(<StreakPanel summary={{ ...summary, yesterday: null }} />);
     expect(region().textContent).not.toMatch(/Yesterday the/);
+    expect(region().textContent).not.toContain(CYNIC_LINES.survived);
+    expect(region().textContent).not.toContain(CYNIC_LINES.broken);
+  });
+
+  it("adds Cynic's grudging line after a survived day (T283)", () => {
+    render(<StreakPanel summary={summary} />);
+    expect(within(region()).getByText(CYNIC_LINES.survived)).toBeTruthy();
+    expect(region().textContent).not.toContain(CYNIC_LINES.broken);
+  });
+
+  it("adds Cynic's satisfied line after the streak broke (T283)", () => {
+    render(<StreakPanel summary={{ ...summary, current: 0, yesterday: { outcome: "broken", finalPassRate: 0.52 } }} />);
+    expect(within(region()).getByText(CYNIC_LINES.broken)).toBeTruthy();
+    expect(region().textContent).not.toContain(CYNIC_LINES.survived);
   });
 
   it("says when the streak cannot be read", () => {

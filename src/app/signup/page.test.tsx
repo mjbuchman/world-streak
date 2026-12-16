@@ -29,13 +29,13 @@ describe("eligibility wording", () => {
   it("describes the current rules", async () => {
     const { eligibilitySummary, refusalMessage, pageText } = await loadWith(["US"], 18);
     expect(eligibilitySummary()).toBe("US residents aged 18 or over");
-    expect(refusalMessage()).toBe("Sorry, World Streak is open only to US residents aged 18 or over.");
+    expect(refusalMessage()).toBe("Sorry, Cynic's World Streak is open only to US residents aged 18 or over.");
     expect(pageText).toContain("Open to US residents aged 18 or over.");
   });
 
   it("follows the config in both the refusal message and the sign-up page", async () => {
     const { refusalMessage, pageText } = await loadWith(["US", "CA"], 21);
-    expect(refusalMessage()).toBe("Sorry, World Streak is open only to US or CA residents aged 21 or over.");
+    expect(refusalMessage()).toBe("Sorry, Cynic's World Streak is open only to US or CA residents aged 21 or over.");
     expect(pageText).toContain("Open to US or CA residents aged 21 or over.");
   });
 });

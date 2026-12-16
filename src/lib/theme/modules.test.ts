@@ -54,6 +54,16 @@ describe("every var(--name) is defined", () => {
   });
 });
 
+// T282: the palette lives in tokens.css alone, so a palette change reaches every component.
+describe("no stylesheet hard-codes a colour", () => {
+  it("outside tokens.css, CSS files use tokens instead of hex, rgb or hsl values", () => {
+    const offenders = sourceFiles()
+      .filter((file) => file.endsWith(".css") && file !== path.join("app", "tokens.css"))
+      .filter((file) => /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(/i.test(read(file)));
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("the canvas cell radius", () => {
   it("matches --fs-radius-cell", () => {
     expect(read(path.join("app", "tokens.css"))).toContain(`--fs-radius-cell: ${CELL_RADIUS_PX}px;`);

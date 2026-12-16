@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Surface } from "@/components/ui/Surface";
+import { CYNIC_LINES } from "@/config/cynic";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   RECENT_DAYS,
@@ -78,6 +79,9 @@ export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
       </div>
       <RecentBars days={summary.recent} />
       {summary.yesterday && <p>{yesterdayLine(summary.yesterday)}</p>}
+      {summary.yesterday && (
+        <p className={styles.cynic}>{summary.yesterday.outcome === "survived" ? CYNIC_LINES.survived : CYNIC_LINES.broken}</p>
+      )}
       <Link href="/history" className={styles.link}>
         Every day so far
       </Link>

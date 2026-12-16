@@ -16,8 +16,9 @@ describe("AccountHeader", () => {
     const html = renderToStaticMarkup(<AccountHeader />);
     const home = /<a ([^>]*)>/.exec(html)![1];
     expect(home).toContain('href="/"');
-    expect(home).toContain('aria-label="World Streak"');
-    expect(html).toMatch(/world<span class="[^"]*">streak<\/span>/);
+    expect(home).toContain('aria-label="Cynic&#x27;s World Streak"');
+    // The possessive keeps its space; the rest runs together, as in the v2 wordmark.
+    expect(html).toMatch(/cynic&#x27;s world<span class="[^"]*">streak<\/span>/);
   });
 
   it("leaves the account state to the browser island", () => {

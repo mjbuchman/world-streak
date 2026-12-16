@@ -21,7 +21,7 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
 
-M11 Cynic pivot (owner approved the pivot 2026-12-15; planned Dec 15; approval of this plan pending). Every batch that adds a migration needs the owner to run `npx supabase db push --remote` before its code merges:
+M11 Cynic pivot (owner approved the pivot 2026-12-15; planned Dec 15; plan approved Dec 16, PR #234). Every batch that adds a migration needs the owner to run `npx supabase db push --remote` before its code merges:
 
 - M11-a. Brand foundation: T282, T283 (light)
 - M11-b. Vault data and close job: T284, T285, T286 (full: migration, streak)
@@ -122,7 +122,7 @@ Planning notes for M11:
 
 ### T282 UI guidelines v3 and Cynic design tokens
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `docs/UI_GUIDELINES.md` gets a version 3 section: restrained dark palette, noir or corporate-villain type and spacing, no mascot or toy-like colours, Cynic as voice or wordmark only. It states which v2 rules still apply (CSS Modules, tokens, back buttons, spinners, no emojis outside share text, no em dashes).
@@ -133,7 +133,7 @@ Planning notes for M11:
 
 ### T283 Name and Cynic voice
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T282
 - Acceptance criteria:
   - [ ] The app name constant becomes "Cynic's World Streak" and is used for page titles, metadata, the header wordmark and the share text.
