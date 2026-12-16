@@ -14,7 +14,7 @@ const LADDER: LadderStep[] = [
   { fromStreakDay: 10, amountCents: 300 },
   { fromStreakDay: 1, amountCents: 200 },
 ];
-const CYCLE = { number: 1, startDate: "2027-01-01", endDate: "2027-03-01" };
+const CYCLE = { number: 1, startDate: "2027-01-01", endDate: "2027-03-01", charityName: null };
 const vault = (over: Partial<VaultBody> = {}): VaultBody => ({
   gameDate: "2027-01-04",
   closesAt: "2027-01-05T00:00:00.000Z",
@@ -23,6 +23,7 @@ const vault = (over: Partial<VaultBody> = {}): VaultBody => ({
   stakeCents: 200,
   nextStep: { streakDay: 10, amountCents: 300, inDays: 10 },
   deposits: [],
+  lastDonation: null,
   ...over,
 });
 const DONATION: Donation = {
@@ -83,6 +84,12 @@ describe("/vault (T289)", () => {
     expect(within(donations).getByText("Chosen by a vote on social media.")).toBeTruthy();
     expect(within(donations).getByRole("link", { name: "Receipt for cycle 1" }).getAttribute("href")).toBe("https://example.org/receipt");
     expect(within(donations).queryByText("No donations yet.")).toBeNull();
+  });
+
+  it("names this cycle's charity once an admin has set it (T291)", async () => {
+    reads.readVault.mockResolvedValue(vault({ cycle: { ...CYCLE, charityName: "Shelter" } }));
+    render(await VaultPage());
+    expect(within(section("Where it goes")).getByText("This cycle's Vault goes to Shelter.")).toBeTruthy();
   });
 
   it("before the first cycle, says when deposits start", async () => {

@@ -17,11 +17,12 @@ let GET: () => Promise<Response>;
 const vault = {
   gameDate: "2027-01-04",
   closesAt: "2027-01-05T00:00:00.000Z",
-  cycle: { number: 1, startDate: "2027-01-01", endDate: "2027-03-01" },
+  cycle: { number: 1, startDate: "2027-01-01", endDate: "2027-03-01", charityName: null },
   totalCents: 600,
   stakeCents: 200,
   nextStep: { streakDay: 10, amountCents: 300, inDays: 7 },
   deposits: [{ gameDate: "2027-01-03", streakDay: 3, amountCents: 200 }],
+  lastDonation: null,
 };
 
 beforeEach(async () => {

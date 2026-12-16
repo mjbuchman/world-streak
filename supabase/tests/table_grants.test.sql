@@ -33,7 +33,8 @@ select results_eq(
     ('rate_limits', 'service_role', 'siud'),
     ('streak_runs', 'anon', 's'), ('streak_runs', 'authenticated', 's'), ('streak_runs', 'service_role', 'siud'),
     ('vault_deposits', 'anon', 's'), ('vault_deposits', 'authenticated', 's'), ('vault_deposits', 'service_role', 'siud'),
-    ('vault_ladder', 'anon', 's'), ('vault_ladder', 'authenticated', 's'), ('vault_ladder', 'service_role', 'siud')$$,
+    ('vault_ladder', 'anon', 's'), ('vault_ladder', 'authenticated', 's'), ('vault_ladder', 'service_role', 'siud'),
+    ('vault_ladder_changes', 'service_role', 'siud')$$,
   'clients hold exactly the listed privileges on each public table and view (row-level security still applies)'
 );
 

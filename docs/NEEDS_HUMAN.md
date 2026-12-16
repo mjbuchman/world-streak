@@ -12,6 +12,18 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Push the Vault admin migration (M11-d, T290, T291; blocks merging its PR)
+- What is needed: run `npx supabase db push --remote` from the M11-d branch, then reply "pushed".
+- Where to put it: your terminal; it applies `20261217000000_vault_admin.sql` (ladder change log, charity and donation functions, text limits on `cycles`).
+- Why: the code calls the new functions, so the database must have them first.
+- Agent's recommendation: push when the PR's checks are green.
+
+### Please confirm: Vault admin rules (T290, T291; blocks nothing)
+- What is needed: confirm or change the choices in docs/DECISIONS.md "Vault admin" (free-text charity editable until the donation; a donation recorded once, after the cycle ends, with an https receipt; ladder edits logged in `vault_ladder_changes`).
+- Where to put it: reply in chat.
+- Why: DESIGN.md leaves the charity list and vote timing open.
+- Agent's recommendation: keep them.
+
 ### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
 - What is needed: add these lines to `.env.example` (agents cannot edit it):
   `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`

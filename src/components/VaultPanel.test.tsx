@@ -8,11 +8,12 @@ import { VaultPanel } from "./VaultPanel";
 const vault = (over: Partial<VaultBody> = {}): VaultBody => ({
   gameDate: "2027-01-04",
   closesAt: "2027-01-05T00:00:00.000Z",
-  cycle: { number: 1, startDate: "2027-01-01", endDate: "2027-03-01" },
+  cycle: { number: 1, startDate: "2027-01-01", endDate: "2027-03-01", charityName: null },
   totalCents: 600,
   stakeCents: 200,
   nextStep: { streakDay: 10, amountCents: 300, inDays: 7 },
   deposits: [{ gameDate: "2027-01-03", streakDay: 3, amountCents: 200 }],
+  lastDonation: null,
   ...over,
 });
 
@@ -107,6 +108,29 @@ describe("VaultPanel (T288)", () => {
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
     await advance(180_000);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("names this cycle's charity once chosen, and the last donation with its receipt once recorded (T291)", async () => {
+    fetchSpy.mockImplementation(async () =>
+      json(
+        vault({
+          cycle: { number: 2, startDate: "2027-03-02", endDate: "2027-04-30", charityName: "Shelter" },
+          lastDonation: { cycleNumber: 1, charityName: "Food Bank", donatedOn: "2027-03-05", amountCents: 9_900, receiptUrl: "https://example.org/r", note: null },
+        }),
+      ),
+    );
+    render(<VaultPanel />);
+    await flush();
+    expect(screen.getByText("This cycle's Vault goes to Shelter.")).toBeTruthy();
+    expect(screen.getByText("Cycle 1 gave $99 to Food Bank on March 5, 2027.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Receipt for cycle 1" }).getAttribute("href")).toBe("https://example.org/r");
+  });
+
+  it("names no charity and no donation before they are recorded", async () => {
+    render(<VaultPanel />);
+    await flush();
+    expect(panel().textContent).not.toMatch(/goes to|gave/);
+    expect(screen.queryByRole("link", { name: /Receipt/ })).toBeNull();
   });
 
   it("uses one day, not days, when the step is a single night away", async () => {

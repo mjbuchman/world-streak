@@ -11,7 +11,14 @@ const LADDER: FakeResult = {
   error: null,
 };
 const STREAK: FakeResult = { data: { current: 3, best: 3, current_start_date: "2027-01-01" }, error: null };
-const CYCLE: FakeResult = { data: { number: 1, start_date: "2027-01-01", end_date: "2027-03-01" }, error: null };
+const CYCLE: FakeResult = { data: { number: 1, start_date: "2027-01-01", end_date: "2027-03-01", charity_name: "Food Bank" }, error: null };
+const DONATIONS: FakeResult = {
+  data: [
+    { number: 3, charity_name: "Shelter", donated_on: "2027-07-02", donation_cents: 12_000, receipt_url: "https://example.org/3", charity_note: null },
+    { number: 2, charity_name: "Food Bank", donated_on: "2027-05-10", donation_cents: 9_900, receipt_url: null, charity_note: null },
+  ],
+  error: null,
+};
 const DEPOSITS: FakeResult = {
   data: [
     { game_date: "2027-01-03", streak_day: 3, amount_cents: 200 },
@@ -21,19 +28,25 @@ const DEPOSITS: FakeResult = {
   error: null,
 };
 
-/** Answers each read by what it starts with: the table name, or the RPC. */
-function fakeDb(answers: Partial<Record<"vault_ladder" | "world_streak" | "cycles_public" | "vault_deposits", FakeResult>> = {}) {
-  const all = { vault_ladder: LADDER, world_streak: STREAK, cycles_public: CYCLE, vault_deposits: DEPOSITS, ...answers };
-  return fakeSupabase((first) => all[first[1] as keyof typeof all]);
+type Read = "vault_ladder" | "world_streak" | "cycles_public" | "donations" | "vault_deposits";
+
+/**
+ * Answers each read by what it starts with: the table name, or the RPC. cycles_public is read
+ * twice, today's cycle first and then the donations.
+ */
+function fakeDb(answers: Partial<Record<Read, FakeResult>> = {}) {
+  const all = { vault_ladder: LADDER, world_streak: STREAK, cycles_public: CYCLE, donations: DONATIONS, vault_deposits: DEPOSITS, ...answers };
+  let cycleReads = 0;
+  return fakeSupabase((first) => (first[1] === "cycles_public" && cycleReads++ > 0 ? all.donations : all[first[1] as Read]));
 }
 
 describe("readVault (T287)", () => {
-  it("reads the ladder, the streak, today's cycle and that cycle's deposits", async () => {
+  it("reads the ladder, the streak, today's cycle with its charity, that cycle's deposits and the last donation", async () => {
     const { db, queries } = fakeDb();
     expect(await readVault(db, NOW)).toEqual({
       gameDate: "2027-01-04",
       closesAt: "2027-01-05T00:00:00.000Z",
-      cycle: { number: 1, startDate: "2027-01-01", endDate: "2027-03-01" },
+      cycle: { number: 1, startDate: "2027-01-01", endDate: "2027-03-01", charityName: "Food Bank" },
       totalCents: 600,
       stakeCents: 200,
       nextStep: { streakDay: 10, amountCents: 300, inDays: 7 },
@@ -42,6 +55,7 @@ describe("readVault (T287)", () => {
         { gameDate: "2027-01-02", streakDay: 2, amountCents: 200 },
         { gameDate: "2027-01-01", streakDay: 1, amountCents: 200 },
       ],
+      lastDonation: { cycleNumber: 3, charityName: "Shelter", donatedOn: "2027-07-02", amountCents: 12_000, receiptUrl: "https://example.org/3", note: null },
     });
     const log = (start: string) => queries.find((query) => query[0][1] === start);
     expect(log("cycles_public")).toEqual(
@@ -54,12 +68,12 @@ describe("readVault (T287)", () => {
   });
 
   it("before the first cycle, reads no deposits", async () => {
-    const { db, queries } = fakeDb({ cycles_public: { data: null, error: null } });
-    expect(await readVault(db, NOW)).toMatchObject({ cycle: null, totalCents: 0, deposits: [] });
+    const { db, queries } = fakeDb({ cycles_public: { data: null, error: null }, donations: { data: [], error: null } });
+    expect(await readVault(db, NOW)).toMatchObject({ cycle: null, totalCents: 0, deposits: [], lastDonation: null });
     expect(queries.some((query) => query[0][1] === "vault_deposits")).toBe(false);
   });
 
-  it.each(["vault_ladder", "world_streak", "cycles_public", "vault_deposits"] as const)("throws when the %s read fails", async (name) => {
+  it.each(["vault_ladder", "world_streak", "cycles_public", "donations", "vault_deposits"] as const)("throws when the %s read fails", async (name) => {
     const { db } = fakeDb({ [name]: { data: null, error: { message: "boom" } } });
     await expect(readVault(db, NOW)).rejects.toThrow(/boom/);
   });

@@ -4,6 +4,11 @@ import type { ToolState } from "@/lib/localTools";
 
 const saveGameDayEdit = vi.hoisted(() => vi.fn<(db: unknown, form: FormData) => Promise<EditState>>());
 const markPaid = vi.hoisted(() => vi.fn<(db: unknown, form: FormData) => Promise<EditState>>());
+const vaultSaves = vi.hoisted(() => ({
+  saveVaultLadder: vi.fn<(db: unknown, form: FormData) => Promise<EditState>>(),
+  setCycleCharity: vi.fn<(db: unknown, form: FormData) => Promise<EditState>>(),
+  recordDonation: vi.fn<(db: unknown, form: FormData) => Promise<EditState>>(),
+}));
 const runLocalTool = vi.hoisted(() =>
   vi.fn<(caller: unknown, db: unknown, form: FormData, now: Date, data: unknown) => Promise<ToolState>>(),
 );
@@ -20,8 +25,34 @@ vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient }));
 vi.mock("@/lib/adminEdit", () => ({ saveGameDayEdit }));
 vi.mock("@/lib/draw", () => ({ drawCycle: vi.fn(), markPaid }));
 vi.mock("@/lib/localTools", () => ({ localToolsEnabled, runLocalTool, supabaseDevData }));
+vi.mock("@/lib/adminVault", () => vaultSaves);
 
-import { localToolAction, markPaidAction, saveGameDayAction } from "./actions";
+import {
+  localToolAction,
+  markPaidAction,
+  recordDonationAction,
+  saveGameDayAction,
+  saveVaultLadderAction,
+  setCycleCharityAction,
+} from "./actions";
+
+describe.each([
+  ["saveVaultLadderAction", saveVaultLadderAction, vaultSaves.saveVaultLadder],
+  ["setCycleCharityAction", setCycleCharityAction, vaultSaves.setCycleCharity],
+  ["recordDonationAction", recordDonationAction, vaultSaves.recordDonation],
+] as const)("%s (T290, T291)", (_name, action, save) => {
+  it("saves as the signed-in caller and refreshes /admin/vault, only on success", async () => {
+    const form = new FormData();
+    save.mockResolvedValueOnce({ ok: true, message: "Saved." });
+    expect(await action(null, form)).toEqual({ ok: true, message: "Saved." });
+    expect(save).toHaveBeenCalledWith(sessionClient, form);
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/vault");
+    revalidatePath.mockClear();
+    save.mockResolvedValueOnce({ ok: false, message: "No." });
+    expect(await action(null, form)).toEqual({ ok: false, message: "No." });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
 
 afterEach(() => {
   vi.clearAllMocks();

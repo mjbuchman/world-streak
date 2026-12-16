@@ -37,7 +37,8 @@ export function ladderRows(ladder: readonly LadderStep[]): LadderRow[] {
 export type Donation = { cycleNumber: number; charityName: string; donatedOn: string; amountCents: number; receiptUrl: string | null; note: string | null };
 
 export type VaultDeposit = { gameDate: string; streakDay: number; amountCents: number };
-export type VaultCycle = { number: number; startDate: string; endDate: string };
+/** A cycle, with the charity its Vault goes to once an admin has set it (T291). */
+export type VaultCycle = { number: number; startDate: string; endDate: string; charityName: string | null };
 
 /** What GET /api/vault answers (T287): public, the same for every viewer. */
 export type VaultBody = {
@@ -53,6 +54,8 @@ export type VaultBody = {
   nextStep: { streakDay: number; amountCents: number; inDays: number } | null;
   /** This cycle's deposits, newest first. */
   deposits: VaultDeposit[];
+  /** The most recent recorded donation, from an earlier cycle (T291); null before the first. */
+  lastDonation: Donation | null;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +71,7 @@ export function vaultBody(input: {
   streak: number;
   cycle: VaultCycle | null;
   deposits: readonly VaultDeposit[];
+  lastDonation: Donation | null;
 }): VaultBody {
   const gameDate = gameDateAt(input.now);
   const daysIntoCycle = input.cycle ? Math.round((Date.parse(gameDate) - Date.parse(input.cycle.startDate)) / DAY_MS) : 0;
@@ -83,6 +87,7 @@ export function vaultBody(input: {
     stakeCents: ladderAmount(input.ladder, tonight),
     nextStep: next ? { streakDay: next.fromStreakDay, amountCents: next.amountCents, inDays: next.fromStreakDay - before } : null,
     deposits,
+    lastDonation: input.lastDonation,
   };
 }
 
@@ -96,8 +101,18 @@ const isCount = (value: unknown): value is number => Number.isInteger(value);
 const isText = (value: unknown): value is string => typeof value === "string";
 
 const isDeposit = (value: unknown) => isRecord(value) && isText(value.gameDate) && isCount(value.streakDay) && isCount(value.amountCents);
-const isCycle = (value: unknown) => isRecord(value) && isCount(value.number) && isText(value.startDate) && isText(value.endDate);
+const isTextOrNull = (value: unknown) => value === null || isText(value);
+const isCycle = (value: unknown) =>
+  isRecord(value) && isCount(value.number) && isText(value.startDate) && isText(value.endDate) && isTextOrNull(value.charityName);
 const isStep = (value: unknown) => isRecord(value) && isCount(value.streakDay) && isCount(value.amountCents) && isCount(value.inDays);
+const isDonation = (value: unknown) =>
+  isRecord(value) &&
+  isCount(value.cycleNumber) &&
+  isText(value.charityName) &&
+  isText(value.donatedOn) &&
+  isCount(value.amountCents) &&
+  isTextOrNull(value.receiptUrl) &&
+  isTextOrNull(value.note);
 
 /** Checks a reply from /api/vault before the browser shows it. */
 export function isVaultBody(value: unknown): value is VaultBody {
@@ -110,6 +125,7 @@ export function isVaultBody(value: unknown): value is VaultBody {
     isCount(value.stakeCents) &&
     (value.nextStep === null || isStep(value.nextStep)) &&
     Array.isArray(value.deposits) &&
-    value.deposits.every(isDeposit)
+    value.deposits.every(isDeposit) &&
+    (value.lastDonation === null || isDonation(value.lastDonation))
   );
 }

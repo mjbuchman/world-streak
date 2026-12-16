@@ -341,6 +341,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"vault_ladder_changes": {
+                  Row: {
+                    "changed_at": string,"changed_by": string,"id": number,"steps": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"changed_by": string,"id"?: never,"steps": NonNullable<Json>
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by"?: string,"id"?: never,"steps"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -408,6 +422,15 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"email": string,"flag_id": number,"game_date": string,"reason": string,"score": number
             }[]
+                           },
+"admin_record_donation":
+{ Args: { "p_cycle": number,"p_donated_on": string,"p_donation_cents": number,"p_receipt_url": string }; Returns: string
+                           },
+"admin_save_vault_ladder":
+{ Args: { "p_steps": Json }; Returns: string
+                           },
+"admin_set_cycle_charity":
+{ Args: { "p_charity_name": string,"p_cycle": number,"p_note": string }; Returns: string
                            },
 "challenge_for":
 { Args: { "d": string }; Returns: string

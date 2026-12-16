@@ -1,0 +1,29 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-text-label);
+  color: var(--fs-color-text-muted);
+}
+
+.saved {
+  color: var(--fs-color-mint);
+}
+
+.refused {
+  color: var(--fs-color-error);
+}
