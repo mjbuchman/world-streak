@@ -49,6 +49,7 @@ describe("startAllowed", () => {
 
   it("passes on a refusal, and throws when the check fails", async () => {
     expect(await startAllowed(fakeSupabase([{ data: false, error: null }]).db, "hash", "p", "2026-12-18")).toBe(false);
+    expect(await startAllowed(fakeSupabase([{ data: null, error: null }]).db, "hash", "p", "2026-12-18")).toBe(false);
     await expect(startAllowed(fakeSupabase([{ data: null, error: { message: "down" } }]).db, "hash", "p", "2026-12-18")).rejects.toThrow(
       "IP start check failed: down",
     );

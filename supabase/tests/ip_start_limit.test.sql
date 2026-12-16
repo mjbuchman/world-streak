@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(19);
 
 -- The per-IP daily start limit (T294).
 \ir fixtures/fixtures.psql
@@ -33,6 +33,25 @@ select is(tests.start_from(1, 'ip-a', 2), false, 'their next game counts too');
 select is(tests.start_from(21, 'ip-a', 2), true, 'a player over the limit stays over it for the day');
 select is(tests.start_from(23, 'ip-b'), false, 'another IP has its own limit');
 select is(tests.start_from(22, null, 2), false, 'a start without an IP hash is never marked');
+
+-- The admin's setting is the limit, and it counts per game day.
+update public.game_settings set ip_daily_start_limit = 2;
+select is(
+  public.ip_start_allowed('ip-a', '00000000-0000-0000-0000-000000000023', (select d from today)), false,
+  'a lower limit refuses a new player on a busy IP'
+);
+select is(
+  public.ip_start_allowed('ip-a', '00000000-0000-0000-0000-000000000023', (select d + 1 from today)), true,
+  'the same IP hash on another day starts from zero'
+);
+select is(tests.start_from(2, 'ip-c', 2), false, 'with a limit of 2, the 1st new player counts');
+select is(tests.start_from(3, 'ip-c', 2), false, 'and the 2nd');
+select is(tests.start_from(4, 'ip-c', 2), true, 'but the 3rd is over it');
+update public.game_settings set ip_daily_start_limit = 25;
+select is(
+  public.ip_start_allowed('ip-a', '00000000-0000-0000-0000-000000000023', (select d from today)), true,
+  'raising the limit to 25 lets a 21st player count'
+);
 
 set local role authenticated;
 select throws_ok(
