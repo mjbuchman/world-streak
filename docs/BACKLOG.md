@@ -179,7 +179,7 @@ Planning notes for M11:
 
 ### T287 Vault read model and cached endpoint
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T285
 - Acceptance criteria:
   - [ ] `src/lib/vault.ts` gains `readVault(now)` returning: current cycle number, total cents, tonight's stake (ladder amount for current streak + 1), the next ladder step (streak day and amount, or null at the top), days to that step, and deposits for the current cycle (newest first).
@@ -190,7 +190,7 @@ Planning notes for M11:
 
 ### T288 Vault panel on the home page
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T287, T283
 - Acceptance criteria:
   - [ ] The home page shows the Vault total for this cycle, "Tonight, if the world survives: $N", and the distance to the next step ("2 more days until Cynic pays $3"), polled with the meter (about once a minute, only while the tab is visible).
@@ -202,7 +202,7 @@ Planning notes for M11:
 
 ### T289 How the Vault works page, history and funding statement
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T287, T291
 - Acceptance criteria:
   - [ ] Public `/vault` page "How the Vault works": the ladder (read from `vault_ladder`), that a broken day adds nothing and money added is never removed, the donation process (community vote on social media, then the full Vault donated), and a list of past donations (charity, amount, date, receipt link) from `cycles`.
@@ -216,7 +216,7 @@ Planning notes for M11:
 
 ### T290 Admin edits the Vault ladder
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T284
 - Acceptance criteria:
   - [ ] `/admin/settings` (or a new `/admin/vault`) lists the ladder steps and lets an admin add, change or remove a step through an admin-only RPC (security definer, checks the admin role); the first step must be streak day 1; amounts are whole cents at least 0; duplicates rejected.
@@ -228,7 +228,7 @@ Planning notes for M11:
 
 ### T291 Admin records the charity and donation
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T284
 - Acceptance criteria:
   - [ ] An admin form per cycle sets `charity_name` (can be set before the donation), then `donated_on`, `donation_cents` and `receipt_url` (must be an https URL), via an admin-only RPC. A donation cannot be recorded for a cycle that has not ended, and `donation_cents` defaults to the cycle's Vault total but can be edited.

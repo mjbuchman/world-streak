@@ -5,6 +5,7 @@ import { saveGameDayEdit } from "@/lib/adminEdit";
 import { reviewFlag } from "@/lib/adminFlags";
 import type { EditState } from "@/lib/adminForm";
 import { saveGameSettings } from "@/lib/adminSettings";
+import { recordDonation, saveVaultLadder, setCycleCharity } from "@/lib/adminVault";
 import { drawCycle, markPaid } from "@/lib/draw";
 import { localToolsEnabled, runLocalTool, supabaseDevData, type ToolState } from "@/lib/localTools";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -45,6 +46,21 @@ export async function drawCycleAction(_previous: EditState | null, form: FormDat
 /** Marks a drawn cycle's prize paid, as the signed-in caller (T125). */
 export async function markPaidAction(_previous: EditState | null, form: FormData): Promise<EditState> {
   return adminAction("/admin/draw", (db) => markPaid(db, form));
+}
+
+/** Replaces the Vault ladder, as the signed-in caller (T290). */
+export async function saveVaultLadderAction(_previous: EditState | null, form: FormData): Promise<EditState> {
+  return adminAction("/admin/vault", (db) => saveVaultLadder(db, form));
+}
+
+/** Sets a cycle's charity, as the signed-in caller (T291). */
+export async function setCycleCharityAction(_previous: EditState | null, form: FormData): Promise<EditState> {
+  return adminAction("/admin/vault", (db) => setCycleCharity(db, form));
+}
+
+/** Records a cycle's donation once, as the signed-in caller (T291). */
+export async function recordDonationAction(_previous: EditState | null, form: FormData): Promise<EditState> {
+  return adminAction("/admin/vault", (db) => recordDonation(db, form));
 }
 
 /** Runs one local tool (T116). The local and admin checks run again inside, before any change. */

@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-16 — Vault admin: free-text charity, ladder change log (T290, T291)
+- Choice: the charity list and the vote happen off-site, so a cycle's charity is free text (up to 200 characters, an optional note up to 1000), editable until its donation is recorded. A donation is recorded once, only after the cycle ends, with a date after the cycle's end and not in the future, an https receipt link, and an amount that starts at the cycle's Vault total. Ladder edits are logged whole (who, when, all steps) in a new `vault_ladder_changes` table instead of `updated_at`/`updated_by` columns, because there is no admin audit trail to reuse and columns could not record a removed step.
+- Reason: BACKLOG T291 notes the vote is off-site and the site stores free text; T290 asks for an audit record.
+- How to change it later: the rules are in `supabase/migrations/20261217000000_vault_admin.sql` (functions `admin_save_vault_ladder`, `admin_set_cycle_charity`, `admin_record_donation`) and `src/lib/adminVault.ts`.
+- Confirmed by human: pending
+
 ### 2026-12-16 — Each cycle starts a fresh streak; the Vault ladder (T284, T285, T286)
 - Choice: as DESIGN.md recommends, the first day of each 60-day cycle ends the streak from before it, so Vault deposits count streak days inside the cycle (a perfect cycle deposits $233). The ladder is seeded at $2 from day 1, $3 from 10, $4 from 20, $5 from 40. Survived days before cycle 1 (preseason) deposit nothing. A ladder edit applies to later deposits only; deposits are never changed or deleted.
 - Reason: DESIGN.md "The Vault" recommends keeping the fresh streak; the ladder amounts are the doc's.

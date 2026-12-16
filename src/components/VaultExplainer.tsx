@@ -105,6 +105,7 @@ export function VaultExplainer({ ladder, vault, donations }: { ladder: LadderRow
           When a cycle ends, the community votes on social media for a charity, and the full Vault is donated to it. The receipt is
           posted here.
         </p>
+        {vault.cycle?.charityName && <p>This cycle&apos;s Vault goes to {vault.cycle.charityName}.</p>}
         <Donations donations={donations} />
       </Surface>
       <Surface as="section" aria-labelledby="vault-funding">

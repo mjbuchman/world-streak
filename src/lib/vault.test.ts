@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { isVaultBody, ladderAmount, ladderRows, type LadderStep, vaultBody, vaultCacheSeconds, type VaultDeposit } from "./vault";
+import {
+  type Donation,
+  isVaultBody,
+  ladderAmount,
+  ladderRows,
+  type LadderStep,
+  vaultBody,
+  vaultCacheSeconds,
+  type VaultCycle,
+  type VaultDeposit,
+} from "./vault";
 
 // The default ladder from the M11 plan: $2 for days 1-9, $3 for 10-19, $4 for 20-39, $5 from 40.
 const LADDER: LadderStep[] = [
@@ -36,11 +46,12 @@ describe("ladderAmount (T284)", () => {
   });
 });
 
-const CYCLE = { number: 1, startDate: "2027-01-01", endDate: "2027-03-01" };
+const CYCLE: VaultCycle = { number: 1, startDate: "2027-01-01", endDate: "2027-03-01", charityName: null };
+const DONATION: Donation = { cycleNumber: 1, charityName: "Food Bank", donatedOn: "2027-03-05", amountCents: 9_900, receiptUrl: null, note: null };
 // Day 50 of cycle 1 (2027-02-19), late enough that no streak below 49 is capped by the cycle.
 const DAY_50 = new Date("2027-02-19T12:00:00Z");
-const body = (streak: number, now = DAY_50, cycle: typeof CYCLE | null = CYCLE, deposits: VaultDeposit[] = []) =>
-  vaultBody({ now, ladder: LADDER, streak, cycle, deposits });
+const body = (streak: number, now = DAY_50, cycle: VaultCycle | null = CYCLE, deposits: VaultDeposit[] = [], lastDonation: Donation | null = null) =>
+  vaultBody({ now, ladder: LADDER, streak, cycle, deposits, lastDonation });
 
 describe("vaultBody (T287)", () => {
   it("with no streak, stakes $2 tonight and points at the $3 step on day 10", () => {
@@ -80,7 +91,7 @@ describe("vaultBody (T287)", () => {
   });
 
   it("on a cycle's first day, ignores the previous cycle's run (each cycle starts a fresh streak)", () => {
-    const cycle2 = { number: 2, startDate: "2027-03-02", endDate: "2027-04-30" };
+    const cycle2 = { number: 2, startDate: "2027-03-02", endDate: "2027-04-30", charityName: null };
     expect(body(60, new Date("2027-03-02T12:00:00Z"), cycle2)).toMatchObject({ stakeCents: 200, nextStep: { streakDay: 10, inDays: 10 } });
   });
 
@@ -90,6 +101,11 @@ describe("vaultBody (T287)", () => {
 
   it("carries the game date and its deadline, when the reading goes out of date", () => {
     expect(body(0)).toMatchObject({ gameDate: "2027-02-19", closesAt: "2027-02-20T00:00:00.000Z" });
+  });
+
+  it("carries the cycle's charity and the last donation (T291)", () => {
+    const cycle = { ...CYCLE, charityName: "Shelter" };
+    expect(body(0, DAY_50, cycle, [], DONATION)).toMatchObject({ cycle, lastDonation: DONATION });
   });
 });
 
@@ -119,7 +135,18 @@ describe("isVaultBody (T287)", () => {
     expect(isVaultBody(body(3, DAY_50, CYCLE, deposits))).toBe(true);
     expect(isVaultBody(body(45))).toBe(true);
     expect(isVaultBody(body(0, new Date("2026-12-20T12:00:00Z"), null))).toBe(true);
-    for (const bad of [null, "x", {}, { ...body(0), totalCents: "0" }, { ...body(0), deposits: [{ gameDate: 1 }] }, { ...body(0), cycle: {} }]) {
+    expect(isVaultBody(body(0, DAY_50, { ...CYCLE, charityName: "Shelter" }, [], { ...DONATION, receiptUrl: "https://example.org/r", note: "Voted." }))).toBe(true);
+    for (const bad of [
+      null,
+      "x",
+      {},
+      { ...body(0), totalCents: "0" },
+      { ...body(0), deposits: [{ gameDate: 1 }] },
+      { ...body(0), cycle: {} },
+      { ...body(0), cycle: { ...CYCLE, charityName: 1 } },
+      { ...body(0), lastDonation: { ...DONATION, amountCents: "9900" } },
+      { ...body(0), lastDonation: undefined },
+    ]) {
       expect(isVaultBody(bad)).toBe(false);
     }
   });

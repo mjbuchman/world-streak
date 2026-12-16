@@ -75,22 +75,26 @@ export async function readDonations(db: Db): Promise<Donation[]> {
  */
 export async function readVault(db: Db, now: Date): Promise<VaultBody> {
   const today = gameDateAt(now);
-  const [ladder, streakReply, cycleReply] = await Promise.all([
+  const [ladder, streakReply, cycleReply, donations] = await Promise.all([
     readLadder(db),
     db.rpc("world_streak").single(),
-    db.from("cycles_public").select("number, start_date, end_date").lte("start_date", today).gte("end_date", today).maybeSingle(),
+    db.from("cycles_public").select("number, start_date, end_date, charity_name").lte("start_date", today).gte("end_date", today).maybeSingle(),
+    readDonations(db),
   ]);
   if (streakReply.error) throw new Error(`World streak lookup failed: ${streakReply.error.message}`);
   if (cycleReply.error) throw new Error(`Cycle lookup failed: ${cycleReply.error.message}`);
 
   const row = cycleReply.data;
   // The view's columns are nullable in the generated types; a cycle row always has all three.
-  const cycle = row ? { number: dbInteger(row.number, "number"), startDate: String(row.start_date), endDate: String(row.end_date) } : null;
+  const cycle = row
+    ? { number: dbInteger(row.number, "number"), startDate: String(row.start_date), endDate: String(row.end_date), charityName: row.charity_name }
+    : null;
   return vaultBody({
     now,
     ladder,
     streak: dbInteger(streakReply.data.current, "current"),
     cycle,
     deposits: await readDeposits(db, cycle),
+    lastDonation: donations[0] ?? null,
   });
 }

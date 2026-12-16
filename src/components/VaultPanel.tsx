@@ -8,7 +8,7 @@ import { CYNIC_LINES } from "@/config/cynic";
 import { FIRST_CYCLE_START } from "@/config/cycle";
 import { longDayLabel } from "@/lib/dates";
 import { dollars } from "@/lib/prize";
-import { isVaultBody, type VaultBody } from "@/lib/vault";
+import { type Donation, isVaultBody, type VaultBody } from "@/lib/vault";
 import { usePolledReading } from "./usePolledReading";
 import styles from "./VaultPanel.module.css";
 
@@ -56,6 +56,24 @@ export function VaultPanel() {
       <p className={styles.stake}>Tonight, if the world survives: {dollars(body.stakeCents)}</p>
       <p className={styles.muted}>{stepLine(body)}</p>
       <p className={styles.cynic}>{CYNIC_LINES.stake}</p>
+      {body.cycle.charityName && <p className={styles.muted}>This cycle&apos;s Vault goes to {body.cycle.charityName}.</p>}
+      {body.lastDonation && <LastDonation donation={body.lastDonation} />}
     </Frame>
+  );
+}
+
+function LastDonation({ donation }: { donation: Donation }) {
+  return (
+    <p className={styles.muted}>
+      Cycle {donation.cycleNumber} gave {dollars(donation.amountCents)} to {donation.charityName} on {longDayLabel(donation.donatedOn)}.
+      {donation.receiptUrl && (
+        <>
+          {" "}
+          <a href={donation.receiptUrl} className={styles.link} rel="noopener noreferrer" target="_blank">
+            Receipt for cycle {donation.cycleNumber}
+          </a>
+        </>
+      )}
+    </p>
   );
 }

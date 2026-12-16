@@ -13,7 +13,7 @@ test("the Vault answers anyone with this cycle's Vault, cached publicly (T287)",
   expect(response.headers()["cache-control"]).toMatch(/^(?:public, s-maxage=(\d+), stale-while-revalidate=\1|no-store)$/);
   expect(response.headers()["set-cookie"]).toBeUndefined();
   const body = await response.json();
-  expect(Object.keys(body).sort()).toEqual(["closesAt", "cycle", "deposits", "gameDate", "nextStep", "stakeCents", "totalCents"]);
+  expect(Object.keys(body).sort()).toEqual(["closesAt", "cycle", "deposits", "gameDate", "lastDonation", "nextStep", "stakeCents", "totalCents"]);
   expect(Number.isInteger(body.stakeCents) && body.stakeCents > 0).toBe(true);
 });
 
