@@ -6,9 +6,10 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
-- Active task: owner review of the DESIGN.md pivot update (PR on `docs/cynic-pivot`). Next, the planner re-plans M11 from it.
+- DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
+- Active task: none. Next: batch M11-a (T282, T283).
 - Blocked tasks: none
-- Waiting on the human: the DESIGN.md pivot review; the pre-launch items in docs/NEEDS_HUMAN.md.
+- Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
 
 ## Log
