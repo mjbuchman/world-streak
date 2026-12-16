@@ -20,19 +20,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: every variable the app reads should be listed there.
 - Agent's recommendation: add it with the other pending `.env.example` lines.
 
-### Turnstile CAPTCHA keys for production (M10, T52; production only)
-- What is needed:
-  - A free Cloudflare account with a Turnstile widget (mode "Managed") for the production domain.
-  - Add these two lines to `.env.example` (agents cannot edit it):
-    ```
-    # Cloudflare Turnstile for sign-up (T52). Leave empty to run without a CAPTCHA (local, e2e).
-    TURNSTILE_SITE_KEY=
-    TURNSTILE_SECRET_KEY=
-    ```
-- Where to put it: set both keys in Vercel's environment variables (Production). Until then sign-up runs without a CAPTCHA, still rate-limited.
-- Why: blocks scripted sign-ups.
-- Agent's recommendation: do it before launch.
-
 ### Production Supabase auth settings (M10, T265; at deployment)
 - What is needed: keep "Confirm email" off and manual identity linking off in the Supabase dashboard.
 - Where to put it: Supabase → Authentication settings, with `docs/DEPLOYMENT.md` §4.
@@ -106,13 +93,9 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: you said to leave it for now (Nov 9, 2026). Details in `docs/DECISIONS.md` (T03).
 - Agent's recommendation: keep it self-declared; verify the winner's address before payout.
 
-### Cloudflare Turnstile keys for sign-up protection (blocks the final wiring of T52; not needed until launch)
-- What is needed: a free Cloudflare account and a Turnstile widget for the production domain (add `localhost` too for testing). Then the site key and secret key.
-- Where to put it: `.env.local` and the Vercel project settings, as `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
-- Why: sign-up uses the admin API, so Supabase's built-in sign-up rate limit does not apply. A free CAPTCHA plus a per-IP limit stops bulk account creation in a prize game.
-- Agent's recommendation: do it before the public launch. T52 works without the keys locally (it skips the CAPTCHA and logs a warning).
-
 ## Resolved
+
+- **Turnstile keys** (Dec 16, 2026): set up in production by the owner; Cloudflare check working.
 
 - **Deployment** (Dec 15, 2026): Supabase cloud project created, migrations pushed, pg_cron runs succeed; Vercel project live on `*.vercel.app`; owner made admin; smoke test passed. Needed T278 (#227) first: the cloud project had no client table grants.
 

@@ -1,6 +1,6 @@
 # Backlog
 
-Status: Approved (2026-11-07)
+Status: Approved (2026-12-16)
 
 Planning notes for the builder:
 
@@ -20,6 +20,19 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 ## Batches
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
+
+M11 Cynic pivot (owner approved the pivot 2026-12-15; planned Dec 15; approval of this plan pending). Every batch that adds a migration needs the owner to run `npx supabase db push --remote` before its code merges:
+
+- M11-a. Brand foundation: T282, T283 (light)
+- M11-b. Vault data and close job: T284, T285, T286 (full: migration, streak)
+- M11-c. Vault display: T287, T288, T289 (light)
+- M11-d. Vault admin: T290, T291 (full: migration)
+- M11-e. Anonymous players and IP limits: T292, T293, T294 (full: migration, auth, RLS)
+- M11-f. Anonymous play end to end: T295, T296, T297 (full: attempts, auth)
+- M11-g. Pass rate integrity: T298 (full: migration, meter, streak)
+- M11-h. Hide the old features: T299, T300, T301 (full: auth, migration)
+- M11-i. Share card and legal text: T302, T303 (light)
+- M11-j. Placeholder, end-to-end and docs: T304, T305, T306 (light; T304 needs the owner)
 
 M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs before any other open work):
 
@@ -91,6 +104,314 @@ Maintenance after M8: T228 then T229 (light), after the M8 play-test.
 - needs-human: An approved Google AdSense account for the site's domain, its publisher ID (`ca-pub-...`) for `NEXT_PUBLIC_ADSENSE_CLIENT`, ad unit slot IDs if using manual units, and the decision to switch to Vercel Pro before ads go live.
 
 T52 (sign-up abuse protection) moved to M10 (batch M10-c).
+
+## M11 Cynic pivot
+
+Goal: the owner opens the site, sees Cynic's dark, understated voice and the Vault (total, tonight's stake, ladder, history), plays the day's three games with no sign-in, and sees a survived day add to the Vault after the close job. Admin can still sign in at an unlinked URL, edit the ladder and record a charity and donation.
+
+Planning notes for M11:
+
+- **Hidden, not deleted.** Accounts, sign-up, profiles, eligibility, prize, draw, entries, `/rules` and the rules checkbox stay in the code and database. No task drops a table, column, function or file of those features. Hiding means: not linked, not reachable by players (redirect to `/`), switched off by a setting, and `noindex`.
+- **Tone.** Every user-facing task follows DESIGN.md "Cynic and the brand": adult, dry, understated, dark noir palette, no mascot, no emojis, no em dashes in UI text. Spec reviewers check it.
+- **Recommended defaults for Open items** (record each in `docs/DECISIONS.md` and add a "please confirm" entry to `docs/NEEDS_HUMAN.md`; recommended; please confirm): each cycle starts a fresh streak (T286); flagged and over-limit attempts do not count toward the pass rate (T298); the per-IP daily limit is an admin-editable setting with a placeholder (T294).
+- **Vault ladder** defaults: $2 for streak days 1-9, $3 for 10-19, $4 for 20-39, $5 for 40 and up. Deposits are never updated or deleted (a trigger rejects it); the close job inserts at most one per game day.
+- **Charity vote is off-site.** The site only shows the chosen charity, the donation and the receipt once an admin records them.
+- **Ad revenue** has no link to the Vault; the site says so plainly (T289).
+- **Migrations:** each migration task says "owner runs `npx supabase db push --remote` before merge". Grant client privileges explicitly in the migration and list new tables in the grants pgTAP test (see T278).
+- **Anonymous play:** the player ID is a server-issued random value in a secure, http-only, SameSite cookie. Reads and writes for players go through route handlers using the service role; anon and authenticated roles get no direct table access to player data.
+
+### T282 UI guidelines v3 and Cynic design tokens
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `docs/UI_GUIDELINES.md` gets a version 3 section: restrained dark palette, noir or corporate-villain type and spacing, no mascot or toy-like colours, Cynic as voice or wordmark only. It states which v2 rules still apply (CSS Modules, tokens, back buttons, spinners, no emojis outside share text, no em dashes).
+  - [ ] The CSS-variable tokens are replaced with the dark palette (no component hard-codes colours); text contrast meets WCAG AA for body text, checked by a unit test over the token pairs.
+  - [ ] The home, practice hub, play and history pages render with the new tokens; no layout regressions at 360 px width (Playwright screenshot check, not pixel-diffed).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Keep the change to tokens and global styles; copy comes in T283. Do not edit `docs/DESIGN.md`.
+
+### T283 Name and Cynic voice
+- Type: feature
+- Status: todo
+- Depends on: T282
+- Acceptance criteria:
+  - [ ] The app name constant becomes "Cynic's World Streak" and is used for page titles, metadata, the header wordmark and the share text.
+  - [ ] `src/config/cynic.ts` holds Cynic's lines (survived, broken, close call, deposit, first visit), dry and condescending, none addressed to children; a unit test checks each line is non-empty, has no em dash or emoji, and is under 140 characters.
+  - [ ] Home, result and streak-broken screens use those lines; the one-sentence explanation from DESIGN.md appears on the home page.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Cynic is a voice, a wordmark or a silhouette; no character illustration. Existing tests that assert the old name are updated, not weakened.
+
+### T284 Vault tables and ladder
+- Type: infra
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration adds `vault_ladder` (from_streak_day, amount_cents; seeded 1/200, 10/300, 20/400, 40/500; unique from_streak_day, amount at least 0), `vault_deposits` (cycle_number, game_date unique, streak_day, amount_cents) and nullable `cycles` columns `charity_name`, `donated_on`, `donation_cents`, `receipt_url`, `charity_note`.
+  - [ ] Row-level security is on for all new tables. Public read of `vault_ladder` and `vault_deposits`; writes only by the service role or admin RPC. A trigger rejects UPDATE and DELETE on `vault_deposits`.
+  - [ ] A pure function `ladderAmount(ladder, streakDay)` in `src/lib/vault.ts` returns the amount of the highest `from_streak_day` not above the day. Unit tests: day 1 = 200, 9 = 200, 10 = 300, 19 = 300, 20 = 400, 39 = 400, 40 = 500, 365 = 500; a ladder missing day 1 throws.
+  - [ ] pgTAP tests: policies exist, an update and a delete on a deposit fail, a second deposit for the same game date fails, grants match T278's pinned list (updated for the new tables).
+  - [ ] `npm run verify` and `npm run test:db` pass.
+- Notes: Full review (migration). Owner runs `npx supabase db push --remote` before merge. Amounts are stored in cents to avoid float errors.
+
+### T285 Close job deposits into the Vault
+- Type: feature
+- Status: todo
+- Depends on: T284
+- Acceptance criteria:
+  - [ ] When the daily close marks a day survived, it inserts one `vault_deposits` row in the same transaction, with `streak_day` equal to the new streak length and `amount_cents` from the ladder at that moment. A broken day inserts nothing.
+  - [ ] Running the close twice for the same game date leaves one deposit (insert uses the unique game date, on conflict do nothing) and does not change the streak twice.
+  - [ ] pgTAP: streak days 1, 9, 10 and 40 deposit 200, 200, 300, 500; a broken day then a survived day deposits 200 (streak day 1 again); running close twice yields one row; editing the ladder afterwards does not change past deposits.
+  - [ ] `simulate:days` (local only) shows deposits for the simulated days.
+  - [ ] `npm run test:db` and `npm run verify` pass.
+- Notes: Full review (migration, streak). Owner runs `npx supabase db push --remote` before merge. Backfill nothing: the first cycle starts Jan 1, 2027 and no real deposits exist yet.
+
+### T286 Cycle of 60 days from Jan 1, 2027 with a fresh streak
+- Type: feature
+- Status: todo
+- Depends on: T285
+- Acceptance criteria:
+  - [ ] Cycle length (60 days) and first cycle start (2027-01-01) are config or settings, not literals scattered in code; a unit test over the cycle helper pins day 1 of cycle 1 = 2027-01-01 and day 1 of cycle 2 = 2027-03-02.
+  - [ ] At a cycle boundary the world streak starts again at 0 (current behaviour); a pgTAP test closes the last day of a cycle survived, then the first day of the next cycle, and checks the new cycle's first deposit is streak day 1 ($2) and sits in the new cycle.
+  - [ ] Vault totals are per cycle: a pgTAP test checks deposits sum per `cycle_number`.
+  - [ ] `docs/DECISIONS.md` records "each cycle starts a fresh streak (recommended; please confirm)" and `docs/NEEDS_HUMAN.md` has the matching "please confirm" entry.
+- Notes: Full review (streak, migration if any). Open item: streak carry-over; recommended default is a fresh streak, which is what the code does today. If the existing cycle code already satisfies this, the task is tests plus the config constants and the two doc entries. A migration is only needed if the cycle start or length is hard-coded in SQL; if so, owner runs `npx supabase db push --remote` before merge.
+
+### T287 Vault read model and cached endpoint
+- Type: feature
+- Status: todo
+- Depends on: T285
+- Acceptance criteria:
+  - [ ] `src/lib/vault.ts` gains `readVault(now)` returning: current cycle number, total cents, tonight's stake (ladder amount for current streak + 1), the next ladder step (streak day and amount, or null at the top), days to that step, and deposits for the current cycle (newest first).
+  - [ ] `GET /api/vault` returns that data, cached 30 to 60 seconds like the meter, no authentication required, no per-viewer data. A unit test pins the cache header and the JSON shape.
+  - [ ] Unit tests: streak 0 gives stake 200 and next step day 10; streak 8 gives stake 200, 2 days to the next step; streak 9 gives stake 300; streak 39 gives stake 400 then stake 500 at 40; streak 45 gives next step null; empty cycle gives total 0.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Reuse the meter cache helper (`src/lib/meterCache.ts`). While the live meter is hidden in the final hours, the stake is still public (it depends only on the streak).
+
+### T288 Vault panel on the home page
+- Type: feature
+- Status: todo
+- Depends on: T287, T283
+- Acceptance criteria:
+  - [ ] The home page shows the Vault total for this cycle, "Tonight, if the world survives: $N", and the distance to the next step ("2 more days until Cynic pays $3"), polled with the meter (about once a minute, only while the tab is visible).
+  - [ ] A Cynic line accompanies the stake; copy is understated (no exclamation marks, no emojis).
+  - [ ] With the Vault at $0 (new cycle) and at the top step, the panel renders sensibly; component tests cover both, plus a loading spinner and an error state.
+  - [ ] Playwright: the home page shows the panel with the seeded local data.
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Light review. Follow UI_GUIDELINES v3 (T282).
+
+### T289 How the Vault works page, history and funding statement
+- Type: feature
+- Status: todo
+- Depends on: T287, T291
+- Acceptance criteria:
+  - [ ] Public `/vault` page "How the Vault works": the ladder (read from `vault_ladder`), that a broken day adds nothing and money added is never removed, the donation process (community vote on social media, then the full Vault donated), and a list of past donations (charity, amount, date, receipt link) from `cycles`.
+  - [ ] The page lists each deposit of the current cycle (date, streak day, amount).
+  - [ ] The page states plainly: the Vault is funded personally by the owner as Cynic and is completely separate from the site's ad revenue; ads never add to or affect the Vault. The same one-line statement is in the footer or about text on every page.
+  - [ ] The page is linked from the header or footer and from the Vault panel; it shows "No donations yet" before the first one.
+  - [ ] No page says sweepstakes, prize, entry or win-money.
+  - [ ] Component and Playwright tests cover the page with zero and with several deposits and with one recorded donation.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Depends on T291 only for the donation record shape; the list renders from `cycles` columns added in T284, so T291 can land first or the page can ship showing "No donations yet".
+
+### T290 Admin edits the Vault ladder
+- Type: feature
+- Status: todo
+- Depends on: T284
+- Acceptance criteria:
+  - [ ] `/admin/settings` (or a new `/admin/vault`) lists the ladder steps and lets an admin add, change or remove a step through an admin-only RPC (security definer, checks the admin role); the first step must be streak day 1; amounts are whole cents at least 0; duplicates rejected.
+  - [ ] Changes apply to future deposits only; a pgTAP test shows existing deposits are untouched and a non-admin cannot call the RPC.
+  - [ ] The route handler or action checks authentication and validates input; unit tests cover the bad input cases.
+  - [ ] Each change is recorded in the existing admin audit trail if there is one, otherwise `updated_at` and `updated_by` columns.
+  - [ ] `npm run verify` and `npm run test:db` pass.
+- Notes: Full review (migration, auth). Owner runs `npx supabase db push --remote` before merge. Removing a ladder step is a settings edit, not a deletion of deposits.
+
+### T291 Admin records the charity and donation
+- Type: feature
+- Status: todo
+- Depends on: T284
+- Acceptance criteria:
+  - [ ] An admin form per cycle sets `charity_name` (can be set before the donation), then `donated_on`, `donation_cents` and `receipt_url` (must be an https URL), via an admin-only RPC. A donation cannot be recorded for a cycle that has not ended, and `donation_cents` defaults to the cycle's Vault total but can be edited.
+  - [ ] pgTAP: non-admin refused; recording before the cycle ends refused; once a donation is recorded, the cycle's `donation_cents` and `donated_on` cannot be changed again (the form shows them read-only).
+  - [ ] Unit tests for validation (non-https receipt, negative amount, missing charity).
+  - [ ] The home Vault panel and `/vault` show the chosen charity once set, and the donation and receipt link once recorded.
+  - [ ] `npm run verify` and `npm run test:db` pass.
+- Notes: Full review (migration, auth). Owner runs `npx supabase db push --remote` before merge. Open item: the vetted charity list and vote timing; the vote is off-site, so the site stores free text only. Record in DECISIONS.
+
+### T292 Players table and RLS
+- Type: infra
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration adds `players` (id uuid primary key default random, created_at, weight default 1.0, flagged default false) and an `ip_hash` text column on `attempts` (nullable for old rows).
+  - [ ] `attempts.user_id` and `day_results.user_id` (and the other tables that reference the player, such as `entries` and `cheat_flags`, only if they point at profiles) are repointed to `players.id` without deleting rows: every existing profile id is first copied into `players`, then the foreign key to `profiles` is replaced. The column name stays `user_id` (renaming is churn).
+  - [ ] RLS on `players` with no policy for anon or authenticated (service role only). Existing attempt and result policies that use `auth.uid()` stay for admin and signed-in reads; player reads go through route handlers.
+  - [ ] pgTAP: one attempt per player per game per game day still enforced; anon and authenticated cannot select from `players`; existing signed-in users' rows still resolve; grants test updated.
+  - [ ] `npm run verify` and `npm run test:db` pass.
+- Notes: Full review (migration, RLS). Owner runs `npx supabase db push --remote` before merge. Non-destructive: no table, column or row is dropped, only a constraint is swapped. `player weight` already exists as `profiles` account weighting; reuse the same default.
+
+### T293 Anonymous player cookie
+- Type: feature
+- Status: todo
+- Depends on: T292
+- Acceptance criteria:
+  - [ ] `src/lib/player.ts` exposes `getOrCreatePlayer(request)`: reads a signed player cookie (`__Host-` prefix in production, http-only, secure, SameSite=Lax, one-year expiry, 128 bits of randomness); if absent or invalid, inserts a new `players` row via the service role and sets the cookie.
+  - [ ] The cookie holds the player ID plus an HMAC using a server secret (`PLAYER_COOKIE_SECRET` in `.env.example`, placeholder value, comment); a tampered or unsigned value is treated as absent. Unit tests: valid cookie returns the same player, tampered cookie makes a new player, missing secret fails closed.
+  - [ ] A cookie for a player ID that no longer exists makes a new player.
+  - [ ] `npm run verify` passes.
+- Notes: Full review (auth). Agents cannot edit `.env.example` (permission settings) if that rule still applies; if so, list the variable under NEEDS_HUMAN and use a development fallback only when `NODE_ENV` is not production. Clearing cookies gives a new player; T294 and T297 bound that.
+
+### T294 IP hash and per-IP daily limit
+- Type: feature
+- Status: todo
+- Depends on: T292
+- Acceptance criteria:
+  - [ ] `hashIp(ip, date)` returns a salted, per-game-day hash (secret salt `IP_HASH_SALT`); the raw IP is never stored. Unit tests: same IP and day gives the same hash, different day gives a different one, missing IP gives a sentinel that is limited as one bucket with a logged warning.
+  - [ ] A game setting `ip_daily_start_limit` (placeholder 20, admin-editable, whole number at least 1) caps how many distinct players can start a scored day per IP hash per game day. `startAllowed(ipHash, playerId, day)` is true for a player already counted for that IP. Unit and pgTAP tests: the 20th new player passes, the 21st is refused, a returning player is never blocked by their own earlier start.
+  - [ ] Attempts record `ip_hash`; an attempt over the limit is not blocked from playing (the player sees a normal day) but is marked `over_limit` so T298 can exclude it from the pass rate. (Alternative recorded in DECISIONS: hard refusal; the owner can switch.)
+  - [ ] Admin settings page shows and edits the limit.
+  - [ ] DECISIONS and NEEDS_HUMAN: "IP limit placeholder 20; recommended; please confirm".
+  - [ ] `npm run verify` and `npm run test:db` pass.
+- Notes: Full review (migration, attempts). Owner runs `npx supabase db push --remote` before merge (adds `attempts.over_limit` boolean default false and the setting row). Shared networks (schools, mobile carriers) need headroom, hence a soft mark rather than a refusal.
+
+### T295 Start and submit work for anonymous players
+- Type: feature
+- Status: todo
+- Depends on: T293, T294
+- Acceptance criteria:
+  - [ ] `POST /api/attempts/start` and `/submit` identify the player through `getOrCreatePlayer`; no sign-in is required. Input is validated as before; the seed, replay and server scoring are unchanged (existing replay and golden tests pass untouched).
+  - [ ] A second start of the same game on the same game day by the same player returns the existing attempt's state or 409 (as today), enforced by the database unique constraint; tested with two concurrent starts.
+  - [ ] Starts follow the day's lineup order (position rule unchanged).
+  - [ ] A player cannot read or submit another player's attempt (404); unit tests with two cookies.
+  - [ ] Signed-in users (admins testing) still work: if a Supabase session exists and no player cookie, the route still uses the player cookie, never the user ID, so admin tests count like anyone else.
+  - [ ] `npm run verify` passes.
+- Notes: Full review (attempts, auth). Keep the diff small by routing through the existing `src/lib/attempts` code and only swapping how the owner of the attempt is found.
+
+### T296 Play, results and home without sign-in
+- Type: feature
+- Status: todo
+- Depends on: T295, T283
+- Acceptance criteria:
+  - [ ] `/play`, `/play/results` and the home page work with no session: no redirect to sign-in or profile completion, no eligibility step, no rules checkbox.
+  - [ ] The player's own day (wins, losses, outcome) is read through a route handler keyed by the cookie player; a cleared cookie shows a fresh day with a Cynic line, not an error.
+  - [ ] Playwright: a fresh browser context opens the site, plays the day's three games through to a decided result without signing in, and sees the result and the Vault panel.
+  - [ ] Playwright: reloading mid-day keeps the same attempts (cookie persists); a second context counts as a different player.
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Full review (attempts, auth). The hiding of sign-in UI itself is T300; this task only removes the requirement to sign in.
+
+### T297 Turnstile before the scored day
+- Type: feature
+- Status: todo
+- Depends on: T295
+- Acceptance criteria:
+  - [ ] With the existing `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` set (the owner set them in production), the first scored start of a game day requires a valid Turnstile token (verified server-side with the existing `src/lib/turnstile.ts`; fails closed); the widget shows before the first game and is not shown again for that day once passed (the pass is recorded against the player's day).
+  - [ ] With the keys unset (local, preview), the check is skipped and a visible server log line says so; a unit test pins both behaviours and that production without keys refuses to start a scored day rather than silently skipping.
+  - [ ] Practice never asks for the check.
+  - [ ] Unit tests: missing token, bad token, Cloudflare unreachable (fail closed), token reuse within the day allowed.
+  - [ ] `npm run verify` passes.
+- Notes: Full review (auth, attempts). Keys are already live in production (owner, Dec 16), so the production refusal is a safety net, not a blocker. Reuse sign-up's Turnstile widget and env names. Cloudflare provides test keys that always pass or fail; use them in local e2e.
+
+### T298 Flagged and over-limit attempts do not count toward the pass rate
+- Type: feature
+- Status: todo
+- Depends on: T294
+- Acceptance criteria:
+  - [ ] The running counters (attempts and passes per game day) and the close job's final pass rate exclude days from players whose attempt is flagged by the cheat checks or marked `over_limit`; the attempt itself is still stored and scored. A deliberate honest failure from an unflagged player always counts.
+  - [ ] Flagging or unflagging an attempt (admin review) adjusts the counters by the existing recount path; `recount_game_day` produces the same numbers as the incremental counters (pgTAP).
+  - [ ] pgTAP: 10 counted players with 8 passes plus 5 flagged passes and 3 over-limit failures gives a pass rate of 80% (8 of 10); an unflagged failure lowers it.
+  - [ ] `docs/DECISIONS.md` records "flagged and over-limit attempts do not count (recommended; please confirm)", superseding the M10 decision T263 that flagged attempts still count; `docs/NEEDS_HUMAN.md` has the matching entry.
+  - [ ] `npm run verify` and `npm run test:db` pass.
+- Notes: Full review (migration, meter, streak, scoring). Owner runs `npx supabase db push --remote` before merge. The player never sees that they were excluded (a flagged result looks identical).
+
+### T299 Admin sign-in at an unlinked URL
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `/admin/signin` offers the existing Google and email-and-password sign-in, reuses the existing sign-in code (including its rate limits), is `noindex` and linked from nowhere on the site.
+  - [ ] After sign-in, an admin lands on `/admin`; a signed-in non-admin gets a plain refusal and no access; the existing admin route guards are unchanged.
+  - [ ] Playwright: sign in as the seeded local admin at `/admin/signin` and reach `/admin`; a non-admin account is refused.
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Full review (auth). Do this before T300 so admin access never has a gap. Google OAuth redirect URLs may need the new path added in the Google and Supabase consoles: put that in NEEDS_HUMAN only if the callback path changes.
+
+### T300 Hide accounts from players
+- Type: feature
+- Status: todo
+- Depends on: T296, T299
+- Acceptance criteria:
+  - [ ] No header, footer or home link to sign-in, sign-up, profile or eligibility. `/signin`, `/signup` and `/complete-profile` redirect to `/` for visitors (admin uses `/admin/signin`) and are `noindex`; the code, tests for the underlying libraries and the database objects stay.
+  - [ ] A setting `accounts_enabled` (default false, in config or game settings) gates this; tests show that turning it on restores the old routes, so hiding is reversible.
+  - [ ] No page asks for date of birth, region, a rules checkbox or an email.
+  - [ ] Playwright: `/signup` lands on the home page; no link on the home page leads to an account page.
+  - [ ] Existing sign-up and profile unit tests keep passing unchanged.
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Full review (auth). Use a code constant or env flag rather than a migration unless a setting row is clearly simpler; if a migration is added, owner runs `npx supabase db push --remote` before merge.
+
+### T301 Hide prize, draw, entries and `/rules`
+- Type: feature
+- Status: todo
+- Depends on: T296
+- Acceptance criteria:
+  - [ ] `/rules` redirects to `/vault` (or `/`) and stays `noindex`; the rules link and checkbox are gone from every page; no entries are created for any attempt (the entries trigger or code path is switched off by a `prize_enabled` setting, default false); the prize panel and cycle-end prize logic do not run.
+  - [ ] `/admin/draw` and the prize admin controls are not linked from the admin menu and redirect to `/admin` while the setting is off; the code and tables stay.
+  - [ ] pgTAP: with `prize_enabled` false, a decided day creates no `entries` row; with it true, the old behaviour is unchanged (existing entry tests pass untouched).
+  - [ ] Existing prize, draw and rules unit tests keep passing unchanged.
+  - [ ] `npm run verify`, `npm run test:db` and `npm run test:e2e` pass.
+- Notes: Full review (migration, scoring path). Owner runs `npx supabase db push --remote` before merge. Do not drop `entries`, `cycles` prize columns or functions. The cycle close must still run without prize logic and must never fail because prize is off.
+
+### T302 Share card with the Vault
+- Type: feature
+- Status: todo
+- Depends on: T288
+- Acceptance criteria:
+  - [ ] The spoiler-free share text names the game (Cynic's World Streak), the world streak day, the player's outcome only as pass or fail, and what the Vault stands at; no scores, no game answers.
+  - [ ] Near the survival threshold (existing "close" rule) the text becomes a plain call for help in Cynic's dry voice; otherwise it carries a Cynic line. No emojis other than the existing share glyphs, if the current card uses them; no em dashes.
+  - [ ] Unit tests with fixed inputs pin the exact text for: survived-comfortably, near-threshold, player failed, streak 0.
+  - [ ] `npm run verify` passes.
+- Notes: Light review.
+
+### T303 Privacy and terms for anonymous play
+- Type: docs
+- Status: todo
+- Depends on: T297, T294
+- Acceptance criteria:
+  - [ ] `/privacy` describes what is now collected: the anonymous player cookie, a hashed IP address kept per game day for abuse limits, scores and inputs, Turnstile (Cloudflare), ads (Google AdSense and its cookies) and admin sign-in only; no accounts, emails, dates of birth or regions from players. It states the site is not directed at children and the contact email.
+  - [ ] `/terms` describes the free game, that the Vault is a donation funded by the owner and not a prize or contest, that nothing can be won, and the ad-revenue separation.
+  - [ ] Both keep the "Draft" note until a legal review; neither mentions sweepstakes, prizes, entries or winners.
+  - [ ] The legal text tests are updated to pin these claims and the absence of the old wording.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Draft only; the owner arranges the legal review.
+
+### T304 Leaderboards and personal stats (placeholder)
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] The owner's design is recorded in DESIGN.md (by the owner) before any agent starts this task; the agent then replaces this task with concrete tasks.
+- Notes: DESIGN.md lists leaderboards as Open and lower priority. They must not reward sabotage and must work without accounts. Do not design or build anything here. Not part of any batch until the owner decides.
+- needs-human: A design decision on leaderboards and personal stats (what is shown, whether tied to the cookie player, how sabotage is kept from being rewarded).
+
+### T305 M11 end-to-end and phone checks
+- Type: feature
+- Status: todo
+- Depends on: T286, T289, T292, T296, T300, T301
+- Acceptance criteria:
+  - [ ] One Playwright flow: fresh visitor, no sign-in, plays the day's three games, sees the result, the Vault panel and the share card; then an admin (via `/admin/signin`) runs the close job locally, and the next load shows the deposit in `/vault` history and the new total.
+  - [ ] A Playwright check at 360 px width on home, play, results and `/vault`: no horizontal scroll, text readable, the Vault panel visible without scrolling past the lineup.
+  - [ ] A test fails if any public page (home, play, results, vault, privacy, terms, history) contains "prize", "sweepstakes", "entry", "entries", "winner", "sign in", "sign up" or "rules" in visible text (case-insensitive), except the legal pages' statement that nothing can be won.
+  - [ ] `npm run verify` and `npm run test:e2e` pass; coverage thresholds unchanged or higher.
+- Notes: Light review. Meter-under-load checks from M6 stay as they are.
+
+### T306 Docs for the pivot
+- Type: docs
+- Status: todo
+- Depends on: T305
+- Acceptance criteria:
+  - [ ] `README.md` "Running the app" lists the new environment variables (`PLAYER_COOKIE_SECRET`, `IP_HASH_SALT`, Turnstile keys) and the admin sign-in URL; `docs/DEPLOYMENT.md` adds the `db push --remote` order, the Turnstile setup and the pivot's launch checklist (set the ladder, set the IP limit, confirm the Jan 1, 2027 cycle start).
+  - [ ] `docs/NEEDS_HUMAN.md` lists every "please confirm" item from M11 (fresh streak per cycle, flagged and over-limit exclusion, IP limit, hide-not-delete) and the Turnstile keys.
+  - [ ] `docs/DECISIONS.md` has an entry for each judgment call made in M11.
+  - [ ] No code changes.
+- Notes: Light review (docs only). Agents cannot edit `.env.example` if still restricted; list required additions in NEEDS_HUMAN instead.
 
 ## M10 Security hardening
 
