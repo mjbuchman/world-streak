@@ -2,7 +2,6 @@ import { isChallengeType } from "@/challenges/registry";
 import { AdSlot } from "@/components/AdSlot";
 import { Countdown } from "@/components/Countdown";
 import { Meter } from "@/components/Meter";
-import { PrizeCycle } from "@/components/PrizeCycle";
 import { TodaysGames, type HomeGame } from "@/components/TodaysGames";
 import { WorldStreak } from "@/components/WorldStreak";
 import { PageShell } from "@/components/ui/PageShell";
@@ -37,6 +36,7 @@ async function homeGames(db: Db, userId: string | undefined, now: Date): Promise
 /**
  * Home: the live meter is the star (T104), then today's games, then the world streak. The
  * header bar above already shows the wordmark, so the page's h1 is for screen readers only.
+ * The prize panel (PrizeCycle) is hidden since the sweepstakes was dropped (T281).
  */
 export default async function Home() {
   // Outside the try: reading the request cookies is how Next.js learns the page is dynamic.
@@ -57,7 +57,6 @@ export default async function Home() {
       </header>
       <Meter />
       <TodaysGames games={games} />
-      <PrizeCycle />
       <WorldStreak />
       <AdSlot name="home" />
     </PageShell>

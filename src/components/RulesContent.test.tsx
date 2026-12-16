@@ -37,10 +37,10 @@ describe("RulesContent", () => {
 });
 
 describe("SiteFooter", () => {
-  it("links to the official rules, terms and privacy policy", () => {
+  it("links to the terms and privacy policy, not the hidden official rules (T281)", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("contentinfo")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Official rules" }).getAttribute("href")).toBe("/rules");
+    expect(screen.queryByRole("link", { name: "Official rules" })).toBeNull();
     expect(screen.getByRole("link", { name: "Terms" }).getAttribute("href")).toBe("/terms");
     expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/privacy");
   });
