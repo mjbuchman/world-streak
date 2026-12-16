@@ -39,6 +39,13 @@
   container-type: inline-size;
 }
 
+/* A little smaller on a phone, so the Play button below stays on the first screen at 390 x 844. */
+@media (max-width: 480px) {
+  .gauge {
+    width: min(260px, 100%);
+  }
+}
+
 .arc {
   display: block;
   width: 100%;

@@ -79,6 +79,7 @@ function fakeDeps(state: { open: Record<string, number>; closed: string[] }) {
       state.open[addDay(date)] ??= 0;
       return outcome;
     },
+    deposit: async (date) => (date === "2027-01-02" ? { streakDay: 2, amountCents: 200 } : null),
     worldStreak: async () => ({ current: 30, best: 30 }),
     log,
   };
@@ -109,9 +110,9 @@ describe("runSimulation", () => {
     expect(log.mock.calls).toEqual([
       ["Closed 2 empty days before 2027-01-01 (broken)."],
       ["2027-01-01 (Teetering Tower, Swift Sum, Trail Trace) survived."],
-      ["2027-01-02 (Teetering Tower, Swift Sum, Trail Trace) survived."],
+      ["2027-01-02 (Teetering Tower, Swift Sum, Trail Trace) survived. Vault +$2.00 (streak day 2)."],
       ["2027-01-03 (Teetering Tower, Swift Sum, Trail Trace) survived."],
-      ["Simulated 3 days with 4 players. World streak: 30 (best 30)."],
+      ["Simulated 3 days with 4 players. World streak: 30 (best 30). Deposited $2.00 into the Vault."],
     ]);
   });
 
@@ -199,6 +200,19 @@ describe("supabaseSimulateDeps", () => {
       ["rpc", "record_attempt_result_unchecked", { p_attempt_id: "a1", p_inputs: { seeded: true }, p_score: 11, p_passed: true }],
       ["rpc", "close_game_day_unchecked", { d: "2027-01-01" }],
     ]);
+  });
+
+  it("reads a day's Vault deposit, or null when there is none (T285)", async () => {
+    const { db, calls } = fakeClient([
+      { data: [{ streak_day: 10, amount_cents: 300 }], error: null },
+      { data: [], error: null },
+      { data: null, error: { message: "boom" } },
+    ]);
+    const deps = supabaseSimulateDeps(db);
+    expect(await deps.deposit("2027-01-10")).toEqual({ streakDay: 10, amountCents: 300 });
+    expect(await deps.deposit("2027-01-11")).toBeNull();
+    await expect(deps.deposit("2027-01-12")).rejects.toThrow("Deposit lookup failed: boom");
+    expect(calls).toContainEqual(["vault_deposits", "eq", "game_date", "2027-01-10"]);
   });
 
   it("passes database errors and unexpected outcomes on", async () => {

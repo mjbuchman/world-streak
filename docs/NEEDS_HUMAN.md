@@ -95,6 +95,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **Fresh streak each cycle** (Dec 16, 2026): confirmed by the owner (T286).
 - **Turnstile keys** (Dec 16, 2026): set up in production by the owner; Cloudflare check working.
 
 - **Deployment** (Dec 15, 2026): Supabase cloud project created, migrations pushed, pg_cron runs succeed; Vercel project live on `*.vercel.app`; owner made admin; smoke test passed. Needed T278 (#227) first: the cloud project had no client table grants.

@@ -122,7 +122,7 @@ Planning notes for M11:
 
 ### T282 UI guidelines v3 and Cynic design tokens
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: none
 - Acceptance criteria:
   - [ ] `docs/UI_GUIDELINES.md` gets a version 3 section: restrained dark palette, noir or corporate-villain type and spacing, no mascot or toy-like colours, Cynic as voice or wordmark only. It states which v2 rules still apply (CSS Modules, tokens, back buttons, spinners, no emojis outside share text, no em dashes).
@@ -133,7 +133,7 @@ Planning notes for M11:
 
 ### T283 Name and Cynic voice
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T282
 - Acceptance criteria:
   - [ ] The app name constant becomes "Cynic's World Streak" and is used for page titles, metadata, the header wordmark and the share text.
@@ -144,7 +144,7 @@ Planning notes for M11:
 
 ### T284 Vault tables and ladder
 - Type: infra
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `vault_ladder` (from_streak_day, amount_cents; seeded 1/200, 10/300, 20/400, 40/500; unique from_streak_day, amount at least 0), `vault_deposits` (cycle_number, game_date unique, streak_day, amount_cents) and nullable `cycles` columns `charity_name`, `donated_on`, `donation_cents`, `receipt_url`, `charity_note`.
@@ -156,7 +156,7 @@ Planning notes for M11:
 
 ### T285 Close job deposits into the Vault
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T284
 - Acceptance criteria:
   - [ ] When the daily close marks a day survived, it inserts one `vault_deposits` row in the same transaction, with `streak_day` equal to the new streak length and `amount_cents` from the ladder at that moment. A broken day inserts nothing.
@@ -168,7 +168,7 @@ Planning notes for M11:
 
 ### T286 Cycle of 60 days from Jan 1, 2027 with a fresh streak
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T285
 - Acceptance criteria:
   - [ ] Cycle length (60 days) and first cycle start (2027-01-01) are config or settings, not literals scattered in code; a unit test over the cycle helper pins day 1 of cycle 1 = 2027-01-01 and day 1 of cycle 2 = 2027-03-02.
