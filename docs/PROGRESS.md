@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: T306 (docs for the pivot), then the M11 maintainer run.
+- Active task: T307 (dependency refresh, from the M11 maintainer run). M11 is otherwise done; T304 waits on the owner.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-17 M11-j part 2 (T306), PR #250: README, DEPLOYMENT (player secrets, Turnstile §5a, admin made in the dashboard, launch checklist), NEEDS_HUMAN and DECISIONS for the pivot. M11 maintainer run: one proposal kept (T307); the other (test or remove `ACCOUNTS_ENABLED` code) skipped, both states already tested and hidden code stays.
 - 2026-12-17 M11-j part 1 (T305), PR #249: one 360 px e2e flow (anonymous play, results, share, admin closes yesterday, `/vault` shows the deposit), with no-scroll, 12 px text and contest-word checks on every public page; shared day helpers moved to `tests/e2e/support/days.ts`. Took 2 CI runs (the home panel's cached `/api/vault`).
 - 2026-12-17 M11-i part 1 (T301), PR #248: prize switched off in two parts, `game_settings.prize_enabled` (no entries, no rollover) and `PRIZE_ENABLED` (`/rules` goes to `/vault`, `/admin/draw` to `/admin`, no draw link); pgTAP fixtures switch it on so older tests run unchanged. Took 3 CI runs (stale db types, then an ambiguous e2e link).
 - 2026-12-17 M11-i part 2 (T303), PR #247: privacy and terms rewritten for anonymous play (cookie, hashed IP, Turnstile, AdSense; the Vault is a donation, nothing can be won); a test bans the old contest wording.

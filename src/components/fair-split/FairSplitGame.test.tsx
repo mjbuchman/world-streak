@@ -38,6 +38,9 @@ beforeEach(() => {
   // A 300 px board at the page's top left: the box starts 18 px in, at 2.64 px a unit. The first
   // line runs down x = 50 (150 px), from y = 18 px to 282 px, its middle at (150, 150).
   vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 300, height: 300 } as DOMRect);
+  // jsdom 31.3 throws for a pointer it does not know, and fireEvent's pointers are never active
+  // there; in a browser the pointer pressing the canvas is, so the capture succeeds.
+  vi.spyOn(HTMLCanvasElement.prototype, "setPointerCapture").mockReturnValue(undefined);
 });
 
 afterEach(() => {
