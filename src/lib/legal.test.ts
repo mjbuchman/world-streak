@@ -6,7 +6,7 @@ const EMAIL = "hello@example.com";
 const text = (sections: { paragraphs: string[] }[]) => sections.flatMap((s) => s.paragraphs).join(" ");
 
 // No contest wording survives the pivot (T303).
-const OLD_CONTEST_WORDING = /sweepstake|prize|entry|entries|winner|official rules|sponsor|draw/i;
+const OLD_CONTEST_WORDING = /\b(sweepstakes?|prizes?|entry|entries|winners?|official rules|sponsors?|draws?)\b/i;
 
 describe("privacySections", () => {
   it("describes what anonymous play collects and who to contact (T303)", () => {
