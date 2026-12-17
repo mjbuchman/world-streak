@@ -3,6 +3,7 @@ import { addDays, gameDateAt } from "../../src/lib/gameDay";
 import { dayLabel } from "../../src/lib/streak/streak";
 import { expect, test } from "./support/fixtures";
 import { gotoReady, signUpViaForm, submitAndWait } from "./support/pages";
+import { playerIdOf } from "./support/player";
 import { adminClient, findUserByEmail } from "./support/supabase";
 
 // Each test signs in and loads several admin pages; a cold local dev server under a full parallel
@@ -96,8 +97,14 @@ test("an admin clears their own day with the local tools, and can play again", a
   const today = gameDateAt(new Date());
   try {
     await signInAsAdmin(page);
-    // An attempt today (new, or ones the admin already has locally): /play then moves past game 1.
-    expect([200, 409]).toContain((await page.request.post("/api/attempts/start")).status());
+    // An attempt today for this browser's player (T296): /play then moves past game 1.
+    expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
+    // Signed in or not, the attempt belongs to the cookie player, never the account (T295).
+    const playerId = await playerIdOf(page.context());
+    const admin = await findUserByEmail(ADMIN.email);
+    expect(playerId).not.toBe(admin!.id);
+    const { data: owned } = await db.from("attempts").select("user_id").eq("game_date", today).in("user_id", [playerId!, admin!.id]);
+    expect(owned).toEqual([{ user_id: playerId }]);
     await gotoReady(page, "/play");
     await expect(page.getByRole("heading", { name: /^Game 1 of 3: / })).toHaveCount(0);
 
@@ -110,9 +117,9 @@ test("an admin clears their own day with the local tools, and can play again", a
     await expect(page.getByRole("heading", { name: /^Game 1 of 3: / })).toBeVisible();
     await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
   } finally {
-    // If the tool failed, do not leave the shared admin with an attempt today.
-    const admin = await findUserByEmail(ADMIN.email);
-    if (admin) await db.from("attempts").delete().eq("user_id", admin.id).eq("game_date", today);
+    // If the tool failed, do not leave this browser's player with an attempt today.
+    const playerId = await playerIdOf(page.context());
+    if (playerId) await db.from("attempts").delete().eq("user_id", playerId).eq("game_date", today);
   }
 });
 

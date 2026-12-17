@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { Meter } from "@/components/Meter";
@@ -8,8 +9,9 @@ import { PageShell } from "@/components/ui/PageShell";
 import { Surface } from "@/components/ui/Surface";
 import { CYNIC_LINES } from "@/config/cynic";
 import { todaysDay } from "@/lib/attempts/today";
+import { readPlayerId } from "@/lib/player";
 import { isPerfectDay } from "@/lib/share";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { DayGames } from "../DayGames";
 import { daySoFar, dayVerdict, shareGame } from "../outcomes";
 import styles from "../play.module.css";
@@ -23,24 +25,11 @@ export const metadata: Metadata = { title: TITLE };
  * until the design plans them (DECISIONS, T157). Before the day is decided it is /play's.
  */
 export default async function ResultsPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getClaims();
-  const userId = data?.claims.sub;
+  // No sign-in (T296): the player cookie names the day; with none there is nothing decided yet.
+  const playerId = readPlayerId(await cookies());
+  if (playerId === null) redirect("/play");
 
-  if (!userId) {
-    return (
-      <PageShell title={TITLE} backHref="/">
-        <Surface>
-          <p>Sign in to see your results for today.</p>
-          <div className={styles.actions}>
-            <LinkButton href="/signin">Sign in</LinkButton>
-          </div>
-        </Surface>
-      </PageShell>
-    );
-  }
-
-  const day = await todaysDay(supabase, userId, new Date());
+  const day = await todaysDay(createSupabaseAdminClient(), playerId, new Date());
   const verdict = dayVerdict(day.outcome);
   if (!verdict) redirect("/play");
   const games = day.games.map((game) => shareGame(game.status));

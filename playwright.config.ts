@@ -47,6 +47,11 @@ export default defineConfig({
     reuseExistingServer: !isCI && !process.env.E2E_FRESH_SERVER,
     timeout: 180_000,
     // The admin e2e uses the local tools, which a production build hides without this (T274).
-    env: { LOCAL_TOOLS: "1" },
+    // The CI production build refuses to run without the player secrets (T293): test-only values.
+    env: {
+      LOCAL_TOOLS: "1",
+      PLAYER_COOKIE_SECRET: "e2e-only-player-cookie-secret",
+      IP_HASH_SALT: "e2e-only-ip-hash-salt",
+    },
   },
 });

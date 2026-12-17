@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
   landingPath: vi.fn(),
+  isAdmin: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
@@ -30,12 +31,13 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("@/lib/profiles", () => ({ landingPath: m.landingPath }));
+vi.mock("@/lib/admin", () => ({ isAdmin: m.isAdmin }));
 
 import { SIGN_IN_PER_EMAIL, SIGN_IN_PER_IP } from "@/config/rateLimits";
 import { TOO_MANY_ATTEMPTS } from "@/lib/forms";
 import { hashedKey } from "@/lib/rateLimit";
-import { WRONG_CREDENTIALS } from "@/lib/signin";
-import { signInAction, signOutAction } from "./actions";
+import { ADMINS_ONLY, WRONG_CREDENTIALS } from "@/lib/signin";
+import { adminSignInAction, signInAction, signOutAction } from "./actions";
 
 function form(email: string, password: string): FormData {
   const data = new FormData();
@@ -144,6 +146,41 @@ describe("signInAction rate limits (T267)", () => {
     expect(m.counts.get("sign-in:ip:203.0.113.7")).toBe(1);
     await attempt("player@example.com");
     expect(m.counts.get("sign-in:ip:203.0.113.7")).toBe(2);
+  });
+});
+
+describe("adminSignInAction (T299)", () => {
+  it("sends an admin to the admin page", async () => {
+    m.isAdmin.mockResolvedValueOnce(true);
+    await expect(adminSignInAction(null, form("admin@example.com", "secret-pass"))).rejects.toThrow(/^NEXT_REDIRECT \/admin$/);
+    expect(m.signInWithPassword).toHaveBeenCalledWith({ email: "admin@example.com", password: "secret-pass" });
+    expect(m.signOut).not.toHaveBeenCalled();
+  });
+
+  it("signs a non-admin straight out and refuses them", async () => {
+    m.isAdmin.mockResolvedValueOnce(false);
+    const result = await adminSignInAction(null, form("player@example.com", "secret-pass"));
+    expect(result).toEqual({ ok: false, message: ADMINS_ONLY, values: { email: "player@example.com" } });
+    expect(m.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(m.redirect).not.toHaveBeenCalled();
+  });
+
+  it("refuses, signed out, when the admin check fails", async () => {
+    m.isAdmin.mockRejectedValueOnce(new Error("down"));
+    expect(await adminSignInAction(null, form("admin@example.com", "secret-pass"))).toMatchObject({ message: ADMINS_ONLY });
+    expect(m.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("gives the player sign-in's answer for wrong credentials, without an admin check", async () => {
+    m.signInWithPassword.mockResolvedValueOnce({ error: { code: "invalid_credentials" } });
+    expect(await adminSignInAction(null, form("admin@example.com", "wrong-pass"))).toMatchObject({ message: WRONG_CREDENTIALS });
+    expect(m.isAdmin).not.toHaveBeenCalled();
+  });
+
+  it("counts against the same rate limits as player sign-in", async () => {
+    m.counts.set(hashedKey("sign-in:email", "admin@example.com"), SIGN_IN_PER_EMAIL.max);
+    expect(await adminSignInAction(null, form("admin@example.com", "secret-pass"))).toMatchObject({ message: TOO_MANY_ATTEMPTS });
+    expect(m.signInWithPassword).not.toHaveBeenCalled();
   });
 });
 

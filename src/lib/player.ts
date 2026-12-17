@@ -44,6 +44,14 @@ export function verifyPlayerCookie(value: string | undefined, secret: string): s
   return given.length === expected.length && timingSafeEqual(given, expected) ? id : null;
 }
 
+/**
+ * The player a valid cookie names, without creating one or checking it still exists: for pages,
+ * which cannot set cookies. A player ID with no rows simply reads as a fresh day.
+ */
+export function readPlayerId(cookies: Pick<CookieJar, "get">): string | null {
+  return verifyPlayerCookie(cookies.get(playerCookieName())?.value, serverSecret("PLAYER_COOKIE_SECRET"));
+}
+
 async function playerExists(db: Pick<SupabaseClient<Database>, "from">, id: string): Promise<boolean> {
   const { data, error } = await db.from("players").select("id").eq("id", id).maybeSingle();
   if (error) throw new Error(`Player lookup failed: ${error.message}`);
@@ -57,14 +65,12 @@ async function playerExists(db: Pick<SupabaseClient<Database>, "from">, id: stri
  * production, so no unsigned player is ever handed out.
  */
 export async function getOrCreatePlayer(cookies: CookieJar, db: Pick<SupabaseClient<Database>, "from">): Promise<string> {
-  const secret = serverSecret("PLAYER_COOKIE_SECRET");
-  const name = playerCookieName();
-  const known = verifyPlayerCookie(cookies.get(name)?.value, secret);
+  const known = readPlayerId(cookies);
   if (known !== null && (await playerExists(db, known))) return known;
 
   const { data, error } = await db.from("players").insert({}).select("id").single();
   if (error) throw new Error(`Creating a player failed: ${error.message}`);
-  cookies.set(name, signPlayerId(data.id, secret), {
+  cookies.set(playerCookieName(), signPlayerId(data.id, serverSecret("PLAYER_COOKIE_SECRET")), {
     httpOnly: true,
     secure: isProduction(),
     sameSite: "lax",

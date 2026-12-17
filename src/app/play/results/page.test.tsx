@@ -2,14 +2,17 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
-  getClaims: vi.fn(),
+  readPlayerId: vi.fn<() => string | null>(),
   todaysDay: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
+  adminClient: { admin: true },
 }));
 
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getClaims: m.getClaims } }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({}) }));
+vi.mock("@/lib/player", () => ({ readPlayerId: m.readPlayerId }));
+vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => m.adminClient }));
 vi.mock("@/lib/attempts/today", () => ({ todaysDay: m.todaysDay }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 // Stand-ins that show what they were given; the meter and share card fetch on their own.
@@ -62,24 +65,21 @@ const rows = (html: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } } });
+  m.readPlayerId.mockReturnValue("player-1");
   m.todaysDay.mockResolvedValue(passedDay);
 });
 
 describe("ResultsPage", () => {
-  it("asks a signed-out visitor to sign in, without looking up a day", async () => {
-    m.getClaims.mockResolvedValueOnce({ data: null });
-    const html = await render();
-    expect(html).toContain("Sign in to see your results for today.");
-    expect(html).toContain('href="/signin"');
+  it("sends a visitor with no player cookie to /play, with no sign-in and no day lookup (T296)", async () => {
+    m.readPlayerId.mockReturnValue(null);
+    await expect(ResultsPage()).rejects.toThrow(/^NEXT_REDIRECT \/play$/);
     expect(m.todaysDay).not.toHaveBeenCalled();
-    expect(html).not.toContain("data-ad-slot");
   });
 
   it("sends a player whose day is not decided yet back to /play", async () => {
     m.todaysDay.mockResolvedValueOnce({ ...passedDay, wins: 1, outcome: null });
     await expect(ResultsPage()).rejects.toThrow(/^NEXT_REDIRECT \/play$/);
-    expect(m.todaysDay).toHaveBeenCalledWith(expect.anything(), "u1", expect.any(Date));
+    expect(m.todaysDay).toHaveBeenCalledWith(m.adminClient, "player-1", expect.any(Date));
   });
 
   it("shows a passed day's verdict and each game in order with its score, target and status", async () => {

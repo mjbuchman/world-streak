@@ -18,16 +18,10 @@ const RECENT_SCORES = 20;
 /**
  * The attempt store over Supabase, for starting and submitting attempts. Pass the service-role
  * client: players have no write access to attempts or game days under row-level security, by
- * design. `gameDay`, `dayAttempts` and `dayResult` also work with a player's own client (see `todaysDay`).
+ * design.
  */
 export function supabaseAttemptStore(db: Pick<SupabaseClient<Database>, "from" | "rpc">): AttemptStore & SubmitStore {
   return {
-    async hasProfile(userId) {
-      const { data, error } = await db.from("profiles").select("id").eq("id", userId).maybeSingle();
-      if (error) throwDbError("Profile lookup", error);
-      return data !== null;
-    },
-
     async ensureGameDay(gameDate) {
       const { error } = await db.rpc("ensure_game_day", { d: gameDate });
       if (error) throwDbError("ensure_game_day", error);
@@ -81,12 +75,12 @@ export function supabaseAttemptStore(db: Pick<SupabaseClient<Database>, "from" |
       return { wins: dbInteger(data.wins, "wins"), losses: dbInteger(data.losses, "losses"), outcome: data.outcome };
     },
 
-    async insertAttempt({ userId, gameDate, position, seed }) {
+    async insertAttempt({ userId, gameDate, position, seed, ipHash }) {
       const { data, error } = await db
         .from("attempts")
         // counted_weight and challenge_type are NOT NULL but set by triggers (T46, T152), which the
         // generated types cannot see.
-        .insert({ user_id: userId, game_date: gameDate, position, seed } as TablesInsert<"attempts">)
+        .insert({ user_id: userId, game_date: gameDate, position, seed, ip_hash: ipHash } as TablesInsert<"attempts">)
         .select("id")
         .single();
       // Either unique constraint: the position, or its game (the trigger takes it from the lineup).

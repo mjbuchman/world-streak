@@ -6,9 +6,9 @@ import { GAME_PITCH } from "./game";
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 describe("Cynic's lines (T283)", () => {
-  it("has a line for each moment DESIGN.md gives him", () => {
+  it("has a line for each moment DESIGN.md gives him, and a fresh day's (T296)", () => {
     expect(Object.keys(CYNIC_LINES).sort()).toEqual(
-      ["broken", "closeCall", "deposit", "firstVisit", "playerFailed", "playerPassed", "stake", "survived"].sort(),
+      ["broken", "closeCall", "deposit", "firstVisit", "freshDay", "playerFailed", "playerPassed", "stake", "survived"].sort(),
     );
   });
 

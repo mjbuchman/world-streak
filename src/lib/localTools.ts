@@ -100,15 +100,14 @@ async function setLineup(db: Db, date: string, games: ChallengeType[]): Promise<
 }
 
 /**
- * Deletes the caller's own games today. Their day result goes with them (a trigger), and the
- * recount takes both out of the day's counters.
+ * Deletes this browser's games today: the player cookie's, since play has no sign-in (T295). The
+ * day result goes with them (a trigger), and the recount takes both out of the day's counters.
  */
-async function clearMyDay(caller: Caller, db: Db, now: Date): Promise<ToolState> {
-  const { data: auth, error: authError } = await caller.auth.getUser();
-  if (authError || !auth.user) return refuse("Sign in again, then try once more.");
+async function clearMyDay(playerId: string | null, db: Db, now: Date): Promise<ToolState> {
+  if (playerId === null) return refuse("You have not played today.");
   const today = gameDateAt(now);
 
-  const deleted = await db.from("attempts").delete().eq("user_id", auth.user.id).eq("game_date", today).select("id");
+  const deleted = await db.from("attempts").delete().eq("user_id", playerId).eq("game_date", today).select("id");
   const games = check("Deleting your games", deleted);
   if (games.length === 0) return refuse("You have not played today.");
   check("Recounting the day", await db.rpc("recount_game_day", { d: today }));
@@ -143,10 +142,17 @@ async function restorePool(db: Db): Promise<ToolState> {
 
 /**
  * Runs the tool a local-tools form asks for. `caller` is the signed-in admin's own (cookie)
- * client, for the admin check and their user id; `db` is the service role, since the tools reach
- * past row-level security (and only ever run locally).
+ * client, for the admin check; `db` is the service role, since the tools reach past row-level
+ * security (and only ever run locally). `playerId` is this browser's player cookie, if any.
  */
-export async function runLocalTool(caller: Caller, db: Db, form: FormData, now: Date, data: DevData): Promise<ToolState> {
+export async function runLocalTool(
+  caller: Caller,
+  db: Db,
+  form: FormData,
+  now: Date,
+  data: DevData,
+  playerId: string | null = null,
+): Promise<ToolState> {
   if (!localToolsEnabled()) return refuse("Local tools work only with the local Supabase.");
   if (!(await isAdmin(caller))) return refuse("Only admins can use local tools.");
 
@@ -154,18 +160,18 @@ export async function runLocalTool(caller: Caller, db: Db, form: FormData, now: 
   if (!parsed.success) return refuse(parsed.error.issues[0].message);
   // One rule for every tool: a failed step comes back as a message, never an error page.
   try {
-    return await runTool(caller, db, parsed.data, now, data);
+    return await runTool(playerId, db, parsed.data, now, data);
   } catch (error) {
     return refuse(error instanceof Error ? error.message : String(error));
   }
 }
 
-async function runTool(caller: Caller, db: Db, input: z.infer<typeof toolSchema>, now: Date, data: DevData): Promise<ToolState> {
+async function runTool(playerId: string | null, db: Db, input: z.infer<typeof toolSchema>, now: Date, data: DevData): Promise<ToolState> {
   switch (input.tool) {
     case "set-lineup":
       return setLineup(db, input.gameDate, [input.game1, input.game2, input.game3]);
     case "clear-my-day":
-      return clearMyDay(caller, db, now);
+      return clearMyDay(playerId, db, now);
     case "reset-day":
       return resetDay(db, input.gameDate);
     case "restore-pool":

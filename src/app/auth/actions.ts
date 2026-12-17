@@ -3,13 +3,30 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SIGN_IN_PER_EMAIL, SIGN_IN_PER_IP } from "@/config/rateLimits";
+import { isAdmin } from "@/lib/admin";
 import { landingPath } from "@/lib/profiles";
 import { clientIp, hashedKey, withinLimit } from "@/lib/rateLimit";
-import { type SignInState, signIn } from "@/lib/signin";
+import { ADMINS_ONLY, type SignInState, signIn } from "@/lib/signin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 // Public by design: signing in is how a session starts. Input is validated by signIn.
 export async function signInAction(_previous: SignInState | null, formData: FormData): Promise<SignInState> {
+  const { result, supabase, userId } = await passwordSignIn(formData);
+  if (result.ok) redirect(userId ? await landingPath(supabase, userId) : "/");
+  return result;
+}
+
+// Public by design, like signInAction: the same sign-in and limits, then admins only (T299).
+// Anyone else is signed straight back out, so the session never outlives the refusal.
+export async function adminSignInAction(_previous: SignInState | null, formData: FormData): Promise<SignInState> {
+  const { result, supabase } = await passwordSignIn(formData);
+  if (!result.ok) return result;
+  if (await isAdmin(supabase).catch(() => false)) redirect("/admin");
+  await supabase.auth.signOut({ scope: "local" });
+  return { ok: false, message: ADMINS_ONLY, values: { email: String(formData.get("email") ?? "") } };
+}
+
+async function passwordSignIn(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   const ip = clientIp(await headers());
   let userId: string | undefined;
@@ -33,8 +50,7 @@ export async function signInAction(_previous: SignInState | null, formData: Form
       return error.code === "email_not_confirmed" ? "email-not-confirmed" : "error";
     },
   });
-  if (result.ok) redirect(userId ? await landingPath(supabase, userId) : "/");
-  return result;
+  return { result, supabase, userId };
 }
 
 // Signing out without a session is harmless, so no auth check is needed. "local" signs out

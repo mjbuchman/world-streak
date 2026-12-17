@@ -12,21 +12,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Push the players migrations (M11-e, T292, T294; blocks merging its PR)
-- What is needed: run `npx supabase db push --remote` from the M11-e branch, then reply "pushed".
-- Where to put it: your terminal; it applies `20261218000000_players.sql` (players table, every account copied in, attempts and results now belong to players) and `20261218010000_ip_start_limit.sql` (`attempts.ip_hash`, `attempts.over_limit`, the `ip_daily_start_limit` setting).
-- Why: the settings page reads the new column, so the database must have it first.
-- Agent's recommendation: push when the PR's checks are green.
-
-### Set PLAYER_COOKIE_SECRET and IP_HASH_SALT (M11-e, T293, T294; blocks launch of anonymous play in T295)
-- What is needed: two long random values (for example from `openssl rand -base64 32`, one each) in Vercel's environment variables (Production and Preview) as `PLAYER_COOKIE_SECRET` and `IP_HASH_SALT`. Also add to `.env.example` (agents cannot edit it):
-  `# Signs the anonymous player cookie. Required in production; changing it makes every player new.`
-  `PLAYER_COOKIE_SECRET=`
-  `# Salts the per-day IP hashes for the per-IP start limit. Required in production.`
-  `IP_HASH_SALT=`
-- Where to put it: Vercel project settings, Environment Variables; `.env.example`.
-- Why: production refuses to create players or hash IPs without them.
-- Agent's recommendation: set both before T295 merges.
+### Confirm: pages read the player cookie directly (M11-f, T296)
+- What is needed: a yes, or a change. See docs/DECISIONS.md "Play without sign-in: how pages find the player": pages check the signed cookie on the server instead of calling a route handler; no cookie shows a fresh day with Cynic's new line "A fresh face. Three games, and I doubt you'll win two."
+- Where to put it: reply in chat.
+- Why: T296 suggested a route handler; this gives the same result with one fewer request.
+- Agent's recommendation: keep it.
 
 ### Please confirm: per-IP limit of 20 players a day (T294; blocks nothing)
 - What is needed: confirm 20 distinct players per IP per game day, or give another number (also editable in `/admin/settings`).
@@ -40,17 +30,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: DESIGN.md leaves the charity list and vote timing open.
 - Agent's recommendation: keep them.
 
-### Push the uncounted-days migration (M11-g, T298; blocks merging its PR)
-- What is needed: run `npx supabase db push --remote` from the M11-g branch, then reply "pushed".
-- Where to put it: your terminal; it applies `20261219000000_uncounted_days.sql` (`day_results.counted`, and flagged or over-limit days leave the pass-rate counters).
-- Why: the meter and the close should leave out flagged and over-limit days from the day this merges.
-- Agent's recommendation: push when the PR's checks are green.
-
-### Please confirm: flagged and over-limit days do not count (T298; blocks nothing)
-- What is needed: confirm, or keep the M10 rule that flagged attempts still count (docs/DECISIONS.md "Flagged and over-limit days do not count").
-- Where to put it: reply in chat.
-- Why: this reverses your Dec 14 confirmation of T263.
-- Agent's recommendation: confirm; a flagged day keeps its result for the player but does not move the meter.
+### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
+- What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
+- Where to put it: if Google instead lands you on the home page, add `https://<your domain>/auth/callback?next=admin` (or `https://<your domain>/**`) under Supabase dashboard → Authentication → URL Configuration → Redirect URLs.
+- Why: the admin sign-in returns to the same callback with `?next=admin`. Supabase normally allows any address on your Site URL's domain, so no change is expected.
+- Agent's recommendation: just try it once; email and password sign-in at `/admin/signin` works regardless.
 
 ### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
 - What is needed: add these lines to `.env.example` (agents cannot edit it):

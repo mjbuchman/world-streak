@@ -10,8 +10,10 @@ const vaultSaves = vi.hoisted(() => ({
   recordDonation: vi.fn<(db: unknown, form: FormData) => Promise<EditState>>(),
 }));
 const runLocalTool = vi.hoisted(() =>
-  vi.fn<(caller: unknown, db: unknown, form: FormData, now: Date, data: unknown) => Promise<ToolState>>(),
+  vi.fn<(caller: unknown, db: unknown, form: FormData, now: Date, data: unknown, playerId: string | null) => Promise<ToolState>>(),
 );
+const readPlayerId = vi.hoisted(() => vi.fn<() => string | null>(() => "player-1"));
+const cookieJar = vi.hoisted(() => ({ kind: "cookies" }));
 const devData = vi.hoisted(() => ({ kind: "dev data" }));
 const supabaseDevData = vi.hoisted(() => vi.fn(() => devData));
 const localToolsEnabled = vi.hoisted(() => vi.fn(() => true));
@@ -20,6 +22,8 @@ const revalidatePath = vi.hoisted(() => vi.fn());
 const sessionClient = vi.hoisted(() => ({ kind: "session" }));
 const serviceClient = vi.hoisted(() => ({ kind: "service" }));
 vi.mock("next/cache", () => ({ revalidatePath }));
+vi.mock("next/headers", () => ({ cookies: async () => cookieJar }));
+vi.mock("@/lib/player", () => ({ readPlayerId }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => sessionClient) }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient }));
 vi.mock("@/lib/adminEdit", () => ({ saveGameDayEdit }));
@@ -92,11 +96,12 @@ describe("markPaidAction", () => {
 });
 
 describe("localToolAction", () => {
-  it("runs the tool with the caller's client and the service role, then refreshes /admin", async () => {
+  it("runs the tool with the caller's client, the service role and this browser's player, then refreshes /admin", async () => {
     runLocalTool.mockResolvedValue({ ok: true, message: "Done." });
     const form = new FormData();
     expect(await localToolAction(null, form)).toEqual({ ok: true, message: "Done." });
-    expect(runLocalTool).toHaveBeenCalledWith(sessionClient, serviceClient, form, expect.any(Date), devData);
+    expect(readPlayerId).toHaveBeenCalledWith(cookieJar);
+    expect(runLocalTool).toHaveBeenCalledWith(sessionClient, serviceClient, form, expect.any(Date), devData, "player-1");
     expect(supabaseDevData).toHaveBeenCalledWith(serviceClient);
     expect(revalidatePath).toHaveBeenCalledWith("/admin");
   });

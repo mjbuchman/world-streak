@@ -4,7 +4,6 @@ import { nextPosition, type GameAttempt, type GameDay } from "./types";
 
 /** The database operations starting an attempt needs (see `supabaseAttemptStore`). */
 export type AttemptStore = {
-  hasProfile: (userId: string) => Promise<boolean>;
   /** Creates the game day and its lineup with the launch defaults if it does not exist yet. */
   ensureGameDay: (gameDate: string) => Promise<void>;
   /** The day's lineup and state, or null before the day exists (ensureGameDay creates it). */
@@ -20,6 +19,8 @@ export type AttemptStore = {
     gameDate: string;
     position: number;
     seed: number;
+    /** The start's IP, hashed for its game day (T294); the database marks a start over the limit. */
+    ipHash: string;
   }) => Promise<{ id: string } | "duplicate" | "day-closed">;
 };
 
@@ -35,11 +36,13 @@ export type Started = {
 
 export type StartResult =
   | { status: 200; body: Started }
-  | { status: 403; body: { error: "profile-required" } }
   | { status: 409; body: { error: "already-started" | "day-complete" | "day-closed" } };
 
 type StartInput = {
+  /** The player from the player cookie (T295); never a signed-in account's ID. */
   userId: string;
+  /** Hashes the caller's IP for the game day the start works out. */
+  ipHash: (gameDate: string) => string;
   now: Date;
   store: AttemptStore;
   /** An unsigned 32-bit integer from a secure source; the server, never the client, picks it. */
@@ -59,9 +62,7 @@ export async function requireGameDay(store: Pick<AttemptStore, "gameDay">, gameD
  * instance. A started game that was never submitted stays a loss, and the next start moves on
  * to the next game. Database errors are thrown, for the endpoint to answer 500.
  */
-export async function startAttempt({ userId, now, store, randomSeed }: StartInput): Promise<StartResult> {
-  if (!(await store.hasProfile(userId))) return { status: 403, body: { error: "profile-required" } };
-
+export async function startAttempt({ userId, ipHash, now, store, randomSeed }: StartInput): Promise<StartResult> {
   const gameDate = gameDateAt(now);
   await store.ensureGameDay(gameDate);
   const day = await requireGameDay(store, gameDate);
@@ -74,7 +75,7 @@ export async function startAttempt({ userId, now, store, randomSeed }: StartInpu
   const seed = randomSeed();
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error(`Not an unsigned 32-bit seed: ${seed}`);
 
-  const inserted = await store.insertAttempt({ userId, gameDate, position, seed });
+  const inserted = await store.insertAttempt({ userId, gameDate, position, seed, ipHash: ipHash(gameDate) });
   // A simultaneous request started this game first; its reply has the game.
   if (inserted === "duplicate") return { status: 409, body: { error: "already-started" } };
   // The deadline passed between working out the game date and the insert; nothing was stored.

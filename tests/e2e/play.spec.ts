@@ -4,7 +4,8 @@ import { expect, test } from "./support/fixtures";
 import { gotoReady, signUpViaForm } from "./support/pages";
 import { reachedRow, targetRow } from "../../src/components/stacking/rows";
 import { playTaps, skipCountdown, tapsForAMiss } from "./support/tower";
-import { adminClient, findUserByEmail } from "./support/supabase";
+import { adminClient } from "./support/supabase";
+import { CYNIC_LINES } from "../../src/config/cynic";
 
 test("the home page lists today's three games and offers Play", async ({ page }) => {
   await gotoReady(page, "/");
@@ -50,26 +51,40 @@ test("a run finished after the attempt was submitted elsewhere shows the stored 
   expect(stored?.score).toBe(simulate(instance.params, taps).score);
 });
 
-test("a signed-out visitor is asked to sign in, or to practice", async ({ page }) => {
+test("a visitor with no account plays the day's three games to a result and sees the Vault (T295, T296)", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await gotoReady(page, "/play");
   const main = page.getByRole("main");
-  await expect(main.getByText("Sign in to play today's three games.")).toBeVisible();
-  await expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin");
-  await expect(main.getByRole("link", { name: "Practice" })).toHaveAttribute("href", "/practice/stacking");
-  await expect(main.getByRole("button", { name: "Start" })).toHaveCount(0);
-  await expect(main.getByRole("link", { name: "Back", exact: true })).toHaveAttribute("href", "/");
-});
+  await expect(main.getByText(CYNIC_LINES.freshDay)).toBeVisible();
+  await expect(main.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Game 1 of 3: Teetering Tower" })).toBeVisible();
 
-test("a signed-in player without a profile is sent to complete it", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
-  const user = await findUserByEmail(email);
-  const { error } = await adminClient().from("profiles").delete().eq("id", user!.id);
-  if (error) throw error;
+  // Game 1 played on the page, lost on purpose; the first Start makes this browser's player.
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:30Z"));
+  const started = page.waitForResponse("**/api/attempts/start");
+  await page.getByRole("button", { name: "Start" }).click();
+  const instance = (await (await started).json()) as { params: StackingParams };
+  await expect(page.getByRole("status")).toHaveText("Row 1");
+  await skipCountdown(page);
+  await playTaps(page, tapsForAMiss(instance.params));
+  await page.clock.runFor(FALL_MS + 50);
+  await expect(page.getByRole("heading", { name: "Game 1 of 3: lost" })).toBeVisible();
 
+  // Games 2 and 3 started and left (each a loss): the day is decided with all three games used.
+  for (let game = 2; game <= 3; game++) expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
+  // Opened again (and hydrated before the click below), the page shows the same player's day.
   await gotoReady(page, "/play");
-  await expect(page).toHaveURL("/complete-profile");
+  await expect(main.getByText(CYNIC_LINES.freshDay)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Not today: two losses" })).toBeVisible();
+  await page.getByRole("link", { name: "See results" }).click();
+  await expect(page).toHaveURL("/play/results");
+  await expect(page.getByRole("heading", { name: "Not today: two losses" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Today's games" }).getByRole("listitem")).toHaveText([/Lost/, /Lost/, /Lost/]);
+
+  // The home page shows the same player's three games and the Vault panel.
+  await gotoReady(page, "/");
+  await expect(page.getByRole("region", { name: "The Vault" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Today's three games" }).getByRole("listitem")).toHaveText([/Lost$/, /Lost$/, /Lost$/]);
 });
 
 test("a player loses game 1 on purpose, sees the server's result, and after a reload is offered game 2", async ({ page, accounts }) => {
@@ -165,9 +180,7 @@ test("a game started and left counts as lost, with the next one offered", async 
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 });
 
-test("a decided day's results: the verdict, three rows and the share card, also after a reload",async ({ page, accounts }) => {
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
+test("a decided day's results, with no account: the verdict, three rows and the share card, also after a reload", async ({ page }) => {
   // Not decided yet: the results belong to /play.
   await gotoReady(page, "/play/results");
   await expect(page).toHaveURL("/play");
@@ -209,9 +222,7 @@ test("a decided day's results: the verdict, three rows and the share card, also 
   await expect(rows).toHaveCount(3);
 });
 
-test("a signed-out visitor to the results is asked to sign in", async ({ page }) => {
+test("a visitor with no player cookie is sent from the results to /play (T296)", async ({ page }) => {
   await gotoReady(page, "/play/results");
-  const main = page.getByRole("main");
-  await expect(main.getByText("Sign in to see your results for today.")).toBeVisible();
-  await expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin");
+  await expect(page).toHaveURL("/play");
 });

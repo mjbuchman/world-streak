@@ -211,13 +211,6 @@ describe("PlayToday starting a game", () => {
     }
   });
 
-  it("says what to do when the session has ended", async () => {
-    respond(json(401, { error: "x" }));
-    render(page(fresh));
-    await userEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("Your session has ended. Sign in again to play.");
-  });
-
   it("refuses to play a challenge this build does not know", async () => {
     respond(json(200, { ...started, challengeType: "chess" }));
     render(page(fresh));

@@ -6,11 +6,13 @@ const m = vi.hoisted(() => ({
   landingPath: vi.fn(),
   signOut: vi.fn(),
   updateUserById: vi.fn(),
+  isAdmin: vi.fn(),
 }));
 const client = { auth: { exchangeCodeForSession: m.exchangeCodeForSession, signOut: m.signOut } };
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => client }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({ auth: { admin: { updateUserById: m.updateUserById } } }) }));
 vi.mock("@/lib/profiles", () => ({ landingPath: m.landingPath }));
+vi.mock("@/lib/admin", () => ({ isAdmin: m.isAdmin }));
 
 import { GET } from "./route";
 
@@ -100,6 +102,53 @@ describe("GET /auth/callback", () => {
     expect(await callback("?code=abc")).toEqual({ status: 307, location: "http://localhost:3000/signin?error=oauth" });
     expect(m.signOut).toHaveBeenLastCalledWith({ scope: "local" });
     expect(m.landingPath).not.toHaveBeenCalled();
+  });
+
+  describe("an admin sign-in (next=admin, T299)", () => {
+    it("sends an admin to the admin page", async () => {
+      m.isAdmin.mockResolvedValueOnce(true);
+      expect(await callback("?code=abc&next=admin")).toEqual({ status: 307, location: "http://localhost:3000/admin" });
+      expect(m.isAdmin).toHaveBeenCalledWith(client);
+      expect(m.landingPath).not.toHaveBeenCalled();
+      expect(m.signOut).not.toHaveBeenCalled();
+    });
+
+    it("signs a non-admin straight out and refuses them", async () => {
+      m.isAdmin.mockResolvedValueOnce(false);
+      expect(await callback("?code=abc&next=admin")).toEqual({
+        status: 307,
+        location: "http://localhost:3000/admin/signin?error=refused",
+      });
+      expect(m.signOut).toHaveBeenCalledWith({ scope: "local" });
+    });
+
+    it("refuses, signed out, when the admin check fails", async () => {
+      m.isAdmin.mockRejectedValueOnce(new Error("down"));
+      expect(await callback("?code=abc&next=admin")).toEqual({
+        status: 307,
+        location: "http://localhost:3000/admin/signin?error=refused",
+      });
+      expect(m.signOut).toHaveBeenCalledWith({ scope: "local" });
+    });
+
+    it("returns a cancelled or failed Google sign-in to the admin sign-in page", async () => {
+      expect(await callback("?next=admin&error=access_denied")).toEqual({
+        status: 307,
+        location: "http://localhost:3000/admin/signin?error=oauth",
+      });
+      m.exchangeCodeForSession.mockResolvedValueOnce({ data: { user: null }, error: { code: "bad_code_verifier" } });
+      expect(await callback("?code=stale&next=admin")).toEqual({
+        status: 307,
+        location: "http://localhost:3000/admin/signin?error=oauth",
+      });
+      expect(m.isAdmin).not.toHaveBeenCalled();
+    });
+
+    it("treats any other next value as a player sign-in", async () => {
+      m.landingPath.mockResolvedValueOnce("/");
+      expect(await callback("?code=abc&next=https://evil.example")).toEqual({ status: 307, location: "http://localhost:3000/" });
+      expect(m.isAdmin).not.toHaveBeenCalled();
+    });
   });
 
   it("leaves an account alone once it was secured", async () => {

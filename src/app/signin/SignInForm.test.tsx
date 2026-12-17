@@ -24,6 +24,18 @@ async function submit(email: string, password: string) {
 }
 
 describe("SignInForm", () => {
+  it("submits to the action it is given instead of the player sign-in (T299)", async () => {
+    const adminAction = vi.fn<(previous: SignInState | null, form: FormData) => Promise<SignInState>>();
+    adminAction.mockResolvedValue({ ok: false, values: { email: "a@example.com" } });
+    const user = userEvent.setup();
+    render(<SignInForm action={adminAction} />);
+    await user.type(screen.getByLabelText("Email"), "a@example.com");
+    await user.type(screen.getByLabelText("Password"), "secret-pass");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await vi.waitFor(() => expect(adminAction).toHaveBeenCalledTimes(1));
+    expect(signInAction).not.toHaveBeenCalled();
+  });
+
   it("sends the email and password to the action", async () => {
     signInAction.mockResolvedValue({ ok: false, values: { email: "a@example.com" } });
     await submit("a@example.com", "secret-pass");

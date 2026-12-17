@@ -1,9 +1,4 @@
-// Server-only through `@/lib/supabase/server`, which starts with `import "server-only"`. It is
-// not imported here directly because Vitest resolves that package to its throwing entry point,
-// and the route tests mock the Supabase module instead.
-import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -22,16 +17,6 @@ export function errorResponse(status: number, code: string): NextResponse {
 
 /** Either the value a handler needs, or the response to send instead. */
 export type Outcome<T> = T | { response: NextResponse };
-
-/** The signed-in user, or a ready 401. */
-export async function requireUser(): Promise<Outcome<{ user: User }>> {
-  // getUser checks the session with the Auth server, so a forged cookie is rejected.
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user ? { user } : { response: errorResponse(401, "unauthenticated") };
-}
 
 /**
  * The parsed JSON body, or a ready 413 (`too-large`, by declared or actual size in bytes) or 400

@@ -77,7 +77,7 @@ export function LocalTools({ days, challenges, yesterday, maxPlayers }: LocalToo
 
       <form action={formAction} className={styles.tool} aria-label="Clear my day">
         <input type="hidden" name="tool" value="clear-my-day" />
-        <p className={styles.what}>Delete your own games and result today, so you can play the day again.</p>
+        <p className={styles.what}>Delete this browser&apos;s games and result today, so you can play the day again.</p>
         <Button type="submit" variant="secondary" loading={pending}>
           Clear my day
         </Button>

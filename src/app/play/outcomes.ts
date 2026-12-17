@@ -16,7 +16,7 @@ type Started = Extract<StartResult, { status: 200 }>["body"];
 
 // The parts of the endpoints' JSON this page reads, picked from the server's own types (T86), so
 // a renamed or added field shows up here. Refusals stay loose: the route handler adds its own
-// (sign-in, bad request, outage), and the page must cope with any.
+// (bad request, outage), and the page must cope with any.
 export type StartBody = Pick<Started, "attemptId" | "position" | "challengeType" | "params" | "passTarget"> | { error: string };
 export type SubmitBody = Pick<Submitted, "score" | "passed" | "passTarget" | "day"> | { error: string };
 
@@ -26,11 +26,6 @@ export const RESULTS_PATH = "/play/results";
 export const START_FAILED = "The game could not be started. Please try again.";
 // Start raced the deadline and the day closed first; nothing was stored, so nothing counted.
 export const START_DAY_CLOSED = "Today's games just closed. These are the next day's.";
-// Trying again cannot fix these two, so say what will.
-const START_REFUSED: Record<number, string> = {
-  401: "Your session has ended. Sign in again to play.",
-  403: "Finish setting up your account to play.",
-};
 // A refused result still counts as a lost game. One that never arrived may or may not have been
 // recorded, so it says only that.
 export const SUBMIT_FAILED = { heading: "Result not sent", message: "Your result could not be sent. Continue to see whether it counted." };
@@ -56,7 +51,7 @@ export function startOutcome(status: number, body: StartBody): StartOutcome {
   }
   if (status === 409 && body.error === "day-closed") return { name: "refresh", notice: START_DAY_CLOSED };
   if (status === 409) return { name: "refresh" };
-  return { name: "ready", error: START_REFUSED[status] ?? START_FAILED };
+  return { name: "ready", error: START_FAILED };
 }
 
 export type SubmitOutcome =
