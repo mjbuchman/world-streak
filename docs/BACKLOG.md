@@ -393,7 +393,7 @@ Planning notes for M11:
 
 ### T305 M11 end-to-end and phone checks
 - Type: feature
-- Status: in-progress
+- Status: done (#249)
 - Depends on: T286, T289, T292, T296, T300, T301
 - Acceptance criteria:
   - [ ] One Playwright flow: fresh visitor, no sign-in, plays the day's three games, sees the result, the Vault panel and the share card; then an admin (via `/admin/signin`) runs the close job locally, and the next load shows the deposit in `/vault` history and the new total.
@@ -404,7 +404,7 @@ Planning notes for M11:
 
 ### T306 Docs for the pivot
 - Type: docs
-- Status: todo
+- Status: in-progress
 - Depends on: T305
 - Acceptance criteria:
   - [ ] `README.md` "Running the app" lists the new environment variables (`PLAYER_COOKIE_SECRET`, `IP_HASH_SALT`, Turnstile keys) and the admin sign-in URL; `docs/DEPLOYMENT.md` adds the `db push --remote` order, the Turnstile setup and the pivot's launch checklist (set the ladder, set the IP limit, confirm the Jan 1, 2027 cycle start).

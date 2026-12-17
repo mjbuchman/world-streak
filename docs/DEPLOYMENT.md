@@ -53,32 +53,49 @@ In **Authentication**:
 | `NEXT_PUBLIC_ADS_ENABLED` | `false` until section 8 | No |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Empty until section 8 (`ca-pub-…`) | No |
 | `NEXT_PUBLIC_ADS_PLACEHOLDER` | Optional; leave unset (development only: grey boxes where ads go, never shown in production) | No |
-| `TURNSTILE_SITE_KEY` | The site key of a free Cloudflare Turnstile widget for your domain; empty turns the sign-up CAPTCHA off | No |
-| `TURNSTILE_SECRET_KEY` | The same widget's secret key; both must be set for the CAPTCHA to run | **Yes**: server only |
+| `TURNSTILE_SITE_KEY` | The site key of a free Cloudflare Turnstile widget for your domain (section 5a) | No |
+| `TURNSTILE_SECRET_KEY` | The same widget's secret key. Both must be set: a deployment without them refuses every scored game | **Yes**: server only |
+| `PLAYER_COOKIE_SECRET` | A long random string, for example from `openssl rand -base64 32`; signs the anonymous player cookie. Changing it turns every player into a new one | **Yes**: server only |
+| `IP_HASH_SALT` | Another long random string; salts the hashed IPs behind the per-IP daily limit | **Yes**: server only |
 | `LOCAL_TOOLS` | Leave unset (only the e2e tests set it, to use /admin's local tools in a production build against local Supabase) | No |
 
 These are the names in `.env.example` and the ones the app reads; a unit test (`tests/docs/deployment.test.ts`) fails if a new one is added without appearing here.
 
 3. Deploy, then open `/api/health` on the deployment: it should answer that the database is reachable.
 
+### 5a. Turnstile (free)
+
+1. In the Cloudflare dashboard, open **Turnstile → Add widget**, name it, add your domain (and `vercel.app` if you test on previews), and pick the **Managed** mode.
+2. Copy the site key and secret key into `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` above, then redeploy.
+3. Check: in a private window, start today's first game; the check should appear once, then not again that day.
+
 ## 6. Make the owner an admin
 
-1. Sign up on the deployed site with the owner's email, and complete the profile.
+1. Create the owner's login: in Supabase **Authentication → Users → Add user**, with the owner's email and a password (player sign-up is hidden since M11).
 2. In the Supabase SQL editor, run (with the real email):
 
    ```sql
    update profiles set is_admin = true where id = (select id from auth.users where email = '<owner email>');
    ```
 
-3. Sign out and in again, then open `/admin`: it should list today and the next 7 game days. Any other account gets a 404 there.
+3. Sign in at `/admin/signin` (linked from nowhere), which opens `/admin`: it should list today and the next 7 game days. Any other account gets a 404 there.
 
 ## 7. Deploying changes later
 
-- Vercel deploys `main` on every merge. Database changes go out with `npx supabase db push --remote` (section 2), **before** the code that needs them.
+- Vercel deploys `main` on every merge. Database changes go out with `npx supabase db push --remote` (section 2), **before** the code that needs them: push when the agent asks, after the PR's checks pass and before it merges. A PR with a migration waits for your push.
 - **Engine changes** (a challenge's rules, target ranges or scoring): the server replays each attempt with the engine it runs when the attempt is submitted, so an attempt started on the old engine and submitted on the new one could be scored differently. Deploy them when no attempt is open, for example just after the daily close at midnight UTC.
 - Check `/admin/settings` after a deploy if the change adds a setting.
 
 ## 8. Before public launch
+
+**The Cynic pivot (M11):**
+
+- [ ] `PLAYER_COOKIE_SECRET`, `IP_HASH_SALT` and both Turnstile keys set in Vercel (section 5); without them production refuses to run or refuses scored games.
+- [ ] **Vault ladder:** check the amounts per streak day in `/admin/vault` (defaults $2 for days 1-9, $3 for 10-19, $4 for 20-39, $5 from 40).
+- [ ] **IP limit:** check "Players per IP per day" in `/admin/settings` (default 20).
+- [ ] **Cycle start:** in the SQL editor, `select number, start_date, end_date from cycles order by number limit 1;` should show cycle 1 starting 2027-01-01; no deposits happen before then.
+
+**Earlier items:**
 
 - [ ] **Domain:** buy one, add it in Vercel (**Settings → Domains**), then update the Supabase Site URL and redirect URLs (section 4) and `NEXT_PUBLIC_SITE_URL` (section 5).
 - [ ] **Custom email provider:** Supabase's built-in email is rate limited and for testing only. Set up an SMTP provider in **Authentication → SMTP Settings** before any feature sends players email.
