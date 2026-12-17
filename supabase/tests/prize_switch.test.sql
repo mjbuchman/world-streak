@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 
 -- Read before the fixtures, which switch the prize on for the pre-pivot tests.
 select is((select prize_enabled from public.game_settings), false, 'the prize is off by default');
@@ -41,6 +41,12 @@ delete from public.cycles where number > 1;
 update public.game_settings set prize_enabled = false;
 select public.prepare_next_cycle(end_date) from public.cycles where number = 1;
 select is((select rollover_in_cents from public.cycles where number = 2), 0, 'the next cycle starts with no prize rolled over');
+update public.game_settings set prize_enabled = true;
+select public.prepare_next_cycle(end_date) from public.cycles where number = 2;
+select is(
+  (select rollover_in_cents from public.cycles where number = 3), (select base_prize_cents from public.cycles where number = 2),
+  'with the prize on, an unwon cycle rolls its prize over as before'
+);
 
 select * from finish();
 rollback;
