@@ -416,7 +416,7 @@ Planning notes for M11:
 
 ### T307 Patch and minor dependency refresh
 - Type: maintenance
-- Status: in-progress
+- Status: done (#251)
 - Depends on: none
 - Acceptance criteria:
   - [ ] `next` and `eslint-config-next` move to the latest 16.x; `@supabase/supabase-js`, `vitest` with `@vitest/coverage-v8`, `@playwright/test`, `jsdom`, `@testing-library/user-event` and `@types/react` to their latest version within the current major; `@types/node` stays on 24.x.
