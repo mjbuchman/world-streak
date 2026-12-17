@@ -7,6 +7,12 @@ vi.mock("@/lib/supabase/server", () => ({
     throw new Error("the header must not read cookies");
   },
 }));
+const flags = vi.hoisted(() => ({ accounts: false }));
+vi.mock("@/config/accounts", () => ({
+  get ACCOUNTS_ENABLED() {
+    return flags.accounts;
+  },
+}));
 vi.mock("./AccountStatus", () => ({
   AccountStatus: ({ signInLink }: { signInLink?: boolean }) => <span data-testid="account" data-sign-in-link={String(signInLink)} />,
 }));
@@ -29,5 +35,14 @@ describe("AccountHeader", () => {
 
   it("offers no sign-in link while player accounts are hidden (T300)", () => {
     expect(renderToStaticMarkup(<AccountHeader />)).toContain('data-sign-in-link="false"');
+  });
+
+  it("offers the sign-in link again when player accounts are turned on", () => {
+    flags.accounts = true;
+    try {
+      expect(renderToStaticMarkup(<AccountHeader />)).toContain('data-sign-in-link="true"');
+    } finally {
+      flags.accounts = false;
+    }
   });
 });
