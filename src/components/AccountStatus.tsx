@@ -23,9 +23,10 @@ async function readAccount(): Promise<Account> {
 /**
  * The header's account state, loaded in the browser after first paint so the pages around it
  * can be static (T130). Sign-in and sign-out navigate inside the app without remounting the
- * header, so the session is read again on every route change.
+ * header, so the session is read again on every route change. Without `signInLink` (player
+ * accounts hidden, T300) a visitor sees nothing, while a signed-in admin can still sign out.
  */
-export function AccountStatus() {
+export function AccountStatus({ signInLink = true }: { signInLink?: boolean }) {
   const pathname = usePathname();
   const [account, setAccount] = useState<Account>({ kind: "unknown" });
 
@@ -43,6 +44,7 @@ export function AccountStatus() {
   if (account.kind === "unknown") return <span className={styles.pending} />;
 
   if (account.kind === "signed-out") {
+    if (!signInLink) return null;
     return (
       <Link href="/signin" className={styles.textButton}>
         Sign in

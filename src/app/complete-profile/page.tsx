@@ -8,7 +8,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import styles from "@/app/auth/authPage.module.css";
 import { CompleteProfileForm } from "./CompleteProfileForm";
 
-export const metadata: Metadata = { title: "Finish setting up" };
+// Hidden while player accounts are off (T300); the proxy sends visitors home.
+export const metadata: Metadata = { title: "Finish setting up", robots: { index: false } };
 
 /** For signed-in players without a profile, usually after their first Google sign-in. */
 export default async function CompleteProfilePage() {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ACCOUNTS_ENABLED } from "@/config/accounts";
 import { GAME_NAME } from "@/config/game";
 import styles from "./AccountHeader.module.css";
 import { AccountStatus } from "./AccountStatus";
@@ -25,7 +26,7 @@ export function AccountHeader() {
       <Link href="/" className={styles.name} aria-label={GAME_NAME}>
         <Wordmark />
       </Link>
-      <AccountStatus />
+      <AccountStatus signInLink={ACCOUNTS_ENABLED} />
     </header>
   );
 }

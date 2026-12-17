@@ -301,7 +301,7 @@ Planning notes for M11:
 
 ### T297 Turnstile before the scored day
 - Type: feature
-- Status: in-progress
+- Status: done (#245)
 - Depends on: T295
 - Acceptance criteria:
   - [ ] With the existing `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` set (the owner set them in production), the first scored start of a game day requires a valid Turnstile token (verified server-side with the existing `src/lib/turnstile.ts`; fails closed); the widget shows before the first game and is not shown again for that day once passed (the pass is recorded against the player's day).
@@ -336,7 +336,7 @@ Planning notes for M11:
 
 ### T300 Hide accounts from players
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T296, T299
 - Acceptance criteria:
   - [ ] No header, footer or home link to sign-in, sign-up, profile or eligibility. `/signin`, `/signup` and `/complete-profile` redirect to `/` for visitors (admin uses `/admin/signin`) and are `noindex`; the code, tests for the underlying libraries and the database objects stay.

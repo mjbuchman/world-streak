@@ -2,7 +2,7 @@ import { paramsFromSeed } from "../../src/challenges/stacking/engine";
 import { FALL_MS } from "../../src/challenges/stacking/render";
 import { CANVAS_COLOR_TOKENS, ECHO_PATH_COLOR_TOKENS, FAIR_SPLIT_COLOR_TOKENS, FLASH_COUNT_COLOR_TOKENS, INK_COLOR_TOKENS } from "../../src/components/canvasTokens";
 import { expect, test } from "./support/fixtures";
-import { gotoReady, signUpViaForm } from "./support/pages";
+import { gotoReady } from "./support/pages";
 import { pinSeed, playTaps, skipCountdown, tapsForAMiss } from "./support/tower";
 
 // Checks only a real browser can make (jsdom has no layout, CSS or canvas): focus visibility,
@@ -21,9 +21,7 @@ test("the main button shows the mint focus ring when reached with the keyboard",
   await expect.poll(() => start.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("rgb(212, 180, 108)");
 });
 
-test("a busy Start keeps its name and its focus while the request is in flight", async ({ page, accounts }) => {
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
+test("a busy Start keeps its name and its focus while the request is in flight", async ({ page }) => {
   // Hold the start request so the busy state can be inspected.
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));

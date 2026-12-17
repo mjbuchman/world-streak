@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { addDays, gameDateAt } from "../../src/lib/gameDay";
 import { dayLabel } from "../../src/lib/streak/streak";
 import { expect, test } from "./support/fixtures";
-import { gotoReady, signUpViaForm, submitAndWait } from "./support/pages";
+import { gotoReady, submitAndWait } from "./support/pages";
 import { playerIdOf } from "./support/player";
 import { adminClient, findUserByEmail } from "./support/supabase";
 
@@ -14,13 +14,13 @@ test.describe.configure({ timeout: 60_000 });
 const ADMIN = { email: "admin@local.test", password: "admin-local-only" };
 
 async function signInAsAdmin(page: Page) {
-  await gotoReady(page, "/signin");
+  await gotoReady(page, "/admin/signin");
   await page.getByLabel("Email").fill(ADMIN.email);
   await page.getByLabel("Password").fill(ADMIN.password);
   await submitAndWait(page, page.getByRole("button", { name: "Sign in" }));
   // Six workers signing in at once against the dev server can take longer than the 5 s default
   // (the form was still busy, not refused); a wrong password still fails, on the sign-in page.
-  await expect(page).toHaveURL("/", { timeout: 15_000 });
+  await expect(page).toHaveURL("/admin", { timeout: 15_000 });
 }
 
 test("the seeded admin sees today and the next 7 game days", async ({ page }) => {
@@ -231,15 +231,6 @@ test("an admin draws the winner of a finished, won cycle once, sees who won and 
 });
 
 test("a signed-out visitor gets a 404", async ({ page }) => {
-  for (const path of ["/admin", "/admin/settings", "/admin/flags", "/admin/draw"]) {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(404);
-  }
-});
-
-test("a signed-in player who is not an admin gets a 404", async ({ page, accounts }) => {
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
   for (const path of ["/admin", "/admin/settings", "/admin/flags", "/admin/draw"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);

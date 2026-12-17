@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 const updateSession = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/session", () => ({ updateSession }));
 
-import { config, proxy } from "./proxy";
+import { config, hidesAccountPage, proxy } from "./proxy";
 
 describe("proxy", () => {
   it("refreshes the session for the request and returns that exact response", async () => {
@@ -13,6 +13,27 @@ describe("proxy", () => {
     updateSession.mockResolvedValueOnce(refreshed);
     expect(await proxy(request)).toBe(refreshed);
     expect(updateSession).toHaveBeenCalledWith(request);
+  });
+
+  it.each(["/signin", "/signup", "/complete-profile"])("sends %s home while player accounts are hidden (T300)", async (path) => {
+    updateSession.mockClear();
+    const response = await proxy(new NextRequest(`http://localhost:3000${path}?next=x`));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/");
+    expect(updateSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("hidesAccountPage", () => {
+  it("hides only the player account pages, and only while accounts are off", () => {
+    for (const path of ["/signin", "/signup", "/complete-profile"]) {
+      expect(hidesAccountPage(path)).toBe(true);
+      // Turning accounts on restores the pages.
+      expect(hidesAccountPage(path, true)).toBe(false);
+    }
+    for (const path of ["/", "/play", "/admin/signin", "/auth/callback", "/signin/extra", "/rules"]) {
+      expect(hidesAccountPage(path)).toBe(false);
+    }
   });
 });
 

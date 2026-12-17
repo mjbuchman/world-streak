@@ -26,7 +26,7 @@ test("practice tower works signed out, ends with a score and offers another go",
   await pinSeed(page, seed);
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await gotoReady(page, "/practice/stacking");
-  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("banner")).toBeVisible();
   await page.clock.pauseAt(new Date("2026-01-01T00:00:30Z"));
 
   await page.getByRole("button", { name: "Start" }).click();
@@ -70,7 +70,7 @@ test("a deliberate miss in practice ends the run with the score the engine gives
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByRole("status")).toHaveText("Row 1");
   // The header hides during practice runs too (DECISIONS, T81).
-  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeHidden();
+  await expect(page.getByRole("banner")).toBeHidden();
 
   const params = paramsFromSeed(seed);
   const taps = tapsForAMiss(params);
@@ -85,7 +85,7 @@ test("a deliberate miss in practice ends the run with the score the engine gives
   await expect(bigScore).toHaveText(String(score));
   // Scoreboard style: the display face.
   expect(await bigScore.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Oswald/i);
-  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("banner")).toBeVisible();
 
   // The next run shows this visit's best.
   await page.getByRole("button", { name: "Play again" }).click();

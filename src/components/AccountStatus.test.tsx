@@ -35,6 +35,19 @@ describe("AccountStatus", () => {
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   });
 
+  it("offers no sign-in without the link, but still signs a signed-in admin out (T300)", async () => {
+    m.getSession.mockResolvedValue(noSession);
+    const { container, rerender } = render(<AccountStatus signInLink={false} />);
+    await vi.waitFor(() => expect(m.getSession).toHaveBeenCalled());
+    await vi.waitFor(() => expect(container.querySelector("span")).toBeNull());
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+
+    m.getSession.mockResolvedValue(session("admin@example.com"));
+    m.pathname = "/admin";
+    rerender(<AccountStatus signInLink={false} />);
+    expect(await screen.findByRole("button", { name: "Sign out" })).toBeTruthy();
+  });
+
   it("shows the initial, the email and a sign-out button for a session", async () => {
     m.getSession.mockResolvedValue(session("player@example.com"));
     const { container } = render(<AccountStatus />);
