@@ -173,8 +173,9 @@ test("an admin dismisses a player's only flag, and the player's entry is back in
 test("the prize draw is off the admin menu and /admin/draw goes back to /admin (T301)", async ({ page }) => {
   await signInAsAdmin(page);
   await gotoReady(page, "/admin");
-  await expect(page.getByRole("link", { name: "Vault" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Prize draw" })).toHaveCount(0);
+  const menu = page.getByRole("navigation", { name: "Admin pages" });
+  await expect(menu.getByRole("link", { name: "Vault" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Prize draw" })).toHaveCount(0);
   await page.goto("/admin/draw");
   await expect(page).toHaveURL("/admin");
 });
