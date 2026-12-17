@@ -24,6 +24,8 @@ export type SubmitBody = Pick<Submitted, "score" | "passed" | "passTarget" | "da
 export const RESULTS_PATH = "/play/results";
 
 export const START_FAILED = "The game could not be started. Please try again.";
+// The day's first start needs the Turnstile check (T297); the widget sits above Start.
+export const START_HUMAN_CHECK = "Prove you're not a bot first. Finish the check above, then press Start again.";
 // Start raced the deadline and the day closed first; nothing was stored, so nothing counted.
 export const START_DAY_CLOSED = "Today's games just closed. These are the next day's.";
 // A refused result still counts as a lost game. One that never arrived may or may not have been
@@ -51,6 +53,7 @@ export function startOutcome(status: number, body: StartBody): StartOutcome {
   }
   if (status === 409 && body.error === "day-closed") return { name: "refresh", notice: START_DAY_CLOSED };
   if (status === 409) return { name: "refresh" };
+  if (status === 403 && body.error === "human-check") return { name: "ready", error: START_HUMAN_CHECK };
   return { name: "ready", error: START_FAILED };
 }
 

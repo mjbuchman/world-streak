@@ -36,6 +36,7 @@ export type Started = {
 
 export type StartResult =
   | { status: 200; body: Started }
+  | { status: 403; body: { error: "human-check" } }
   | { status: 409; body: { error: "already-started" | "day-complete" | "day-closed" } };
 
 type StartInput = {
@@ -47,6 +48,8 @@ type StartInput = {
   store: AttemptStore;
   /** An unsigned 32-bit integer from a secure source; the server, never the client, picks it. */
   randomSeed: () => number;
+  /** The Turnstile check (T297), run only before the player's first game of the day. */
+  humanCheck: () => Promise<boolean>;
 };
 
 /** Reads a lineup the start or submit flow needs; the day always exists after ensureGameDay. */
@@ -62,12 +65,15 @@ export async function requireGameDay(store: Pick<AttemptStore, "gameDay">, gameD
  * instance. A started game that was never submitted stays a loss, and the next start moves on
  * to the next game. Database errors are thrown, for the endpoint to answer 500.
  */
-export async function startAttempt({ userId, ipHash, now, store, randomSeed }: StartInput): Promise<StartResult> {
+export async function startAttempt({ userId, ipHash, now, store, randomSeed, humanCheck }: StartInput): Promise<StartResult> {
   const gameDate = gameDateAt(now);
   await store.ensureGameDay(gameDate);
   const day = await requireGameDay(store, gameDate);
+  const attempts = await store.dayAttempts(userId, gameDate);
+  // A game already started today is the record that the player passed the check that day.
+  if (attempts.length === 0 && !(await humanCheck())) return { status: 403, body: { error: "human-check" } };
   // A decided day still lets the player play its remaining game.
-  const position = nextPosition(day, await store.dayAttempts(userId, gameDate));
+  const position = nextPosition(day, attempts);
   if (position === null) return { status: 409, body: { error: "day-complete" } };
   const game = day.games[position - 1];
   const challenge = challengeForGameDay(gameDate, game.challengeType);

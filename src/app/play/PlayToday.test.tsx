@@ -30,6 +30,7 @@ vi.mock("@/components/flash-count/FlashCountGame", () => ({
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
+import { START_HUMAN_CHECK } from "./outcomes";
 import { PlayToday } from "./PlayToday";
 
 const attemptId = "0b6d1d6c-6c1e-4b8e-9a4a-5f3c2d1e0a9b";
@@ -185,6 +186,38 @@ describe("PlayToday starting a game", () => {
     expect(screen.queryByText(STACKING_HOW_TO)).toBeNull();
     expect(screen.queryByRole("link", { name: "Practice first" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Today's games" })).toBeNull();
+  });
+
+  it("shows the human check before the day's first game and sends its token with Start (T297)", async () => {
+    respond(json(200, started));
+    const view = render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
+    const widget = screen.getByTestId("turnstile");
+    expect(widget.getAttribute("data-sitekey")).toBe("site-key");
+    // Cloudflare's script adds this field inside the widget once the check passes.
+    const field = document.createElement("input");
+    field.name = "cf-turnstile-response";
+    field.value = "token-1";
+    widget.appendChild(field);
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    await screen.findByTestId("game");
+    expect(fetchSpy).toHaveBeenCalledWith("/api/attempts/start", { method: "POST", headers: { "x-turnstile-token": "token-1" } });
+    view.unmount();
+  });
+
+  it("shows no human check after the first game, or when Turnstile is off", () => {
+    render(<PlayToday firstGame="stacking" initial={dayOf(["won"])} turnstileSiteKey="site-key" />);
+    expect(screen.queryByTestId("turnstile")).toBeNull();
+    cleanup();
+    render(page(fresh));
+    expect(screen.queryByTestId("turnstile")).toBeNull();
+  });
+
+  it("asks to finish the human check when the server refuses the start", async () => {
+    respond(json(403, { error: "human-check" }));
+    render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(START_HUMAN_CHECK);
+    expect(screen.getByTestId("turnstile")).toBeTruthy();
   });
 
   it("shows Start as busy and hides Practice first while the request is in flight", async () => {

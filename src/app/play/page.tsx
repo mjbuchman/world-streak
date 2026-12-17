@@ -5,6 +5,7 @@ import { CYNIC_LINES } from "@/config/cynic";
 import { todaysChallenge, todaysDay } from "@/lib/attempts/today";
 import { readPlayerId } from "@/lib/player";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { PlayToday } from "./PlayToday";
 import styles from "./play.module.css";
 
@@ -25,7 +26,7 @@ export default async function PlayPage() {
     <PageShell title={PLAY_TITLE} backHref="/">
       {playerId === null && <p className={styles.cynic}>{CYNIC_LINES.freshDay}</p>}
       {/* Not keyed: PlayToday follows a refreshed day itself, and never mid-run (T69). */}
-      <PlayToday firstGame={challenge} initial={day} />
+      <PlayToday firstGame={challenge} initial={day} turnstileSiteKey={turnstileSiteKey()} />
     </PageShell>
   );
 }

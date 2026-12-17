@@ -37,7 +37,30 @@ const withAttempts = (attempts: GameAttempt[], overrides: Partial<AttemptStore> 
 
 // Stands in for hashIp: proves the start hashes for the game day it worked out.
 const ipHash = (gameDate: string) => `ip-hash-${gameDate}`;
-const start = (store: AttemptStore, seed = 1234) => startAttempt({ userId, ipHash, now, store, randomSeed: () => seed });
+const start = (store: AttemptStore, seed = 1234, humanCheck = vi.fn(async () => true)) =>
+  startAttempt({ userId, ipHash, now, store, randomSeed: () => seed, humanCheck });
+
+describe("startAttempt human check (T297)", () => {
+  it("asks for the human check before the player's first game of the day, and starts once it passes", async () => {
+    const humanCheck = vi.fn(async () => true);
+    expect(await start(fakeStore(), 1, humanCheck)).toMatchObject({ status: 200, body: { position: 1 } });
+    expect(humanCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers 403 human-check and stores nothing when the check fails", async () => {
+    const store = fakeStore();
+    expect(await start(store, 1, vi.fn(async () => false))).toEqual({ status: 403, body: { error: "human-check" } });
+    expect(store.insertAttempt).not.toHaveBeenCalled();
+  });
+
+  it("does not ask again once the player has a game that day: the first start records the pass", async () => {
+    for (const attempts of [[won(1)], [open(1)], [won(1), lost(2)]]) {
+      const humanCheck = vi.fn(async () => false);
+      expect(await start(withAttempts(attempts), 1, humanCheck)).toMatchObject({ status: 200 });
+      expect(humanCheck).not.toHaveBeenCalled();
+    }
+  });
+});
 
 describe("startAttempt", () => {
 

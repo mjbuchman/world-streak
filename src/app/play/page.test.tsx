@@ -55,6 +55,14 @@ describe("PlayPage", () => {
     expect(html).not.toMatch(/sign in|signin|complete-profile/i);
   });
 
+  it("hands PlayToday the Turnstile site key when Turnstile is on (T297)", async () => {
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
+    await render();
+    vi.unstubAllEnvs();
+    expect(m.playToday).toHaveBeenCalledWith({ firstGame: "stacking", initial: day, turnstileSiteKey: "site-key" });
+  });
+
   it("lets a failed day lookup reach the error page rather than hiding it", async () => {
     m.todaysDay.mockRejectedValueOnce(new Error("Day attempts lookup failed: timeout"));
     await expect(PlayPage()).rejects.toThrow("Day attempts lookup failed: timeout");
