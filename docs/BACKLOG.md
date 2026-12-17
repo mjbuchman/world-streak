@@ -313,7 +313,7 @@ Planning notes for M11:
 
 ### T298 Flagged and over-limit attempts do not count toward the pass rate
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T294
 - Acceptance criteria:
   - [ ] The running counters (attempts and passes per game day) and the close job's final pass rate exclude days from players whose attempt is flagged by the cheat checks or marked `over_limit`; the attempt itself is still stored and scored. A deliberate honest failure from an unflagged player always counts.

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { COLS, MAX_PATH_LENGTH, ROWS } from "../../../src/challenges/echo-path/path";
 import type { Colour } from "../../../src/challenges/ink/engine";
 import { BUTTON_ORDER } from "../../../src/challenges/ink/input";
+import { FLASH_COUNT_MIN_ANSWER_MS } from "../../../src/config/cheat";
 import { METER_CACHE_SECONDS } from "../../../src/config/meter";
 import { check } from "../../../src/lib/devData";
 import { gameDateAt } from "../../../src/lib/gameDay";
@@ -54,10 +55,14 @@ test.afterAll(async () => {
 
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
 
-/** Swift Sum: 999 misses round 1 by more than the 10-dot bank, so one answer ends the run (score 0). */
+/**
+ * Swift Sum: 999 misses round 1 by more than the 10-dot bank, so one answer ends the run (score 0).
+ * It answers at a human pace: an instant answer is flagged, and a flagged day leaves the meter (T298).
+ */
 async function missSwiftSum(page: Page) {
   await expect(page.locator("canvas")).toHaveAttribute("data-showing", "dots", { timeout: 10_000 });
   await expect(page.locator("canvas")).toHaveAttribute("data-showing", "clear");
+  await page.waitForTimeout(FLASH_COUNT_MIN_ANSWER_MS + 200);
   await page.getByRole("textbox", { name: "How many dots were there?" }).fill("999");
   await page.getByRole("button", { name: "Submit" }).click();
 }

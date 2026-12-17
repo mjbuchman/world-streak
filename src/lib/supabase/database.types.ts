@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"day_results": {
                   Row: {
-                    "counted_weight": number,"decided_at": string | null,"game_date": string,"losses": number,"outcome": string | null,"user_id": string,"wins": number
+                    "counted": boolean,"counted_weight": number,"decided_at": string | null,"game_date": string,"losses": number,"outcome": string | null,"user_id": string,"wins": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "counted_weight": number,"decided_at"?: string | null,"game_date": string,"losses"?: number,"outcome"?: string | null,"user_id": string,"wins"?: number
+                    "counted"?: boolean,"counted_weight": number,"decided_at"?: string | null,"game_date": string,"losses"?: number,"outcome"?: string | null,"user_id": string,"wins"?: number
                   }
                   Update: {
-                    "counted_weight"?: number,"decided_at"?: string | null,"game_date"?: string,"losses"?: number,"outcome"?: string | null,"user_id"?: string,"wins"?: number
+                    "counted"?: boolean,"counted_weight"?: number,"decided_at"?: string | null,"game_date"?: string,"losses"?: number,"outcome"?: string | null,"user_id"?: string,"wins"?: number
                   }
                   Relationships: [
                     {
@@ -526,6 +526,9 @@ isOneToOne: false
                            },
 "refresh_day_result":
 { Args: { "d": string,"p_attempt": string,"p_count": boolean,"p_user": string }; Returns: undefined
+                           },
+"refresh_flagged_day":
+{ Args: { "p_attempt_id": string }; Returns: undefined
                            },
 "review_cheat_flag":
 { Args: { "p_decision": string,"p_flag_id": number }; Returns: string

@@ -24,6 +24,12 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 - How to change it later: the limit is "Players per IP per day" in `/admin/settings`; a hard refusal would be a check of `startAllowed` in the start route (T295).
 - Confirmed by human: soft limit yes (Dec 16); the value 20 pending.
 
+### 2026-12-16 — Flagged and over-limit days do not count (T298)
+- Choice: flagged and over-limit attempts do not count (recommended; please confirm). This supersedes the M10 decision (T263) that flagged attempts still count. A player's day is left out of the completed and passed day counters (raw and weighted, which the meter and the close read) when any of that day's attempts is `over_limit` or has a cheat flag that is open or confirmed. A dismissed flag puts the day back. A flag recorded or reviewed after the day closed changes nothing, because a closed day's numbers are final. The day's attempts, scores, result and Vault-cycle entry are kept, and the player sees nothing different. The per-attempt `attempts` and `passes` counters still count every attempt: they are activity totals that nothing judges by.
+- Reason: BACKLOG T298. Players who cheat or flood one IP should not move the shared meter.
+- How to change it later: `refresh_day_result` and `recount_game_day` in `supabase/migrations/20261219000000_uncounted_days.sql` (the `day_results.counted` column).
+- Confirmed by human: pending
+
 ### 2026-12-16 — Vault admin: free-text charity, ladder change log (T290, T291)
 - Choice: the charity list and the vote happen off-site, so a cycle's charity is free text (up to 200 characters, an optional note up to 1000), editable until its donation is recorded. A donation is recorded once, only after the cycle ends, with a date after the cycle's end and not in the future, an https receipt link, and an amount that starts at the cycle's Vault total. Ladder edits are logged whole (who, when, all steps) in a new `vault_ladder_changes` table instead of `updated_at`/`updated_by` columns, because there is no admin audit trail to reuse and columns could not record a removed step.
 - Reason: BACKLOG T291 notes the vote is off-site and the site stores free text; T290 asks for an audit record.
