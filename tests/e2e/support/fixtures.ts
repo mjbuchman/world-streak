@@ -1,4 +1,5 @@
 import { test as base } from "@playwright/test";
+import { deletePlayerOf } from "./player";
 import { deleteUsersByEmail } from "./supabase";
 
 type Accounts = {
@@ -23,6 +24,8 @@ export const test = base.extend<{ accounts: Accounts }>({
   context: async ({ context }, provide) => {
     await context.setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
     await provide(context);
+    // Every browser plays as its own anonymous player (T293); it goes with the test.
+    await deletePlayerOf(context);
   },
   // The second parameter is Playwright's "use"; named "provide" so the React hooks lint rule
   // does not mistake it for a React hook.

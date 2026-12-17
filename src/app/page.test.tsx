@@ -5,8 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The meter and the streak panel have their own tests; here they are stand-ins.
 vi.mock("@/components/WorldStreak", () => ({ WorldStreak: () => <section aria-label="World streak" /> }));
 vi.mock("@/components/Meter", () => ({ Meter: () => <section aria-label="Today's meter" /> }));
-const m = vi.hoisted(() => ({ getClaims: vi.fn(), todaysLineup: vi.fn(), todaysDay: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => ({ auth: { getClaims: m.getClaims } })) }));
+const m = vi.hoisted(() => ({
+  readPlayerId: vi.fn<() => string | null>(),
+  todaysLineup: vi.fn(),
+  todaysDay: vi.fn(),
+  serverClient: { server: true },
+  adminClient: { admin: true },
+}));
+vi.mock("next/headers", () => ({ cookies: async () => ({}) }));
+vi.mock("@/lib/player", () => ({ readPlayerId: m.readPlayerId }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn(async () => m.serverClient) }));
+vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => m.adminClient }));
 vi.mock("@/lib/attempts/today", () => ({ todaysLineup: m.todaysLineup, todaysDay: m.todaysDay, DEFAULT_CHALLENGE: "stacking" }));
 
 import { CYNIC_LINES } from "@/config/cynic";
@@ -30,7 +39,7 @@ const listed = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.getClaims.mockResolvedValue({ data: null });
+  m.readPlayerId.mockReturnValue(null);
   m.todaysLineup.mockResolvedValue(lineup);
 });
 
@@ -63,23 +72,24 @@ describe("Home", () => {
     expect(order).toEqual(["Today's meter", expect.stringContaining("Today's three games"), "The Vault", "World streak"]);
   });
 
-  it("lists today's three games in order, all to play, for a visitor", async () => {
+  it("lists today's three games in order, all to play, for a visitor with no player cookie", async () => {
     render(await Home());
     expect(listed()).toEqual(["Teetering TowerTo play", "Swift SumTo play", "Second SenseTo play"]);
     expect(m.todaysDay).not.toHaveBeenCalled();
+    expect(m.todaysLineup).toHaveBeenCalledWith(m.serverClient, expect.any(Date));
   });
 
-  it("shows the signed-in player's progress, a game left unfinished as lost", async () => {
-    m.getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } } });
+  it("shows the cookie player's progress (T296), a game left unfinished as lost", async () => {
+    m.readPlayerId.mockReturnValue("player-1");
     m.todaysDay.mockResolvedValue({ games: [game(1, "won", 12), game(2, "in-progress"), game(3, "not-started")] });
     render(await Home());
     expect(listed()).toEqual(["Teetering TowerWon", "Swift SumLost", "Second SenseTo play"]);
-    expect(m.todaysDay).toHaveBeenCalledWith(expect.anything(), "u1", expect.any(Date));
+    expect(m.todaysDay).toHaveBeenCalledWith(m.adminClient, "player-1", expect.any(Date));
     expect(m.todaysLineup).not.toHaveBeenCalled();
   });
 
-  it("falls back to the lineup rule when the signed-in player's day does not exist yet", async () => {
-    m.getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } } });
+  it("falls back to the lineup rule when the cookie player's day does not exist yet", async () => {
+    m.readPlayerId.mockReturnValue("player-1");
     m.todaysDay.mockResolvedValue({ games: [] });
     render(await Home());
     expect(listed()).toEqual(["Teetering TowerTo play", "Swift SumTo play", "Second SenseTo play"]);

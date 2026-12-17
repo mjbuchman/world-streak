@@ -16,6 +16,8 @@ export const CYNIC_LINES = {
   stake: "Tonight's money is on the table. I fully expect to keep it.",
   /** When the nightly deposit goes into the Vault. */
   deposit: "Deposited. Under protest.",
+  /** On /play for a visitor this browser has no day for yet (new, or the cookie was cleared). */
+  freshDay: "A fresh face. Three games, and I doubt you'll win two.",
   /** Under a player's passed day. */
   playerPassed: "You passed. One of you had to.",
   /** Under a player's failed day. */

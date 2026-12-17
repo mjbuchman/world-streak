@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { isChallengeType } from "@/challenges/registry";
 import { AdSlot } from "@/components/AdSlot";
 import { Countdown } from "@/components/Countdown";
@@ -9,6 +10,8 @@ import { PageShell } from "@/components/ui/PageShell";
 import { CYNIC_LINES } from "@/config/cynic";
 import { GAME_NAME } from "@/config/game";
 import { DEFAULT_CHALLENGE, todaysDay, todaysLineup, type GameStatus } from "@/lib/attempts/today";
+import { readPlayerId } from "@/lib/player";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import styles from "./page.module.css";
 
@@ -22,10 +25,13 @@ const HOME_STATUS: Record<GameStatus["status"], HomeGame["status"]> = {
   "not-started": "to-play",
 };
 
-/** Today's games with the signed-in player's progress; all to play before their day exists. */
-async function homeGames(db: Db, userId: string | undefined, now: Date): Promise<HomeGame[]> {
-  if (userId) {
-    const day = await todaysDay(db, userId, now);
+/**
+ * Today's games with the cookie player's progress (T296), read with the service-role client as
+ * /play does; all to play before their day exists. The public lineup needs only the server client.
+ */
+async function homeGames(db: Db, playerId: string | null, now: Date): Promise<HomeGame[]> {
+  if (playerId) {
+    const day = await todaysDay(createSupabaseAdminClient(), playerId, now);
     // A game this build cannot name (a stale lineup) is left out rather than breaking the page.
     const games = day.games.flatMap(({ challengeType, status }): HomeGame[] =>
       isChallengeType(challengeType) ? [{ challengeType, status: HOME_STATUS[status] }] : [],
@@ -43,11 +49,11 @@ async function homeGames(db: Db, userId: string | undefined, now: Date): Promise
 export default async function Home() {
   // Outside the try: reading the request cookies is how Next.js learns the page is dynamic.
   const db = await createSupabaseServerClient();
+  const jar = await cookies();
   // A failed read shows the default game rather than an error page; /play reads it again.
   let games: HomeGame[] = [{ challengeType: DEFAULT_CHALLENGE, status: "to-play" }];
   try {
-    const { data } = await db.auth.getClaims();
-    games = await homeGames(db, data?.claims.sub, new Date());
+    games = await homeGames(db, readPlayerId(jar), new Date());
   } catch (error) {
     console.error(error);
   }

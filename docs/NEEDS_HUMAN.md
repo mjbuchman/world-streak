@@ -12,21 +12,21 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Push the players migrations (M11-e, T292, T294; blocks merging its PR)
-- What is needed: run `npx supabase db push --remote` from the M11-e branch, then reply "pushed".
-- Where to put it: your terminal; it applies `20261218000000_players.sql` (players table, every account copied in, attempts and results now belong to players) and `20261218010000_ip_start_limit.sql` (`attempts.ip_hash`, `attempts.over_limit`, the `ip_daily_start_limit` setting).
-- Why: the settings page reads the new column, so the database must have it first.
-- Agent's recommendation: push when the PR's checks are green.
-
-### Set PLAYER_COOKIE_SECRET and IP_HASH_SALT (M11-e, T293, T294; blocks launch of anonymous play in T295)
+### Set PLAYER_COOKIE_SECRET and IP_HASH_SALT (M11-e, T293, T294; blocks merging the M11-f PR)
 - What is needed: two long random values (for example from `openssl rand -base64 32`, one each) in Vercel's environment variables (Production and Preview) as `PLAYER_COOKIE_SECRET` and `IP_HASH_SALT`. Also add to `.env.example` (agents cannot edit it):
   `# Signs the anonymous player cookie. Required in production; changing it makes every player new.`
   `PLAYER_COOKIE_SECRET=`
   `# Salts the per-day IP hashes for the per-IP start limit. Required in production.`
   `IP_HASH_SALT=`
 - Where to put it: Vercel project settings, Environment Variables; `.env.example`.
-- Why: production refuses to create players or hash IPs without them.
-- Agent's recommendation: set both before T295 merges.
+- Why: production refuses to create players or hash IPs without them. Once the M11-f PR (T295, T296) merges, every start in production goes through them, so without them nobody can play. That PR is left without auto-merge until you reply "secrets set".
+- Agent's recommendation: set both now, then reply "secrets set".
+
+### Confirm: pages read the player cookie directly (M11-f, T296)
+- What is needed: a yes, or a change. See docs/DECISIONS.md "Play without sign-in: how pages find the player": pages check the signed cookie on the server instead of calling a route handler; no cookie shows a fresh day with Cynic's new line "A fresh face. Three games, and I doubt you'll win two."
+- Where to put it: reply in chat.
+- Why: T296 suggested a route handler; this gives the same result with one fewer request.
+- Agent's recommendation: keep it.
 
 ### Please confirm: per-IP limit of 20 players a day (T294; blocks nothing)
 - What is needed: confirm 20 distinct players per IP per game day, or give another number (also editable in `/admin/settings`).

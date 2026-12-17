@@ -154,6 +154,20 @@ describe("todaysDay", () => {
     expect(at.calls).toContainEqual(["game_days", "eq", "game_date", "2026-11-09"]);
   });
 
+  it("gives a visitor with no player yet a fresh day, without looking up anyone's attempts", async () => {
+    const { db, calls } = fakeTables({ game_days: ok(lineup) });
+    expect(await todaysDay(db, null, now)).toEqual({
+      gameDate: "2026-11-08",
+      games: games.map((game) => ({ ...game, status: "not-started" })),
+      wins: 0,
+      losses: 0,
+      outcome: null,
+      nextPosition: 1,
+    });
+    expect(calls.map((call) => call[0])).not.toContain("attempts");
+    expect(calls.map((call) => call[0])).not.toContain("day_results");
+  });
+
   it("throws on a database error, rather than offering a Start that would fail", async () => {
     const { db } = fakeTables({ attempts: { data: null, error: { message: "connection refused" } } });
     await expect(todaysDay(db, userId, now)).rejects.toThrow(/connection refused/);

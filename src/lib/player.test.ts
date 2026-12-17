@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeSupabase, type FakeResult } from "@/lib/testing/fakeSupabase";
-import { getOrCreatePlayer, playerCookieName, signPlayerId, verifyPlayerCookie, type CookieJar, type CookieOptions } from "./player";
+import { getOrCreatePlayer, playerCookieName, readPlayerId, signPlayerId, verifyPlayerCookie, type CookieJar, type CookieOptions } from "./player";
 import { serverSecret } from "./serverSecret";
 
 const OLD = "11111111-1111-4111-8111-111111111111";
@@ -34,6 +34,15 @@ describe("verifyPlayerCookie", () => {
     expect(verifyPlayerCookie(signPlayerId("not-a-uuid", "s"), "s")).toBeNull();
     expect(verifyPlayerCookie("", "s")).toBeNull();
     expect(verifyPlayerCookie(undefined, "s")).toBeNull();
+  });
+});
+
+describe("readPlayerId", () => {
+  it("returns the signed player's ID, or null for no cookie or a bad one, without touching the database", () => {
+    expect(readPlayerId(jar(validCookie()).cookies)).toBe(OLD);
+    expect(readPlayerId(jar().cookies)).toBeNull();
+    expect(readPlayerId(jar(OLD).cookies)).toBeNull();
+    expect(readPlayerId(jar(`${NEW}.${validCookie().split(".")[1]}`).cookies)).toBeNull();
   });
 });
 

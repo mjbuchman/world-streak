@@ -2,6 +2,7 @@ import { chromium, type FullConfig, type Page } from "@playwright/test";
 import { gameDateAt } from "../../src/lib/gameDay";
 import { uniqueClientIp } from "./support/fixtures";
 import { E2E_PASSWORD, gotoReady, signUpViaForm, submitAndWait } from "./support/pages";
+import { deletePlayerOf } from "./support/player";
 import { adminClient, deleteUsersByEmail } from "./support/supabase";
 
 /** Pages a visitor opens. */
@@ -90,8 +91,9 @@ async function warmUp(config: FullConfig): Promise<void> {
     // A cold first compile can take a while; the tests' own waits stay as they are.
     page.setDefaultTimeout(120_000);
     await warm(page, VISITOR_PATHS);
-    // The API routes, answered without a session (401) or as public data.
+    // The API routes. The start makes an anonymous player (T293), deleted again with its attempt.
     for (const path of ["/api/attempts/start", "/api/attempts/submit"]) await page.request.post(path, { data: {} });
+    await deletePlayerOf(page.context());
     for (const path of ["/api/meter", "/api/vault", "/api/health"]) await page.request.get(path);
 
     // A player: the sign-up, sign-out and sign-in actions, and the signed-in pages (the game on /play).

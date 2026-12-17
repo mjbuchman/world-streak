@@ -62,6 +62,8 @@ async function expectControlOnScreen(page: Page, control: Locator, marginBelow =
 }
 
 async function tap(page: Page, target: Locator) {
+  // A touch lands on screen coordinates, so the target must be on screen first.
+  await target.scrollIntoViewIfNeeded();
   const box = (await target.boundingBox())!;
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
 }
@@ -277,9 +279,7 @@ test("Confusing Colors fits the phone: the word, the bank and all four buttons o
   await expectPhoneFriendly(page);
 });
 
-test("the /play screens between games, after the day is decided, and the results fit the phone", async ({ page, accounts }) => {
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
+test("the /play screens between games, after the day is decided, and the results fit the phone", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await gotoReady(page, "/play");
   await page.clock.pauseAt(new Date("2026-01-01T00:00:30Z"));

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { saveGameDayEdit } from "@/lib/adminEdit";
 import { reviewFlag } from "@/lib/adminFlags";
 import type { EditState } from "@/lib/adminForm";
@@ -8,6 +9,7 @@ import { saveGameSettings } from "@/lib/adminSettings";
 import { recordDonation, saveVaultLadder, setCycleCharity } from "@/lib/adminVault";
 import { drawCycle, markPaid } from "@/lib/draw";
 import { localToolsEnabled, runLocalTool, supabaseDevData, type ToolState } from "@/lib/localTools";
+import { readPlayerId } from "@/lib/player";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -68,7 +70,9 @@ export async function localToolAction(_previous: ToolState | null, form: FormDat
   // Checked before the service-role client is even made.
   if (!localToolsEnabled()) return { ok: false, message: "Local tools work only with the local Supabase." };
   const service = createSupabaseAdminClient();
-  const state = await runLocalTool(await createSupabaseServerClient(), service, form, new Date(), supabaseDevData(service));
+  const caller = await createSupabaseServerClient();
+  const playerId = readPlayerId(await cookies());
+  const state = await runLocalTool(caller, service, form, new Date(), supabaseDevData(service), playerId);
   if (state.ok) revalidatePath("/admin");
   return state;
 }

@@ -11,13 +11,13 @@ function fakeDb(results: Result[]) {
 
 const ok = (data: unknown = null): Result => ({ data, error: null });
 
-/** The signed-in caller: their admin answer and their user. */
-function caller(admin = true, userId: string | null = "user-1") {
-  const { db } = fakeDb([ok(admin)]);
-  return Object.assign(db, {
-    auth: { getUser: async () => ({ data: { user: userId ? { id: userId } : null }, error: null }) },
-  }) as unknown as SupabaseClient;
+/** The signed-in caller: their admin answer. */
+function caller(admin = true) {
+  return fakeDb([ok(admin)]).db as unknown as SupabaseClient;
 }
+
+/** This browser's player cookie, whose games "Clear my day" clears. */
+const PLAYER = "player-1";
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
@@ -51,7 +51,7 @@ describe("every tool shows a failed step as a refusal (T120)", () => {
     ["restore-pool", {}, "Saving the pool failed: boom"],
   ])("%s", async (tool, fields, message) => {
     const { db } = fakeDb([boom, boom]);
-    expect(await runLocalTool(caller(), db, form({ tool, ...fields }), NOW, fakeData())).toEqual({ ok: false, message });
+    expect(await runLocalTool(caller(), db, form({ tool, ...fields }), NOW, fakeData(), PLAYER)).toEqual({ ok: false, message });
   });
 
   it("remove-fake-players", async () => {
@@ -209,32 +209,32 @@ describe("set-lineup", () => {
 describe("clear-my-day", () => {
   const clear = form({ tool: "clear-my-day" });
 
-  it("deletes all the caller's games today (their day result goes with them) and recounts the day", async () => {
+  it("deletes all the cookie player's games today (their day result goes with them) and recounts the day", async () => {
     const { db, calls } = fakeDb([ok([{ id: "a-1" }, { id: "a-2" }, { id: "a-3" }]), ok()]);
-    expect(await runLocalTool(caller(), db, clear, NOW, fakeData())).toEqual({
+    expect(await runLocalTool(caller(), db, clear, NOW, fakeData(), PLAYER)).toEqual({
       ok: true,
       message: "Your day is cleared (3 games). You can play it again.",
     });
     expect(calls).toEqual([
-      [["from", "attempts"], ["delete"], ["eq", "user_id", "user-1"], ["eq", "game_date", "2026-11-12"], ["select", "id"]],
+      [["from", "attempts"], ["delete"], ["eq", "user_id", PLAYER], ["eq", "game_date", "2026-11-12"], ["select", "id"]],
       [["rpc", "recount_game_day", { d: "2026-11-12" }]],
     ]);
   });
 
   it("counts a single game in the singular", async () => {
     const { db } = fakeDb([ok([{ id: "a-1" }]), ok()]);
-    expect((await runLocalTool(caller(), db, clear, NOW, fakeData())).message).toBe("Your day is cleared (1 game). You can play it again.");
+    expect((await runLocalTool(caller(), db, clear, NOW, fakeData(), PLAYER)).message).toBe("Your day is cleared (1 game). You can play it again.");
   });
 
   it("says so when there is nothing to clear, without recounting", async () => {
     const { db, calls } = fakeDb([ok([])]);
-    expect(await runLocalTool(caller(), db, clear, NOW, fakeData())).toEqual({ ok: false, message: "You have not played today." });
+    expect(await runLocalTool(caller(), db, clear, NOW, fakeData(), PLAYER)).toEqual({ ok: false, message: "You have not played today." });
     expect(calls).toHaveLength(1);
   });
 
-  it("asks a caller whose session has gone to sign in again", async () => {
+  it("has nothing to clear for a browser with no player cookie, and deletes nothing", async () => {
     const { db, calls } = fakeDb([]);
-    expect((await runLocalTool(caller(true, null), db, clear, NOW, fakeData())).ok).toBe(false);
+    expect(await runLocalTool(caller(), db, clear, NOW, fakeData(), null)).toEqual({ ok: false, message: "You have not played today." });
     expect(calls).toEqual([]);
   });
 });
