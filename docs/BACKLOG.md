@@ -336,7 +336,7 @@ Planning notes for M11:
 
 ### T300 Hide accounts from players
 - Type: feature
-- Status: in-progress
+- Status: done (#246)
 - Depends on: T296, T299
 - Acceptance criteria:
   - [ ] No header, footer or home link to sign-in, sign-up, profile or eligibility. `/signin`, `/signup` and `/complete-profile` redirect to `/` for visitors (admin uses `/admin/signin`) and are `noindex`; the code, tests for the underlying libraries and the database objects stay.
@@ -372,7 +372,7 @@ Planning notes for M11:
 
 ### T303 Privacy and terms for anonymous play
 - Type: docs
-- Status: todo
+- Status: in-progress
 - Depends on: T297, T294
 - Acceptance criteria:
   - [ ] `/privacy` describes what is now collected: the anonymous player cookie, a hashed IP address kept per game day for abuse limits, scores and inputs, Turnstile (Cloudflare), ads (Google AdSense and its cookies) and admin sign-in only; no accounts, emails, dates of birth or regions from players. It states the site is not directed at children and the contact email.
