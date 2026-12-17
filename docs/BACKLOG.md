@@ -349,7 +349,7 @@ Planning notes for M11:
 
 ### T301 Hide prize, draw, entries and `/rules`
 - Type: feature
-- Status: in-progress
+- Status: done (#248)
 - Depends on: T296
 - Acceptance criteria:
   - [ ] `/rules` redirects to `/vault` (or `/`) and stays `noindex`; the rules link and checkbox are gone from every page; no entries are created for any attempt (the entries trigger or code path is switched off by a `prize_enabled` setting, default false); the prize panel and cycle-end prize logic do not run.
@@ -393,7 +393,7 @@ Planning notes for M11:
 
 ### T305 M11 end-to-end and phone checks
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T286, T289, T292, T296, T300, T301
 - Acceptance criteria:
   - [ ] One Playwright flow: fresh visitor, no sign-in, plays the day's three games, sees the result, the Vault panel and the share card; then an admin (via `/admin/signin`) runs the close job locally, and the next load shows the deposit in `/vault` history and the new total.

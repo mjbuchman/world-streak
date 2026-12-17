@@ -37,6 +37,8 @@ describe("privacySections", () => {
     }
     expect(all).toContain(EMAIL);
     expect(all).not.toMatch(OLD_CONTEST_WORDING);
+    // Players never sign in or up; the admin's login is named without those words (T305).
+    expect(all).not.toMatch(/\bsign[ -]?(in|up)\b/i);
   });
 
   it("collects no account details from players (T303)", () => {

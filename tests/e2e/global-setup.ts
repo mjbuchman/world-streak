@@ -1,7 +1,7 @@
 import { chromium, type FullConfig, type Page } from "@playwright/test";
 import { gameDateAt } from "../../src/lib/gameDay";
 import { uniqueClientIp } from "./support/fixtures";
-import { gotoReady, submitAndWait } from "./support/pages";
+import { gotoReady, signInAsAdmin, submitAndWait } from "./support/pages";
 import { deletePlayerOf } from "./support/player";
 import { adminClient } from "./support/supabase";
 
@@ -10,22 +10,9 @@ export const VISITOR_PATHS = ["/", "/play", "/terms", "/privacy", "/practice", "
 /** Pages the admin opens. */
 export const ADMIN_PATHS = ["/admin", "/admin/settings", "/admin/flags"] as const;
 
-// The local-only admin from supabase/seed.sql (as in admin.spec.ts). Without the seed, the
-// warm-up fails at this sign-in; apply it with `npx supabase db query -f supabase/seed.sql`.
-const ADMIN = { email: "admin@local.test", password: "admin-local-only" };
-
 /** Opens each path in turn and waits for it to hydrate (so its server and client code are compiled). */
 export async function warm(page: Page, paths: readonly string[]): Promise<void> {
   for (const path of paths) await gotoReady(page, path);
-}
-
-/** Signs the admin in through the admin sign-in form (T299), landing on /admin. */
-async function signInAsAdmin(page: Page): Promise<void> {
-  await gotoReady(page, "/admin/signin");
-  await page.getByLabel("Email").fill(ADMIN.email);
-  await page.getByLabel("Password").fill(ADMIN.password);
-  await submitAndWait(page, page.getByRole("main").getByRole("button", { name: "Sign in" }));
-  await page.waitForURL((url) => url.pathname === "/admin");
 }
 
 /** Before the workers start: pin today to the Tower, and warm the dev server locally. Playwright runs the returned step after them. */
@@ -88,7 +75,9 @@ async function warmUp(config: FullConfig): Promise<void> {
     await deletePlayerOf(page.context());
     for (const path of ["/api/meter", "/api/vault", "/api/health"]) await page.request.get(path);
 
-    // The admin pages and their actions (T216): compiled mid-run, they made admin.spec's sign-ins time out.
+    // The admin pages and their actions (T216): compiled mid-run, they made admin.spec's sign-ins
+    // time out. Without supabase/seed.sql's admin this sign-in fails; apply it with
+    // `npx supabase db query -f supabase/seed.sql`.
     await signInAsAdmin(page);
     await warm(page, ADMIN_PATHS);
     await submitAndWait(page, page.getByRole("banner").getByRole("button", { name: "Sign out" }));
