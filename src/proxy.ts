@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { ACCOUNTS_ENABLED } from "@/config/accounts";
+import { PRIZE_ENABLED } from "@/config/prize";
 import { updateSession } from "@/lib/supabase/session";
 
 const PLAYER_ACCOUNT_PAGES = new Set(["/signin", "/signup", "/complete-profile"]);
@@ -9,10 +10,22 @@ export function hidesAccountPage(pathname: string, accountsEnabled = ACCOUNTS_EN
   return !accountsEnabled && PLAYER_ACCOUNT_PAGES.has(pathname);
 }
 
+const PRIZE_PAGE_REDIRECTS = new Map([
+  ["/rules", "/vault"],
+  ["/admin/draw", "/admin"],
+]);
+
+/** Where a prize page sends its visitors while the prize is off (T301), or null to serve it. */
+export function prizePageRedirect(pathname: string, prizeEnabled = PRIZE_ENABLED): string | null {
+  return prizeEnabled ? null : (PRIZE_PAGE_REDIRECTS.get(pathname) ?? null);
+}
+
 // Next.js 16 renamed "middleware" to "proxy"; this runs before every matched request.
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   // Redirected before any session work: a hidden page has nothing to do with the session.
-  if (hidesAccountPage(request.nextUrl.pathname)) return NextResponse.redirect(new URL("/", request.url));
+  const hiddenTo = hidesAccountPage(pathname) ? "/" : prizePageRedirect(pathname);
+  if (hiddenTo !== null) return NextResponse.redirect(new URL(hiddenTo, request.url));
   return updateSession(request);
 }
 

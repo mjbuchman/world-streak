@@ -6,9 +6,9 @@ import { deletePlayerOf } from "./support/player";
 import { adminClient } from "./support/supabase";
 
 /** Pages a visitor opens (play needs no account, T296). */
-export const VISITOR_PATHS = ["/", "/play", "/rules", "/terms", "/privacy", "/practice", "/practice/stacking", "/practice/inner-clock", "/practice/flash-count", "/practice/echo-path", "/practice/fair-split", "/practice/ink", "/history", "/vault", "/admin", "/admin/signin", "/auth/callback?error=warmup"] as const;
+export const VISITOR_PATHS = ["/", "/play", "/terms", "/privacy", "/practice", "/practice/stacking", "/practice/inner-clock", "/practice/flash-count", "/practice/echo-path", "/practice/fair-split", "/practice/ink", "/history", "/vault", "/admin", "/admin/signin", "/auth/callback?error=warmup"] as const;
 /** Pages the admin opens. */
-export const ADMIN_PATHS = ["/admin", "/admin/settings", "/admin/flags", "/admin/draw"] as const;
+export const ADMIN_PATHS = ["/admin", "/admin/settings", "/admin/flags"] as const;
 
 // The local-only admin from supabase/seed.sql (as in admin.spec.ts). Without the seed, the
 // warm-up fails at this sign-in; apply it with `npx supabase db query -f supabase/seed.sql`.

@@ -30,11 +30,9 @@ test("a failed Google callback for a player lands on the home page", async ({ pa
   await expect(page).toHaveURL("/");
 });
 
-test("/rules has a back button home and its page title", async ({ page }) => {
+test("/rules lands on the Vault while the prize is off (T301)", async ({ page }) => {
   await page.goto("/rules");
-  const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Back", exact: true })).toHaveAttribute("href", "/");
+  await expect(page).toHaveURL("/vault");
 });
 
 test("the footer links to the terms and privacy, and no longer to the official rules (T281)", async ({ page }) => {

@@ -247,14 +247,14 @@ isOneToOne: false
                   ]
                 },"game_settings": {
                   Row: {
-                    "default_pass_targets": NonNullable<Json>,"default_survival_threshold": number,"full_weight_after_days": number,"id": boolean,"ip_daily_start_limit": number,"new_account_weight": number,"pass_target_percentile": number,"pass_target_streak_step": number,"percentile_lookback_days": number,"percentile_min_sample": number,"pool": (string)[],"threshold_streak_step": number
+                    "default_pass_targets": NonNullable<Json>,"default_survival_threshold": number,"full_weight_after_days": number,"id": boolean,"ip_daily_start_limit": number,"new_account_weight": number,"pass_target_percentile": number,"pass_target_streak_step": number,"percentile_lookback_days": number,"percentile_min_sample": number,"pool": (string)[],"prize_enabled": boolean,"threshold_streak_step": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"ip_daily_start_limit"?: number,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"threshold_streak_step"?: number
+                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"ip_daily_start_limit"?: number,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"prize_enabled"?: boolean,"threshold_streak_step"?: number
                   }
                   Update: {
-                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"ip_daily_start_limit"?: number,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"threshold_streak_step"?: number
+                    "default_pass_targets"?: NonNullable<Json>,"default_survival_threshold"?: number,"full_weight_after_days"?: number,"id"?: boolean,"ip_daily_start_limit"?: number,"new_account_weight"?: number,"pass_target_percentile"?: number,"pass_target_streak_step"?: number,"percentile_lookback_days"?: number,"percentile_min_sample"?: number,"pool"?: (string)[],"prize_enabled"?: boolean,"threshold_streak_step"?: number
                   }
                   Relationships: [
                     
@@ -508,6 +508,9 @@ isOneToOne: false
                            },
 "prepare_next_cycle":
 { Args: { "d": string }; Returns: undefined
+                           },
+"prize_enabled":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean

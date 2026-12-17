@@ -169,65 +169,15 @@ test("an admin dismisses a player's only flag, and the player's entry is back in
   }
 });
 
-test("an admin draws the winner of a finished, won cycle once, sees who won and marks the prize paid", async ({ page, accounts }) => {
-  const db = adminClient();
-  // A cycle of its own, long past, so it overlaps no real cycle and no test that moves cycle 1.
-  const cycle = { number: 900, start_date: "1990-01-01", end_date: "1990-03-01", goal_reached_on: "1990-01-30" };
-  const day = "1990-01-05";
-  const email = accounts.uniqueEmail();
-  const created = await db.auth.admin.createUser({ email, password: crypto.randomUUID(), email_confirm: true });
-  if (created.error) throw created.error;
-  const userId = created.data.user.id;
-  try {
-    for (const step of [
-      await db.from("profiles").insert({ id: userId, birth_date: "1990-01-01", country: "US" }),
-      await db.from("cycles").insert(cycle),
-      await db.rpc("ensure_game_day", { d: day }),
-    ]) {
-      if (step.error) throw step.error;
-    }
-    const attempt = await db.from("attempts").insert({ user_id: userId, game_date: day, seed: 1 }).select("id").single();
-    if (attempt.error) throw attempt.error;
-    for (const step of [
-      await db.from("attempts").update({ submitted_at: new Date().toISOString(), score: 12, passed: true }).eq("id", attempt.data.id),
-      await db.from("entries").insert({ attempt_id: attempt.data.id, user_id: userId, cycle_number: cycle.number, game_date: day }),
-      // Closed again, so an open day this early never holds up the daily close.
-      await db.from("game_days").update({ closed_at: new Date().toISOString(), outcome: "broken" }).eq("game_date", day),
-    ]) {
-      if (step.error) throw step.error;
-    }
-
-    await signInAsAdmin(page);
-    await gotoReady(page, "/admin");
-    await expect(page.getByRole("link", { name: "Prize draw" })).toHaveAttribute("href", "/admin/draw");
-    // Straight there: the first visit to a route can compile for longer than a click's wait.
-    await gotoReady(page, "/admin/draw");
-    const draw = page.getByRole("button", { name: "Draw cycle 900" });
-    await submitAndWait(page, draw);
-    await expect(page.getByRole("row").filter({ has: draw }).getByRole("status")).toHaveText("Cycle 900 drawn.");
-    await expect(draw).toBeDisabled();
-
-    const stored = await db.from("cycles").select("winner_user_id, drawn_at").eq("number", cycle.number).single();
-    if (stored.error) throw stored.error;
-    expect(stored.data.winner_user_id).toBe(userId);
-    expect(stored.data.drawn_at).not.toBeNull();
-
-    // T125: the winner's email (confirmed at creation), the payout deadline (end + 45 days), then paid.
-    const row = page.getByRole("row").filter({ has: draw });
-    await expect(row).toContainText(`${email} · Email verified`);
-    await expect(row).toContainText("Pay by Apr 15, 1990.");
-    // T270: the database's draw audit, from the cycle's one entry.
-    await expect(row).toContainText("Drawn by the database: ticket 1 of 1.");
-    await submitAndWait(page, row.getByRole("button", { name: "Mark cycle 900 paid" }));
-    await expect(row).toContainText("Paid on");
-    await expect(row.getByRole("button", { name: "Mark cycle 900 paid" })).toHaveCount(0);
-  } finally {
-    await db.from("cycles").update({ winner_user_id: null }).eq("number", cycle.number);
-    await db.auth.admin.deleteUser(userId);
-    await db.from("cycles").delete().eq("number", cycle.number);
-    await db.from("game_day_counters").delete().eq("game_date", day);
-    await db.from("game_days").delete().eq("game_date", day);
-  }
+// The draw and payout flow it replaced lives in git history; restore it with PRIZE_ENABLED.
+test("the prize draw is off the admin menu and /admin/draw goes back to /admin (T301)", async ({ page }) => {
+  await signInAsAdmin(page);
+  await gotoReady(page, "/admin");
+  const menu = page.getByRole("navigation", { name: "Admin pages" });
+  await expect(menu.getByRole("link", { name: "Vault" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Prize draw" })).toHaveCount(0);
+  await page.goto("/admin/draw");
+  await expect(page).toHaveURL("/admin");
 });
 
 test("a signed-out visitor gets a 404", async ({ page }) => {

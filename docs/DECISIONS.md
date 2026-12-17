@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-17 — The prize switch's two halves and the pre-pivot tests (T301)
+- Choice: `game_settings.prize_enabled` (default false) gates the entries and the cycle-end rollover in the database; `PRIZE_ENABLED` in `src/config/prize.ts` (false) redirects `/rules` to `/vault` and `/admin/draw` to `/admin` and drops the draw from the admin menu. The shared pgTAP fixtures switch the prize on, so the pre-pivot entry, draw and cycle tests run unchanged; `prize_switch.test.sql` covers the default and the off path.
+- Reason: the proxy runs on every request and cannot read the database cheaply; the backlog asks for the old tests to pass untouched while the default is off.
+- How to change it later: set both flags to true together and restore the rules and draw e2e checks from git history.
+- Confirmed by human: pending
+
 ### 2026-12-16 — Play without sign-in: how pages find the player (T295, T296)
 - Choice: only `POST /api/attempts/start` creates a player and sets the cookie (pages cannot set cookies). `/play`, `/play/results` and the home page read the player on the server with `readPlayerId` (signature checked, no database call) and look up the day with the service role, instead of a separate route handler as T296's wording suggests: the result is the same day data, one fewer request, and the client never chooses the player ID. With no cookie, `/play` shows a fresh day with a new Cynic line ("A fresh face. Three games, and I doubt you'll win two."), `/play/results` redirects to `/play`, and `/api/attempts/submit` answers 404 `not-found` (the same as another player's attempt, so it reveals nothing). The local "Clear my day" tool now clears this browser's player, not the admin account. Sign-in and profile checks are gone from play; the sign-in pages themselves are hidden later (T300).
 - Reason: BACKLOG T295, T296; DESIGN's anonymous play. A route handler would only add a round trip with the same check.

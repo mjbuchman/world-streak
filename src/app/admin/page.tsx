@@ -6,6 +6,7 @@ import { LocalTools } from "@/components/LocalTools";
 import { PageShell } from "@/components/ui/PageShell";
 import { Surface } from "@/components/ui/Surface";
 import { CHALLENGE_NAMES } from "@/config/challenges";
+import { PRIZE_ENABLED } from "@/config/prize";
 import { readAdminDays } from "@/lib/admin";
 import { requireAdminPage } from "@/lib/adminPage";
 import { addDays, gameDateAt } from "@/lib/gameDay";
@@ -26,7 +27,13 @@ export default async function AdminPage() {
   return (
     <PageShell title="Admin" backHref="/">
       <nav aria-label="Admin pages">
-        <Link href="/admin/settings">Game settings</Link> · <Link href="/admin/flags">Cheat flags</Link> · <Link href="/admin/draw">Prize draw</Link> · <Link href="/admin/vault">Vault</Link>
+        <Link href="/admin/settings">Game settings</Link> · <Link href="/admin/flags">Cheat flags</Link> ·{" "}
+        {PRIZE_ENABLED && (
+          <>
+            <Link href="/admin/draw">Prize draw</Link> ·{" "}
+          </>
+        )}
+        <Link href="/admin/vault">Vault</Link>
       </nav>
       <Surface as="section" aria-label="Coming game days">
         <AdminDayList days={days} />

@@ -349,7 +349,7 @@ Planning notes for M11:
 
 ### T301 Hide prize, draw, entries and `/rules`
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T296
 - Acceptance criteria:
   - [ ] `/rules` redirects to `/vault` (or `/`) and stays `noindex`; the rules link and checkbox are gone from every page; no entries are created for any attempt (the entries trigger or code path is switched off by a `prize_enabled` setting, default false); the prize panel and cycle-end prize logic do not run.
@@ -372,7 +372,7 @@ Planning notes for M11:
 
 ### T303 Privacy and terms for anonymous play
 - Type: docs
-- Status: in-progress
+- Status: done (#247)
 - Depends on: T297, T294
 - Acceptance criteria:
   - [ ] `/privacy` describes what is now collected: the anonymous player cookie, a hashed IP address kept per game day for abuse limits, scores and inputs, Turnstile (Cloudflare), ads (Google AdSense and its cookies) and admin sign-in only; no accounts, emails, dates of birth or regions from players. It states the site is not directed at children and the contact email.
