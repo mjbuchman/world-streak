@@ -1,7 +1,7 @@
 import { simulate, type StackingParams } from "../../src/challenges/stacking/engine";
 import { FALL_MS } from "../../src/challenges/stacking/render";
 import { expect, test } from "./support/fixtures";
-import { gotoReady, signUpViaForm } from "./support/pages";
+import { gotoReady } from "./support/pages";
 import { reachedRow, targetRow } from "../../src/components/stacking/rows";
 import { playTaps, skipCountdown, tapsForAMiss } from "./support/tower";
 import { adminClient } from "./support/supabase";
@@ -19,9 +19,7 @@ test("the home page lists today's three games and offers Play", async ({ page })
   await expect(page).toHaveURL("/play");
 });
 
-test("a run finished after the attempt was submitted elsewhere shows the stored result (T69)", async ({ page, accounts }) => {
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
+test("a run finished after the attempt was submitted elsewhere shows the stored result (T69)", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await gotoReady(page, "/play");
   await page.clock.pauseAt(new Date("2026-01-01T00:00:30Z"));
@@ -87,11 +85,7 @@ test("a visitor with no account plays the day's three games to a result and sees
   await expect(page.getByRole("region", { name: "Today's three games" }).getByRole("listitem")).toHaveText([/Lost$/, /Lost$/, /Lost$/]);
 });
 
-test("a player loses game 1 on purpose, sees the server's result, and after a reload is offered game 2", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
-
+test("a player loses game 1 on purpose, sees the server's result, and after a reload is offered game 2", async ({ page }) => {
   // A paused clock drives the game, so the taps land at exactly known times however long the
   // start request takes (an installed clock otherwise keeps running in real time).
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
@@ -118,7 +112,7 @@ test("a player loses game 1 on purpose, sees the server's result, and after a re
   await expect(page.getByText(`Row ${passTarget} to pass`)).toBeVisible();
   await expect(back).toBeHidden();
   // No header link one stray tap away either (UI rule 8; leaving would lose the attempt).
-  await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toBeHidden();
+  await expect(page.getByRole("banner")).toBeHidden();
   // Never an ad while the challenge runs (T44).
   await expect(page.locator("[data-ad-slot]")).toHaveCount(0);
 
@@ -148,7 +142,7 @@ test("a player loses game 1 on purpose, sees the server's result, and after a re
   expect(scoreBox).not.toBeNull();
   expect(verdictBox).not.toBeNull();
   expect(scoreBox?.y ?? Infinity).toBeLessThan(verdictBox?.y ?? -Infinity);
-  await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByText("The day so far: 0 wins, 1 loss.")).toBeVisible();
   // What was shown is what the server stored: the engine's score for exactly those taps.
   const { data: stored } = await adminClient().from("attempts").select("score, passed").eq("id", instance.attemptId).single();
@@ -163,10 +157,7 @@ test("a player loses game 1 on purpose, sees the server's result, and after a re
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 });
 
-test("a game started and left counts as lost, with the next one offered", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
+test("a game started and left counts as lost, with the next one offered", async ({ page }) => {
   expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
 
   await gotoReady(page, "/play");

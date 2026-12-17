@@ -7,7 +7,7 @@ import { METER_CACHE_SECONDS } from "../../../src/config/meter";
 import { check } from "../../../src/lib/devData";
 import { gameDateAt } from "../../../src/lib/gameDay";
 import { expect, test, uniqueClientIp } from "../support/fixtures";
-import { gotoReady, signUpViaForm } from "../support/pages";
+import { gotoReady } from "../support/pages";
 import { deletePlayerOf } from "../support/player";
 import { adminClient } from "../support/supabase";
 
@@ -104,14 +104,12 @@ async function shareFromResults(page: Page): Promise<string> {
   return sharedText();
 }
 
-test("win two of three: the day passes after game 2, the meter counts it, and game 3 leaves the result alone", async ({ page, accounts }) => {
+test("win two of three: the day passes after game 2, the meter counts it, and game 3 leaves the result alone", async ({ page }) => {
   test.setTimeout(120_000);
   await saveDay(LINEUP, [WIN, WIN, LOSE]);
   const counters = await db.from("game_day_counters").select("completed_days").eq("game_date", gameDateAt(new Date())).maybeSingle();
   const finishedBefore = check("Counters", counters)?.completed_days ?? 0;
   await stubShare(page);
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
 
   await gotoReady(page, "/play");
   await expect(heading(page, "Game 1 of 3: Swift Sum")).toBeVisible();
@@ -159,11 +157,9 @@ test("win two of three: the day passes after game 2, the meter counts it, and ga
   expect(sharedAfter).not.toContain("Perfect day");
 });
 
-test("two losses: the day fails after game 2, and the third game is still offered", async ({ page, accounts }) => {
+test("two losses: the day fails after game 2, and the third game is still offered", async ({ page }) => {
   test.setTimeout(90_000);
   await saveDay(LINEUP, [LOSE, LOSE, WIN]);
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
 
   await gotoReady(page, "/play");
   await page.getByRole("button", { name: "Start" }).click();
@@ -184,12 +180,10 @@ test("two losses: the day fails after game 2, and the third game is still offere
   await expect(page.getByRole("button", { name: "Play it anyway" })).toBeVisible();
 });
 
-test("Confusing Colors in the lineup: the server scores the words, ignores a claimed pass, and nothing shared names the game or a score (T242)", async ({ page, accounts }) => {
+test("Confusing Colors in the lineup: the server scores the words, ignores a claimed pass, and nothing shared names the game or a score (T242)", async ({ page }) => {
   test.setTimeout(120_000);
   await saveDay(["ink", "inner-clock", "flash-count"], [30, LOSE, LOSE]);
   await stubShare(page);
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
   // The browser's submission claims a full score and a pass; only the answers should count.
   await page.route("**/api/attempts/submit", (route) =>
     route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), score: 31, passed: true }) }),
@@ -250,14 +244,12 @@ function selfContacts(path: number[]): string[] {
   return contacts;
 }
 
-test("ten players' starts: Swift Sum counts of 10 to 25 that vary, and Trail Trace paths that never touch themselves (T213)", async ({ page, accounts }) => {
+test("ten players' starts: Swift Sum counts of 10 to 25 that vary, and Trail Trace paths that never touch themselves (T213)", async ({ page }) => {
   test.setTimeout(240_000);
   await saveDay(LINEUP, [LOSE, LOSE, LOSE]);
   const counts: number[][] = [];
   const paths: number[][] = [];
   for (let player = 0; player < 10; player++) {
-    await signUpViaForm(page, { email: accounts.uniqueEmail() });
-    await expect(page).toHaveURL("/");
     for (let game = 0; game < 3; game++) {
       const response = await page.request.post("/api/attempts/start");
       expect(response.status()).toBe(200);
@@ -265,8 +257,8 @@ test("ten players' starts: Swift Sum counts of 10 to 25 that vary, and Trail Tra
       if (challengeType === "flash-count") counts.push(params.levels.map((level: { dotCount: number }) => level.dotCount));
       if (challengeType === "echo-path") paths.push(params.path);
     }
-    // The next player signs up in the same browser, from their own address (sign-ups are limited per IP, T52).
-    // Without the player cookie it is a new anonymous player too (T293); this one goes now.
+    // Without the player cookie the next start is a new anonymous player (T293), from its own
+    // address so the per-IP limit (T294) stays out of it; this one goes now.
     await deletePlayerOf(page.context());
     await page.context().clearCookies();
     await page.context().setExtraHTTPHeaders({ "x-forwarded-for": uniqueClientIp() });
@@ -284,10 +276,8 @@ test("ten players' starts: Swift Sum counts of 10 to 25 that vary, and Trail Tra
   }
 });
 
-test("one attempt per game: a reload resumes the day, and a start after all three is refused", async ({ page, accounts }) => {
+test("one attempt per game: a reload resumes the day, and a start after all three is refused", async ({ page }) => {
   await saveDay(LINEUP, [LOSE, LOSE, WIN]);
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
   // Game 1 started and left.
   expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
 

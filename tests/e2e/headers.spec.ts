@@ -30,14 +30,14 @@ test("every page is served with the security headers (T271)", async ({ page }) =
   expect(csp).toContain(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321").origin);
 });
 
-test("the home, sign-in, sign-up and a canvas practice page load with no CSP violation (T271)", async ({ page }) => {
+test("the home, admin sign-in, play and a canvas practice page load with no CSP violation (T271)", async ({ page }) => {
   const violations = await watchCspViolations(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Cynic's World Streak" })).toBeVisible();
-  await page.goto("/signin");
+  await page.goto("/admin/signin");
   await expect(page.getByRole("button", { name: /google/i })).toBeVisible();
-  await page.goto("/signup");
-  await expect(page.locator("form").first()).toBeVisible();
+  await page.goto("/play");
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
   await page.goto("/practice/stacking");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.locator("canvas").first()).toBeVisible();

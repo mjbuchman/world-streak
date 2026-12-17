@@ -5,7 +5,7 @@ import { MIN_WORD_PX, wordLayout } from "../../../src/challenges/ink/render";
 import { paramsFromSeed, type StackingParams } from "../../../src/challenges/stacking/engine";
 import { FALL_MS } from "../../../src/challenges/stacking/render";
 import { expect, test } from "../support/fixtures";
-import { countdownOffsets, gotoReady, hasSessionCookie, signInViaForm, signUpViaForm } from "../support/pages";
+import { countdownOffsets, gotoReady } from "../support/pages";
 import { pinSeed, playTaps, skipCountdown, tapsForAMiss } from "../support/tower";
 
 // Runs on the phone projects only (playwright.config.ts): Pixel 7 and a 390 x 844 touch screen.
@@ -91,7 +91,7 @@ for (const path of [
   "/rules",
   "/terms",
   "/privacy",
-  "/signin",
+  "/admin/signin",
 ]) {
   test(`${path} fits the phone and every control is big enough to tap`, async ({ page }) => {
     await gotoReady(page, path);
@@ -99,21 +99,10 @@ for (const path of [
   });
 }
 
-test("/play fits the phone for a signed-in player, who can sign in again (T275)", async ({ page, accounts }) => {
-  const email = accounts.uniqueEmail();
-  await signUpViaForm(page, { email });
-  await expect(page).toHaveURL("/");
+test("/play fits the phone for a visitor with no account (T275, T296)", async ({ page }) => {
   await gotoReady(page, "/play");
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
   await expectPhoneFriendly(page);
-
-  // Sign-in on the phone, with Turnstile unset as in CI.
-  await page.context().clearCookies();
-  await gotoReady(page, "/signin");
-  await expectPhoneFriendly(page);
-  await signInViaForm(page, email);
-  await expect(page).toHaveURL("/");
-  expect(await hasSessionCookie(page)).toBe(true);
 });
 
 test("the Tower can be played to the end with taps, on a board that fits", async ({ page }) => {

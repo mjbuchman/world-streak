@@ -1,6 +1,5 @@
 import { METER_CACHE_SECONDS, METER_HIDE_HOURS } from "../../src/config/meter";
 import { expect, test } from "./support/fixtures";
-import { signUpViaForm } from "./support/pages";
 
 // A short public cache, or no-store in the final second before the reading goes out of date.
 const PUBLIC_CACHE = /^(?:public, s-maxage=(\d+), stale-while-revalidate=\1|no-store)$/;
@@ -87,11 +86,9 @@ for (const viewport of [
   });
 }
 
-test("a signed-in player's meter request carries no cookie, and a decided day shows in it", async ({ page, accounts }) => {
+test("a player's meter request carries no cookie, and a decided day shows in it", async ({ page }) => {
   test.setTimeout(60_000);
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
-  // page.request sends the player's session cookies; the shared answer must not set any.
+  // page.request sends the player cookie the first start sets; the shared answer must not set any.
   // Two games started and left are two losses, which decide the day (T153): the meter counts it.
   for (let game = 1; game <= 2; game++) expect((await page.request.post("/api/attempts/start")).status()).toBe(200);
 

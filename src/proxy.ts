@@ -1,8 +1,18 @@
-import type { NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+import { ACCOUNTS_ENABLED } from "@/config/accounts";
 import { updateSession } from "@/lib/supabase/session";
+
+const PLAYER_ACCOUNT_PAGES = new Set(["/signin", "/signup", "/complete-profile"]);
+
+/** True for a player account page while accounts are hidden (T300). */
+export function hidesAccountPage(pathname: string, accountsEnabled = ACCOUNTS_ENABLED): boolean {
+  return !accountsEnabled && PLAYER_ACCOUNT_PAGES.has(pathname);
+}
 
 // Next.js 16 renamed "middleware" to "proxy"; this runs before every matched request.
 export async function proxy(request: NextRequest) {
+  // Redirected before any session work: a hidden page has nothing to do with the session.
+  if (hidesAccountPage(request.nextUrl.pathname)) return NextResponse.redirect(new URL("/", request.url));
   return updateSession(request);
 }
 

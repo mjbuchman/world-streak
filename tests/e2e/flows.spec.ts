@@ -4,7 +4,7 @@ import { METER_CACHE_SECONDS } from "../../src/config/meter";
 import { removeFakePlayers, runSeed, supabaseSeedDeps } from "../../src/lib/devData";
 import { gameDateAt } from "../../src/lib/gameDay";
 import { expect, test } from "./support/fixtures";
-import { gotoReady, signUpViaForm } from "./support/pages";
+import { gotoReady } from "./support/pages";
 import { adminClient } from "./support/supabase";
 import { playTaps, skipCountdown, tapsForAMiss } from "./support/tower";
 
@@ -16,7 +16,7 @@ test.afterAll(async () => {
 });
 
 // Fake players play the whole lineup (T163), so each of their days is decided and counts too.
-test("today: 10 fake players, then a new player loses two games, and the meter counts all 11 decided days", async ({ page, accounts }) => {
+test("today: 10 fake players, then a new player loses two games, and the meter counts all 11 decided days", async ({ page }) => {
   test.setTimeout(90_000);
   const today = gameDateAt(new Date());
   const counted = async () => {
@@ -27,8 +27,6 @@ test("today: 10 fake players, then a new player loses two games, and the meter c
   const before = await counted();
   await runSeed({ players: 10, passRate: 0.7, date: null }, `flows-${Date.now()}`, supabaseSeedDeps(db, () => undefined));
 
-  await signUpViaForm(page, { email: accounts.uniqueEmail() });
-  await expect(page).toHaveURL("/");
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await gotoReady(page, "/play");
   await page.clock.pauseAt(new Date("2026-01-01T00:00:30Z"));

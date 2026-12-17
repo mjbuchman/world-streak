@@ -1,5 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
-import { eligibilityToday } from "../../../src/lib/dates";
+import type { Locator, Page } from "@playwright/test";
 import { AUTH_COOKIE } from "./session";
 
 export const E2E_PASSWORD = "e2e-password-123";
@@ -49,40 +48,3 @@ export async function hasSessionCookie(page: Page): Promise<boolean> {
 
 /** The top bar with the account state. */
 export const header = (page: Page): Locator => page.getByRole("banner");
-
-/** Signs in on /signin, clicking the form's button (in main), not the header's "Sign in" link. */
-export async function signInViaForm(page: Page, email: string, password = E2E_PASSWORD): Promise<void> {
-  await gotoReady(page, "/signin");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await submitAndWait(page, page.getByRole("main").getByRole("button", { name: "Sign in" }));
-}
-
-/** Signs out from the header and waits until it offers sign-in again. */
-export async function signOutViaHeader(page: Page): Promise<void> {
-  await submitAndWait(page, header(page).getByRole("button", { name: "Sign out" }));
-  await expect(header(page).getByRole("link", { name: "Sign in" })).toBeVisible();
-}
-
-/** A birth date whose 18th birthday is tomorrow on the eligibility date. */
-export function oneDayShortOf18(): string {
-  const [year, month, day] = eligibilityToday(new Date()).split("-").map(Number);
-  const tomorrow = new Date(Date.UTC(year, month - 1, day + 1));
-  tomorrow.setUTCFullYear(tomorrow.getUTCFullYear() - 18);
-  return tomorrow.toISOString().slice(0, 10);
-}
-
-type SignUpDetails = { email: string; birthDate?: string; country?: string; password?: string };
-
-/** Fills in and submits the sign-up form. Defaults describe an eligible adult. */
-export async function signUpViaForm(page: Page, details: SignUpDetails): Promise<void> {
-  const { email, birthDate = "1990-06-15", country = "US", password = E2E_PASSWORD } = details;
-  await gotoReady(page, "/signup");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password (at least 8 characters)").fill(password);
-  await page.getByLabel("Confirm password").fill(password);
-  await page.getByLabel("Date of birth").fill(birthDate);
-  await page.getByLabel("Country of residence").selectOption(country);
-  await page.getByRole("checkbox", { name: /I agree to the official rules/ }).check();
-  await submitAndWait(page, page.getByRole("button", { name: "Create account" }));
-}

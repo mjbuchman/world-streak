@@ -8,7 +8,8 @@ import { turnstileSiteKey } from "@/lib/turnstile";
 import { SignUpForm } from "./SignUpForm";
 import styles from "@/app/auth/authPage.module.css";
 
-export const metadata: Metadata = { title: "Create account" };
+// Hidden while player accounts are off (T300); the proxy sends visitors home.
+export const metadata: Metadata = { title: "Create account", robots: { index: false } };
 
 export default function SignUpPage() {
   return (
