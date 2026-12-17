@@ -12,6 +12,22 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Please confirm: accounts, prize and rules are hidden, not deleted (M11; blocks nothing)
+- What is needed: confirm that sign-up, profiles, the prize, draw, entries and `/rules` stay in the code and database, switched off (`ACCOUNTS_ENABLED` in `src/config/accounts.ts`, the prize switch from T301), unlinked and `noindex`, rather than removed.
+- Where to put it: reply in chat.
+- Why: the M11 plan chose hiding so they can come back; removing them later is a separate cleanup.
+- Agent's recommendation: keep them hidden until the Vault has run a full cycle.
+
+### Add the player secrets to .env.example (M11, T293, T294; blocks nothing)
+- What is needed: if your pending `.env.example` edit does not have them yet, add:
+  `# Signs the anonymous player cookie (T293). Production: a long random string. Unset locally uses a fixed development value.`
+  `PLAYER_COOKIE_SECRET=`
+  `# Salts the per-day IP hashes (T294). Production: another long random string.`
+  `IP_HASH_SALT=`
+- Where to put it: `.env.example` (agents cannot edit it).
+- Why: every variable the app reads should be listed there; `docs/DEPLOYMENT.md` §5 already lists both.
+- Agent's recommendation: add them with the other pending lines.
+
 ### Confirm: pages read the player cookie directly (M11-f, T296)
 - What is needed: a yes, or a change. See docs/DECISIONS.md "Play without sign-in: how pages find the player": pages check the signed cookie on the server instead of calling a route handler; no cookie shows a fresh day with Cynic's new line "A fresh face. Three games, and I doubt you'll win two."
 - Where to put it: reply in chat.
@@ -120,7 +136,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 ## Resolved
 
 - **Fresh streak each cycle** (Dec 16, 2026): confirmed by the owner (T286).
-- **Turnstile keys** (Dec 16, 2026): set up in production by the owner; Cloudflare check working.
+- **Flagged and over-limit days do not count** (Dec 16, 2026): confirmed by the owner; over-limit is soft, play allowed but not counted (T298).
+- **Turnstile keys** (Dec 16, 2026): set up in production by the owner; Cloudflare check working. Since T297 the same keys guard the day's first scored game (setup in `docs/DEPLOYMENT.md` §5a).
 
 - **Deployment** (Dec 15, 2026): Supabase cloud project created, migrations pushed, pg_cron runs succeed; Vercel project live on `*.vercel.app`; owner made admin; smoke test passed. Needed T278 (#227) first: the cloud project had no client table grants.
 

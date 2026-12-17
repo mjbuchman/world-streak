@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-17 — Smaller M11 calls (T287–T289, T297, T299, T300, T302, T303)
+- Choice: `/api/vault` is cached publicly for 30 s and not at all in the final second before the deadline; the home Vault panel refreshes with the meter (T287, T288). The funding statement sits in the footer of `/vault` (T289). Turnstile asks once, before the day's first scored game, never in practice; a deployment without keys refuses scored games, local runs skip it with a log line (T297). Admin sign-in lives at the unlinked, `noindex` `/admin/signin` and refuses non-admins (T299). `ACCOUNTS_ENABLED` is a config constant, off, and sends `/signin`, `/signup` and `/complete-profile` home; their e2e specs were removed, not skipped (T300). The share text names the game, streak day, pass or fail and the Vault total (T302). Privacy and terms describe the cookie, hashed IP, Turnstile and AdSense and say nothing can be won (T303).
+- Reason: BACKLOG M11 tasks; DESIGN.md "Cynic and the brand" and its Open items leave these details to the build.
+- How to change it later: `src/lib/vault.ts` (`vaultCacheSeconds`), `src/lib/turnstile.ts`, `src/config/accounts.ts`, `src/lib/legal.ts`.
+- Confirmed by human: pending
+
 ### 2026-12-17 — How the pivot's end-to-end flow closes a day and reads "visible below the lineup" (T305)
 - Choice: the visitor plays today, but a day closes only after its deadline, so the admin's close is yesterday's, reopened and seeded with surviving fake players. Before Jan 1, 2027 no cycle holds yesterday, so the spec moves cycle 1's start to yesterday for the test and puts it back after; the deposit (final by design) stays in cycle 1 on a local database. "Vault panel visible without scrolling past the lineup" is checked as: with today's games scrolled to the top of a 360 x 740 screen, the panel's top edge is on screen. "Readable" is no visible text under 12 px. The privacy page now says "log in" for the admin, so no public page says "sign in".
 - Reason: BACKLOG T305; the close job refuses a day before its deadline.
