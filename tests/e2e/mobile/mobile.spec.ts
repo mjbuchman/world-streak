@@ -88,7 +88,6 @@ for (const path of [
   "/practice/echo-path",
   "/practice/fair-split",
   "/practice/ink",
-  "/rules",
   "/terms",
   "/privacy",
   "/admin/signin",

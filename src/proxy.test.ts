@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 const updateSession = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/session", () => ({ updateSession }));
 
-import { config, hidesAccountPage, proxy } from "./proxy";
+import { config, hidesAccountPage, prizePageRedirect, proxy } from "./proxy";
 
 describe("proxy", () => {
   it("refreshes the session for the request and returns that exact response", async () => {
@@ -21,6 +21,30 @@ describe("proxy", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("http://localhost:3000/");
     expect(updateSession).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["/rules", "/vault"],
+    ["/admin/draw", "/admin"],
+  ])("sends %s to %s while the prize is off (T301)", async (path, to) => {
+    updateSession.mockClear();
+    const response = await proxy(new NextRequest(`http://localhost:3000${path}`));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`http://localhost:3000${to}`);
+    expect(updateSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("prizePageRedirect", () => {
+  it("redirects only the rules and draw pages, and only while the prize is off", () => {
+    expect(prizePageRedirect("/rules")).toBe("/vault");
+    expect(prizePageRedirect("/admin/draw")).toBe("/admin");
+    // Turning the prize on restores the pages.
+    expect(prizePageRedirect("/rules", true)).toBeNull();
+    expect(prizePageRedirect("/admin/draw", true)).toBeNull();
+    for (const path of ["/", "/vault", "/admin", "/admin/vault", "/admin/draw/x", "/rules/x"]) {
+      expect(prizePageRedirect(path)).toBeNull();
+    }
   });
 });
 

@@ -37,7 +37,7 @@ test("a non-admin account is refused at /admin/signin and left signed out (T299)
 });
 
 test("no page links to /admin/signin (T299)", async ({ page }) => {
-  for (const path of ["/", "/rules", "/vault", "/practice"]) {
+  for (const path of ["/", "/vault", "/practice"]) {
     await gotoReady(page, path);
     await expect(page.locator('a[href*="/admin"]')).toHaveCount(0);
   }

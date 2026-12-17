@@ -6,6 +6,10 @@
 
 create schema tests;
 
+-- The tests written before the pivot expect the prize draw on (T301); prize_switch.test.sql
+-- covers it off, the production default.
+update public.game_settings set prize_enabled = true;
+
 -- A player: an auth user and a profile. Weight defaults to full; birth date and country make
 -- the player an eligible adult in the US.
 create function tests.make_player(player uuid, weight numeric default 1) returns uuid

@@ -71,6 +71,18 @@ describe("/admin", () => {
     expect(within(open).getByRole<HTMLInputElement>("spinbutton", { name: "Survival threshold in percent for Nov 12, 2026" }).value).toBe("60");
   });
 
+  it("links the admin pages, leaving out the prize draw while the prize is off (T301)", async () => {
+    isAdmin.mockResolvedValue(true);
+    readAdminDays.mockResolvedValue([]);
+    render(await AdminPage());
+    const links = within(screen.getByRole("navigation", { name: "Admin pages" })).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Game settings", "/admin/settings"],
+      ["Cheat flags", "/admin/flags"],
+      ["Vault", "/admin/vault"],
+    ]);
+  });
+
   it("has no local tools unless the app runs with the local Supabase", async () => {
     isAdmin.mockResolvedValue(true);
     readAdminDays.mockResolvedValue([]);
