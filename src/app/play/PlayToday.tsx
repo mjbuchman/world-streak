@@ -11,10 +11,12 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { ResultHero } from "@/components/ui/ResultHero";
 import { Spinner } from "@/components/ui/Spinner";
 import { Surface } from "@/components/ui/Surface";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { GAMES_PER_DAY } from "@/config/attempts";
 import { CHALLENGE_NAMES } from "@/config/challenges";
 import type { DayProgress } from "@/lib/attempts/submit";
 import type { TodaysDay } from "@/lib/attempts/today";
+import { TURNSTILE_TOKEN_FIELD, TURNSTILE_TOKEN_HEADER } from "@/lib/turnstile";
 import { DayGames } from "./DayGames";
 import {
   daySoFar,
@@ -71,7 +73,16 @@ function nextGame(day: TodaysDay, firstGame: ChallengeType): { position: number;
  * server's state; the client only sends its inputs, and the server scores them.
  * `firstGame` is the lineup's first game, for the how-to before the day exists.
  */
-export function PlayToday({ firstGame, initial }: { firstGame: ChallengeType; initial: TodaysDay }) {
+export function PlayToday({
+  firstGame,
+  initial,
+  turnstileSiteKey,
+}: {
+  firstGame: ChallengeType;
+  initial: TodaysDay;
+  /** Set when Turnstile is on: the human check shows before the day's first game (T297). */
+  turnstileSiteKey?: string;
+}) {
   const router = useRouter();
   const [current, setPhase] = useState<Phase>({ name: "ready" });
   const [refreshPending, startRefresh] = useTransition();
@@ -93,8 +104,13 @@ export function PlayToday({ firstGame, initial }: { firstGame: ChallengeType; in
 
   async function start() {
     setPhase({ name: "starting" });
+    // Cloudflare's script puts the passed check's token in a hidden field inside the widget.
+    const token = document.querySelector<HTMLInputElement>(`input[name="${TURNSTILE_TOKEN_FIELD}"]`)?.value;
     try {
-      const response = await fetch("/api/attempts/start", { method: "POST" });
+      const response = await fetch("/api/attempts/start", {
+        method: "POST",
+        ...(token ? { headers: { [TURNSTILE_TOKEN_HEADER]: token } } : {}),
+      });
       const outcome = startOutcome(response.status, (await response.json()) as StartBody);
       if (outcome.name === "refresh") return refreshFromServer(outcome.notice);
       setPhase(outcome);
@@ -196,6 +212,11 @@ export function PlayToday({ firstGame, initial }: { firstGame: ChallengeType; in
                   Win two of the three games to pass the day. Each game is scored once: pressing Start uses it, and if you
                   leave before you finish, it counts as lost.
                 </p>
+                {/* Once a game has started today, the server does not ask again. */}
+                {turnstileSiteKey && next.position === 1 && (
+                  // A token works once, so a refused start needs a fresh check.
+                  <TurnstileWidget siteKey={turnstileSiteKey} resetKey={phase.name === "ready" ? phase.error : undefined} />
+                )}
                 {phase.name === "ready" && phase.error && (
                   <p role="alert" className={styles.error}>
                     {phase.error}

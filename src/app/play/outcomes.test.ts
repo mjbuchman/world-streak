@@ -4,6 +4,7 @@ import {
   dayVerdict,
   START_DAY_CLOSED,
   START_FAILED,
+  START_HUMAN_CHECK,
   startOutcome,
   shareGame,
   statusLabel,
@@ -22,6 +23,7 @@ describe("startOutcome", () => {
     ["409 already-started (another tab)", 409, { error: "already-started" }, { name: "refresh" }],
     ["409 day-complete", 409, { error: "day-complete" }, { name: "refresh" }],
     ["the status wins over the error", 500, { error: "day-closed" }, { name: "ready", error: START_FAILED }],
+    ["403 human-check (T297): try the check again", 403, { error: "human-check" }, { name: "ready", error: START_HUMAN_CHECK }],
     ["429", 429, { error: "busy" }, { name: "ready", error: START_FAILED }],
     ["another status", 500, { error: "server-error" }, { name: "ready", error: START_FAILED }],
   ] as const)("%s", (_, status, body, outcome) => {

@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: batch M11-f (T295, T296, T297).
+- Active task: T297 (Turnstile before the scored day), the rest of M11-f.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,10 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-17 M11-g (T298), PR #241: flagged and over-limit days leave the pass-rate counters and the close (`day_results.counted`). Owner pushed the migration first; merged with main after #240 (NEEDS_HUMAN conflict only).
+- 2026-12-17 M11-f part 1 (T295, T296), PR #240: start, submit, play, results and home work with no sign-in through the cookie player. Held until the owner set `PLAYER_COOKIE_SECRET` and `IP_HASH_SALT` in Vercel.
+- 2026-12-16 T302, PR #243: share text names the game, streak day, pass or fail and the Vault total, with a Cynic line or a call for help near the line. (#244 is an empty duplicate opened by mistake.)
+- 2026-12-16 T299, PR #242: admin sign-in at the unlinked, noindex `/admin/signin`; non-admins refused.
 - 2026-12-16 M11-e (T292, T293, T294), PR #239: `players` table (profile ids copied in, foreign keys repointed, service role only), signed `__Host-` player cookie (`src/lib/player.ts`), salted per-day IP hash and the soft `ip_daily_start_limit` (placeholder 20; over-limit attempts marked, not refused). Full review; owner pushed the migrations before merge.
 - 2026-12-16 M11-d (T290, T291), PR #238: admin edits the Vault ladder (future cycles only, audit log) and records each cycle's charity and donation (receipt link https only); `/api/vault` gains `lastDonation`. Full review; CI failed once (vault e2e expected the old key list).
 - 2026-12-16 M11-c (T287, T288, T289), PR #237: `GET /api/vault` (public, cached until the deadline), the home Vault panel polled with the meter, and the public `/vault` page (ladder, this cycle's deposits, donations, funding statement in the footer). Light review approved first round; its suggestion (https-only receipt links) applied.

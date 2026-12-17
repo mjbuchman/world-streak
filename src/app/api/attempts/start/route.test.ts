@@ -13,11 +13,18 @@ vi.mock("@/lib/player", () => ({ getOrCreatePlayer }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => adminClient }));
 vi.mock("@/lib/attempts/start", () => ({ startAttempt }));
 vi.mock("@/lib/attempts/store", () => ({ supabaseAttemptStore }));
+const verifyDayStart = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/turnstile", async (original) => ({ ...(await original<typeof import("@/lib/turnstile")>()), verifyDayStart }));
 
 import { POST } from "./route";
 
-const post = (ip = "203.0.113.7") =>
-  POST(new Request("http://localhost/api/attempts/start", { method: "POST", headers: { "x-forwarded-for": ip } }));
+const post = (ip = "203.0.113.7", token?: string) =>
+  POST(
+    new Request("http://localhost/api/attempts/start", {
+      method: "POST",
+      headers: { "x-forwarded-for": ip, ...(token ? { "x-turnstile-token": token } : {}) },
+    }),
+  );
 
 beforeEach(() => {
   startAttempt.mockReset();
@@ -56,6 +63,27 @@ describe("POST /api/attempts/start", () => {
     expect(randomSeed()).toBe(3_000_000_000);
     // The caller's IP, hashed for whichever game day the start works out.
     expect(ipHash("2026-11-08")).toBe(hashIp("203.0.113.7", "2026-11-08"));
+  });
+
+  it.each([
+    ["ok", true],
+    ["skipped", true],
+    ["failed", false],
+  ])("checks the header's Turnstile token and the caller's IP for the day's first start (%s)", async (verdict, passes) => {
+    startAttempt.mockResolvedValue({ status: 200, body: {} });
+    verifyDayStart.mockResolvedValue(verdict);
+    await post("198.51.100.9", "tok-1");
+    const [{ humanCheck }] = startAttempt.mock.calls[0];
+    expect(await humanCheck()).toBe(passes);
+    expect(verifyDayStart).toHaveBeenCalledWith("tok-1", "198.51.100.9");
+  });
+
+  it("checks no token when the header is missing", async () => {
+    startAttempt.mockResolvedValue({ status: 200, body: {} });
+    verifyDayStart.mockResolvedValue("failed");
+    await post();
+    await startAttempt.mock.calls[0][0].humanCheck();
+    expect(verifyDayStart).toHaveBeenCalledWith(null, "203.0.113.7");
   });
 
   it("starts each cookie's own player", async () => {

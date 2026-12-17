@@ -276,7 +276,7 @@ Planning notes for M11:
 
 ### T295 Start and submit work for anonymous players
 - Type: feature
-- Status: in-progress
+- Status: done (#240)
 - Depends on: T293, T294
 - Acceptance criteria:
   - [ ] `POST /api/attempts/start` and `/submit` identify the player through `getOrCreatePlayer`; no sign-in is required. Input is validated as before; the seed, replay and server scoring are unchanged (existing replay and golden tests pass untouched).
@@ -289,7 +289,7 @@ Planning notes for M11:
 
 ### T296 Play, results and home without sign-in
 - Type: feature
-- Status: in-progress
+- Status: done (#240)
 - Depends on: T295, T283
 - Acceptance criteria:
   - [ ] `/play`, `/play/results` and the home page work with no session: no redirect to sign-in or profile completion, no eligibility step, no rules checkbox.
@@ -301,7 +301,7 @@ Planning notes for M11:
 
 ### T297 Turnstile before the scored day
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T295
 - Acceptance criteria:
   - [ ] With the existing `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` set (the owner set them in production), the first scored start of a game day requires a valid Turnstile token (verified server-side with the existing `src/lib/turnstile.ts`; fails closed); the widget shows before the first game and is not shown again for that day once passed (the pass is recorded against the player's day).
@@ -313,7 +313,7 @@ Planning notes for M11:
 
 ### T298 Flagged and over-limit attempts do not count toward the pass rate
 - Type: feature
-- Status: in-progress
+- Status: done (#241)
 - Depends on: T294
 - Acceptance criteria:
   - [ ] The running counters (attempts and passes per game day) and the close job's final pass rate exclude days from players whose attempt is flagged by the cheat checks or marked `over_limit`; the attempt itself is still stored and scored. A deliberate honest failure from an unflagged player always counts.
@@ -325,7 +325,7 @@ Planning notes for M11:
 
 ### T299 Admin sign-in at an unlinked URL
 - Type: feature
-- Status: in-progress
+- Status: done (#242)
 - Depends on: none
 - Acceptance criteria:
   - [ ] `/admin/signin` offers the existing Google and email-and-password sign-in, reuses the existing sign-in code (including its rate limits), is `noindex` and linked from nowhere on the site.
@@ -361,7 +361,7 @@ Planning notes for M11:
 
 ### T302 Share card with the Vault
 - Type: feature
-- Status: in-progress
+- Status: done (#243)
 - Depends on: T288
 - Acceptance criteria:
   - [ ] The spoiler-free share text names the game (Cynic's World Streak), the world streak day, the player's outcome only as pass or fail, and what the Vault stands at; no scores, no game answers.
