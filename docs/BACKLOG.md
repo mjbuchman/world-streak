@@ -33,6 +33,7 @@ M11 Cynic pivot (owner approved the pivot 2026-12-15; planned Dec 15; plan appro
 - M11-h. Hide the old features: T299, T300, T301 (full: auth, migration)
 - M11-i. Share card and legal text: T302, T303 (light)
 - M11-j. Placeholder, end-to-end and docs: T304, T305, T306 (light; T304 needs the owner)
+- M11-k. Maintenance from the M11 maintainer run: T307 (light)
 
 M10 Security hardening (approved by the owner 2026-11-30; ordered by risk; runs before any other open work):
 
@@ -404,7 +405,7 @@ Planning notes for M11:
 
 ### T306 Docs for the pivot
 - Type: docs
-- Status: in-progress
+- Status: done (#250)
 - Depends on: T305
 - Acceptance criteria:
   - [ ] `README.md` "Running the app" lists the new environment variables (`PLAYER_COOKIE_SECRET`, `IP_HASH_SALT`, Turnstile keys) and the admin sign-in URL; `docs/DEPLOYMENT.md` adds the `db push --remote` order, the Turnstile setup and the pivot's launch checklist (set the ladder, set the IP limit, confirm the Jan 1, 2027 cycle start).
@@ -412,6 +413,16 @@ Planning notes for M11:
   - [ ] `docs/DECISIONS.md` has an entry for each judgment call made in M11.
   - [ ] No code changes.
 - Notes: Light review (docs only). Agents cannot edit `.env.example` if still restricted; list required additions in NEEDS_HUMAN instead.
+
+### T307 Patch and minor dependency refresh
+- Type: maintenance
+- Status: in-progress
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `next` and `eslint-config-next` move to the latest 16.x; `@supabase/supabase-js`, `vitest` with `@vitest/coverage-v8`, `@playwright/test`, `jsdom`, `@testing-library/user-event` and `@types/react` to their latest version within the current major; `@types/node` stays on 24.x.
+  - [ ] No major upgrades (eslint, typescript, autocannon, the Supabase CLI and `@types/node` majors stay as they are).
+  - [ ] Coverage thresholds unchanged; `npm run verify` and `npm run test:e2e` pass; no product behaviour changes.
+- Notes: From the M11 maintainer run (Dec 17). Light review. Its second proposal (remove or test the `ACCOUNTS_ENABLED` scaffolding) was not added: both flag states are already tested (`src/proxy.test.ts`, `AccountHeader.test.tsx`), and removing hidden code goes against M11's "hidden, not deleted".
 
 ## M10 Security hardening
 
