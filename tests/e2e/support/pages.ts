@@ -40,6 +40,18 @@ export async function countdownOffsets(page: Page): Promise<{ slotX: number; slo
   });
 }
 
+// The local-only admin from supabase/seed.sql.
+const ADMIN = { email: "admin@local.test", password: "admin-local-only" };
+
+/** Signs the admin in through the admin sign-in form (T299), landing on /admin. */
+export async function signInAsAdmin(page: Page): Promise<void> {
+  await gotoReady(page, "/admin/signin");
+  await page.getByLabel("Email").fill(ADMIN.email);
+  await page.getByLabel("Password").fill(ADMIN.password);
+  await submitAndWait(page, page.getByRole("main").getByRole("button", { name: "Sign in" }));
+  await page.waitForURL((url) => url.pathname === "/admin");
+}
+
 /** True when the browser holds a Supabase session cookie. */
 export async function hasSessionCookie(page: Page): Promise<boolean> {
   const cookies = await page.context().cookies();

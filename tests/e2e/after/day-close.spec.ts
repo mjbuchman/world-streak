@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { removeFakePlayers, runSeed, supabaseSeedDeps } from "../../../src/lib/devData";
-import { addDays, gameDateAt } from "../../../src/lib/gameDay";
+import { addDays } from "../../../src/lib/gameDay";
 import { dayLabel } from "../../../src/lib/streak/streak";
+import { must, reopenYesterday } from "../support/days";
 import { expect, test } from "../support/fixtures";
 import { gotoReady } from "../support/pages";
 import { adminClient } from "../support/supabase";
@@ -15,34 +16,8 @@ import { adminClient } from "../support/supabase";
 test.describe.configure({ mode: "serial" });
 
 const db = adminClient();
-const yesterday = () => addDays(gameDateAt(new Date()), -1);
 const seedDeps = () => supabaseSeedDeps(db, () => undefined);
 const run = (label: string) => `${label}-${Date.now()}`;
-
-async function must<T>(step: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
-  const { data, error } = await step;
-  if (error) throw new Error(error.message);
-  return data;
-}
-
-/** Yesterday open and empty with a 60% threshold, every day before it closed, and no streak. */
-async function reopenYesterday(): Promise<string> {
-  const day = yesterday();
-  await must(db.from("game_days").update({ closed_at: new Date().toISOString(), outcome: "broken" }).is("closed_at", null).lt("game_date", day));
-  await must(db.from("attempts").delete().eq("game_date", day));
-  await must(db.from("game_day_counters").delete().eq("game_date", day));
-  await must(db.rpc("ensure_game_day", { d: day }));
-  await must(
-    db
-      .from("game_days")
-      .update({ closed_at: null, outcome: null, final_pass_rate: null, survival_threshold: 0.6, edited: true })
-      .eq("game_date", day),
-  );
-  // The usual three games: each seeded player (seed:dev's runSeed) plays the whole lineup, so
-  // every one of their days is completed (T163).
-  await must(db.from("streak_runs").delete().gte("id", 0));
-  return day;
-}
 
 async function closeDay(day: string): Promise<string> {
   return (await must(db.rpc("close_game_day", { d: day }))) as string;

@@ -10,7 +10,7 @@ export function privacySections(contactEmail: string): RulesSection[] {
         "An anonymous player cookie: a random ID, signed so it cannot be forged, that links your games to each other. It holds nothing about who you are.",
         "Your games: the moves you make, your scores and your results.",
         "Your IP address, only in scrambled (hashed) form, stored with each game day's games to limit how many players one connection can count in a day.",
-        "If you are the site's admin, the email address you sign in with.",
+        "If you are the site's admin, the email address you log in with.",
       ],
     },
     {
@@ -28,13 +28,13 @@ export function privacySections(contactEmail: string): RulesSection[] {
     {
       heading: "Who else handles it",
       paragraphs: [
-        "Supabase stores the database and handles the admin sign-in. Vercel hosts the site. Cloudflare Turnstile checks that the day's first counted game comes from a person. Google AdSense shows ads and may use its own cookies to choose them.",
+        "Supabase stores the database and handles the admin login. Vercel hosts the site. Cloudflare Turnstile checks that the day's first counted game comes from a person. Google AdSense shows ads and may use its own cookies to choose them.",
       ],
     },
     {
       heading: "Cookies",
       paragraphs: [
-        "We use the anonymous player cookie, which lasts a year, and a sign-in cookie for the admin only. Cloudflare Turnstile and Google AdSense may set their own cookies.",
+        "We use the anonymous player cookie, which lasts a year, and a login cookie for the admin only. Cloudflare Turnstile and Google AdSense may set their own cookies.",
       ],
     },
     {
