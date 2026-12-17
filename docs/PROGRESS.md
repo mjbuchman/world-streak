@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: T300 (hide accounts from players), M11-h.
+- Active task: T303 (privacy and terms for anonymous play), then T301.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -15,6 +15,8 @@ Agents update this file after every task, newest entries first. A fresh session 
 ## Log
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
+
+- 2026-12-17 M11-h part 1 (T300), PR #246: `ACCOUNTS_ENABLED` (off) sends `/signin`, `/signup` and `/complete-profile` home; noindex; header has no sign-in but keeps admin sign-out. E2E moved to anonymous play; the auth, signup and profile specs were removed (restore from history if accounts return).
 
 - 2026-12-17 M11-f part 2 (T297), PR #245: the day's first scored start needs a Turnstile pass (fails closed in production without keys; skipped locally with a log line). Practice never asks.
 
