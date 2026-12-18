@@ -13,10 +13,24 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 -->
 
 ### Please update DESIGN.md: tone and look (M12; blocks nothing)
-- What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
+- What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, gold only for Cynic's monocle, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
 - Where to put it: `docs/DESIGN.md` (agents never edit it).
 - Why: you approved the D5M blackout-red poster design on Dec 18 and loosened the tone rule; the M12 plan follows it.
 - Agent's recommendation: use the wording above.
+
+### Please confirm the M12 poster calls (M12; blocks nothing)
+- What is needed: a yes, or changes, to the two 2026-12-18 entries in `docs/DECISIONS.md`:
+  - Tokens (T308): label grey `#8A8378`, text on red `#050505`, small red text in light red `#FF6B63`, and Confusing Colors keeps its own board colours.
+  - Countdown: on the home header only.
+  - Labels: 12 px at the smallest.
+  - Pips: at most 15, with a "+" from 15 nights.
+  - Sign-off: a plain "C." with no dash.
+  - Game colours: same colours under v4 names, with a neutral focus ring.
+  - Hero headline: 11.5vw at phone width.
+- Also note: `docs/UI_GUIDELINES.md` is now version 4 (poster). The backlog's planning note still says "version 2" and was left untouched on purpose.
+- Where to put it: reply in chat.
+- Why: these are judgment calls made while building the approved mockup.
+- Agent's recommendation: keep them all as built.
 
 ### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
 - What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
