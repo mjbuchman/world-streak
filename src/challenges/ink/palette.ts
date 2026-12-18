@@ -19,8 +19,9 @@ export type InkSwatch = {
   labelToken: string;
 };
 
-const LIGHT = "--fs-color-text";
-const DARK = "--fs-color-on-mint";
+// Ink's own board, outline and label tokens, so the game keeps its look when the site palette changes.
+const LIGHT = "--fs-color-ink-outline";
+const DARK = "--fs-color-ink-on-light";
 
 export const INK_SWATCHES: Record<Colour, InkSwatch> = {
   red: { label: "Red", token: "--fs-color-ink-red", labelToken: LIGHT },
@@ -30,7 +31,7 @@ export const INK_SWATCHES: Record<Colour, InkSwatch> = {
 };
 
 /** The board behind the inks and the outline drawn around every word. */
-export const BOARD_TOKEN = "--fs-color-meter-surface";
+export const BOARD_TOKEN = "--fs-color-ink-board";
 export const OUTLINE_TOKEN = LIGHT;
 /** The outline's width in CSS px: thin, 1 to 2 px (the old halo was 20% of the type, "too thick"). */
 export const OUTLINE_CSS_PX = 1.5;

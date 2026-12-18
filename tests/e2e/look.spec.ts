@@ -8,7 +8,7 @@ import { pinSeed, playTaps, skipCountdown, tapsForAMiss } from "./support/tower"
 // Checks only a real browser can make (jsdom has no layout, CSS or canvas): focus visibility,
 // busy buttons, touch-target size and the game's colour tokens.
 
-test("the main button shows the mint focus ring when reached with the keyboard", async ({ page }) => {
+test("the main button shows the cream focus ring when reached with the keyboard", async ({ page }) => {
   await gotoReady(page, "/practice/stacking");
   const start = page.getByRole("button", { name: "Start" });
   // Tab until Start has focus (the header and back button come first).
@@ -16,9 +16,9 @@ test("the main button shows the mint focus ring when reached with the keyboard",
     await page.keyboard.press("Tab");
   }
   await expect(start).toBeFocused();
-  // The ring is brass (212, 180, 108), drawn over the oxblood glow; wait out the shadow's
+  // The ring is cream (237, 230, 214), drawn over the red haze; wait out the shadow's
   // short transition before reading it.
-  await expect.poll(() => start.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("rgb(212, 180, 108)");
+  await expect.poll(() => start.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("rgb(237, 230, 214)");
 });
 
 test("a busy Start keeps its name and its focus while the request is in flight", async ({ page }) => {
@@ -75,8 +75,8 @@ test("the back button hides during a run and returns with the result", async ({ 
   const heading = page.getByRole("heading", { name: /^You reached row/ });
   await expect(heading).toBeVisible();
   await expect(back).toBeVisible();
-  // The stylesheet colours a practice result mint by its data-tone (T88).
-  await expect(heading).toHaveCSS("color", "rgb(212, 180, 108)");
+  // The stylesheet colours a practice result cream by its data-tone (T88).
+  await expect(heading).toHaveCSS("color", "rgb(237, 230, 214)");
 });
 
 for (const { game, path, canvasName, names } of [

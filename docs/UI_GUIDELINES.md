@@ -1,6 +1,25 @@
 # UI guidelines
 
-## Version 3: Cynic noir (T282, Dec 2026)
+## Version 4: Blackout-red poster (T308, Dec 2026)
+
+Version 4 replaces the v3 noir look (gold and terracotta) with the owner-approved propaganda-poster look (mockup: `docs/mockups-m12-home.dc.html`). Where it conflicts with versions 3 or 2 below, version 4 wins.
+
+- **Tone.** Not designed for kids; bright, bold colour is fine. Cynic stays dry: no exclamation marks, no cheerleading.
+- **Palette.** Near-black grainy ground `#0C0C0C` (a 3 px cream dot grain at 4% plus a dark vignette). Cream `#EDE6D6` for headlines and money, `#D9D2C3` for body, `#9A9387` for secondary text, `#8A8378` for labels (the planned `#7A746A` fails 4.5:1 on the ground), `#B5AE9F` for Cynic's line. Borders `#222` (header), `#2A2A2A` (panels), `#1E1E1E` (list dividers). **One loud accent: blackout red `#E5322B`**, with a red glow and a red haze. Text on red is near-black `#050505` (`#0C0C0C` falls just short of 4.5:1). Red text on the ground is for large or bold display text only (about 4.49:1); small red text such as a link hover uses light red `#FF6B63`. **Gold `#FFC800` appears only on Cynic's monocle.**
+- **Type.** Alfa Slab One for poster headlines, money, list numerals and buttons (`--fs-font-poster`). Big Shoulders 800 and 900 for the wordmark, big stats and the timer (`--fs-font-display`). Work Sans 400, 500 and 700 for everything else (`--fs-font-body`).
+- **Header.** A slim bar with a 1 px `#222` bottom border, the small red keyhole and the wordmark in grey Big Shoulders caps; the deadline countdown on the right in red, on home only.
+- **Banner.** A full-width red block with a torn bottom edge and a large faint cream keyhole, poster headline in Alfa Slab One caps.
+- **Panels.** `1px #2A2A2A` border on `rgba(0,0,0,0.35)`, labels in small spaced caps.
+- **Buttons.** The primary button is red with near-black Alfa Slab caps and a red haze; the secondary button is a cream outline.
+- **Lists.** Numbered rows with red Alfa Slab numerals and `#1E1E1E` dividers.
+- **The keyhole** is the brand mark and Cynic's mouth. One shared component (`src/components/brand/Keyhole.tsx`) draws it everywhere. Cynic's face mark (`CynicFace`) never puts an eye behind the keyhole.
+- **Token names.** The v4 colours have their own tokens (`--fs-color-cream*`, `--fs-color-red*`, ...). The v2 names `--fs-color-mint*` and `--fs-color-tangerine*` remain as aliases of cream and red until each page is restyled; new code uses the v4 names.
+- **Game pieces** keep their own colours (Confusing Colors' inks, board and outline have their own tokens and do not follow the accent).
+- **Still in force from versions 2 and 3:** plain CSS Modules and the one token stylesheet (no hard-coded colours, enforced by a test); contrast at least 4.5:1, or 3:1 for large text only (tested, and the test names the large-text pairs); 48 px touch targets; back buttons on every screen below home; spinners on every button that waits; short motion that respects reduced motion; no emojis outside the share text; no em dashes in UI text; sentence case in body copy; no Tailwind, shadcn or MUI.
+
+The v3 gold ("brass") and terracotta ("oxblood") look and the v3 "understated, no character" rule are replaced by the above.
+
+## Version 3: Cynic noir (T282, Dec 2026, replaced by version 4)
 
 Version 3 replaces the Fresh Sport look for the Cynic pivot (docs/DESIGN.md, "Cynic and the brand"). Where it conflicts with version 2 below, version 3 wins.
 

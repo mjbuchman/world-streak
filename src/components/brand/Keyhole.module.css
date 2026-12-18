@@ -1,0 +1,8 @@
+.keyhole {
+  display: block;
+  flex: none;
+}
+
+.glow {
+  filter: drop-shadow(0 0 6px var(--fs-glow-red));
+}

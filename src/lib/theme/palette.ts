@@ -1,45 +1,55 @@
 /**
- * The v3 noir palette (docs/UI_GUIDELINES.md v3). The roles keep their v2 names so no component
- * changes: "mint" is the brass brand and "good" accent, "tangerine" the oxblood action and warning
- * accent. `src/app/tokens.css` declares each of these as `--fs-color-<kebab-name>`; a test keeps
- * the two identical and checks text contrast.
+ * The v4 blackout-red poster palette (docs/UI_GUIDELINES.md v4). `src/app/tokens.css` declares each
+ * of these as `--fs-color-<kebab-name>`; a test keeps the two identical and checks text contrast.
+ * The v2 role names (`--fs-color-mint*`, `--fs-color-tangerine*`) live on in tokens.css only as
+ * aliases of cream and red until each page is restyled (see DECISIONS, T308).
  */
 export const PALETTE = {
-  groundTop: "#1C1C21",
-  groundBottom: "#131316",
-  groundDeep: "#0B0B0D",
+  ground: "#0C0C0C",
   surface: "rgba(255,255,255,0.05)",
   surfaceStrong: "rgba(255,255,255,0.09)",
   surfaceBorder: "rgba(255,255,255,0.14)",
-  mint: "#D4B46C",
-  mintLight: "#E8CF95",
-  mintDark: "#B8974F",
-  onMint: "#16130C",
-  tangerine: "#C85A4A",
-  tangerineLight: "#E08876",
-  onTangerine: "#120706",
-  text: "#F8F6F2",
-  textMuted: "#A8A39A",
+  panel: "rgba(0,0,0,0.35)",
+  cream: "#EDE6D6",
+  creamLight: "#FFF8EA",
+  creamDark: "#CFC6B2",
+  text: "#D9D2C3",
+  textMuted: "#9A9387",
+  label: "#8A8378",
+  quote: "#B5AE9F",
+  border: "#2A2A2A",
+  borderHeader: "#222222",
+  borderSoft: "#1E1E1E",
+  pip: "#6E6860",
+  track: "#141414",
+  red: "#E5322B",
+  redLight: "#FF6B63",
+  redPale: "#F49A94",
+  onRed: "#050505",
+  // Cynic's monocle, and nothing else (a test keeps it inside CynicFace).
+  monocle: "#FFC800",
   error: "#F0A69A",
-  errorSurface: "rgba(200,90,74,0.16)",
-  meterSurface: "#1F1F25",
-  tangerinePale: "#E9A598",
+  errorSurface: "rgba(229,50,43,0.16)",
   // Ink's four inks (T250): luminance about 0.16, 0.38, 0.68 and 0.01, so they differ in lightness too.
   inkRed: "#D42A2A",
   inkBlue: "#5AA9FF",
   inkYellow: "#FFD21F",
   inkBlack: "#141414",
+  // Ink's board, outline and dark label keep their v3 values: the game's look does not follow the accent.
+  inkBoard: "#1F1F25",
+  inkOutline: "#F8F6F2",
+  inkOnLight: "#16130C",
 } as const;
 
-/** The brass tint at the bright end of the highlight surface's gradient (`--fs-gradient-highlight`). */
-export const HIGHLIGHT_TINT = "rgba(212,180,108,0.14)";
+/** The red tint at the bright end of the highlight surface's gradient (`--fs-gradient-highlight`). */
+export const HIGHLIGHT_TINT = "rgba(229,50,43,0.10)";
 
 /** The gauge meter's tints and glows, as tokens.css declares them (`--fs-tint-*`, `--fs-glow-*`). */
 export const METER_TINTS = {
-  "tint-mint": "rgba(212,180,108,0.14)",
-  "tint-tangerine": "rgba(219,124,107,0.16)",
-  "glow-mint": "rgba(212,180,108,0.16)",
-  "glow-tangerine": "rgba(200,90,74,0.22)",
+  "tint-mint": "rgba(237,230,214,0.08)",
+  "tint-tangerine": "rgba(229,50,43,0.16)",
+  "glow-mint": "rgba(237,230,214,0.08)",
+  "glow-tangerine": "rgba(229,50,43,0.22)",
 } as const;
 
 type Rgba = { r: number; g: number; b: number; a: number };
@@ -82,44 +92,54 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 const P = PALETTE;
-// Text sits on the ground (lightest at the top of its gradient) or on a translucent surface over it.
-const surfaceOnTop = composite(P.surfaceStrong, P.groundTop);
-// The highlight surface's brightest end (see --fs-gradient-highlight), and a hovered secondary button.
-const highlightOnTop = composite(HIGHLIGHT_TINT, P.groundTop);
-const hoverOnTop = composite(P.surfaceBorder, P.groundTop);
-const errorOnTop = composite(P.errorSurface, P.groundTop);
-// The gauge: its surface at the brightest point of each state's glow, and each state's pill.
+// Text sits on the ground, on a dark panel over it, or on a lighter translucent surface over it.
+const onSurface = composite(P.surfaceStrong, P.ground);
+const onPanel = composite(P.panel, P.ground);
+const highlight = composite(HIGHLIGHT_TINT, P.ground);
+const hovered = composite(P.surfaceBorder, P.ground);
+const errorSurface = composite(P.errorSurface, P.ground);
+// The gauge: its track at the brightest point of each state's glow, and each state's pill.
 const T = METER_TINTS;
-const mintGlowOnMeter = composite(T["glow-mint"], P.meterSurface);
-const tangerineGlowOnMeter = composite(T["glow-tangerine"], P.meterSurface);
-const mintPill = composite(T["tint-mint"], mintGlowOnMeter);
-const tangerinePill = composite(T["tint-tangerine"], tangerineGlowOnMeter);
+const creamGlowOnTrack = composite(T["glow-mint"], P.track);
+const redGlowOnTrack = composite(T["glow-tangerine"], P.track);
+const creamPill = composite(T["tint-mint"], creamGlowOnTrack);
+const redPill = composite(T["tint-tangerine"], redGlowOnTrack);
 
-/** Every text-on-background pair the UI uses, with the WCAG minimum it must meet. */
+/**
+ * Every text-on-background pair the UI uses, with the WCAG minimum it must meet. Pairs at 3:1 are
+ * large-text pairs only (at least 24 px, or 18.66 px bold): the poster headlines and the red
+ * button's label.
+ */
 export const TEXT_PAIRS = [
-  { name: "body text on the ground", text: P.text, background: P.groundTop, min: 4.5 },
-  { name: "muted text on the ground", text: P.textMuted, background: P.groundTop, min: 4.5 },
-  { name: "body text on a surface", text: P.text, background: surfaceOnTop, min: 4.5 },
-  { name: "muted text on a surface", text: P.textMuted, background: surfaceOnTop, min: 4.5 },
-  { name: "mint text on the ground", text: P.mint, background: P.groundTop, min: 4.5 },
-  { name: "mint text on a surface", text: P.mint, background: surfaceOnTop, min: 4.5 },
-  { name: "error text on a surface", text: P.error, background: surfaceOnTop, min: 4.5 },
-  { name: "button text on tangerine", text: P.onTangerine, background: P.tangerine, min: 4.5 },
-  { name: "button text on light tangerine", text: P.onTangerine, background: P.tangerineLight, min: 4.5 },
-  { name: "text on mint", text: P.onMint, background: P.mintDark, min: 4.5 },
-  { name: "body text on the highlight surface", text: P.text, background: highlightOnTop, min: 4.5 },
-  { name: "muted text on the highlight surface", text: P.textMuted, background: highlightOnTop, min: 4.5 },
-  { name: "mint text on the highlight surface", text: P.mint, background: highlightOnTop, min: 4.5 },
-  { name: "secondary button text when hovered", text: P.text, background: hoverOnTop, min: 4.5 },
-  { name: "body text on the error surface", text: P.text, background: errorOnTop, min: 4.5 },
-  { name: "error text on the error surface", text: P.error, background: errorOnTop, min: 4.5 },
-  { name: "header link when hovered", text: P.mintLight, background: composite(P.surface, P.groundTop), min: 4.5 },
-  { name: "text on the light end of mint", text: P.onMint, background: P.mintLight, min: 4.5 },
-  { name: "gauge rate above the line", text: P.mint, background: mintGlowOnMeter, min: 4.5 },
-  { name: "gauge rate below the line", text: P.tangerineLight, background: tangerineGlowOnMeter, min: 4.5 },
-  { name: "muted text on the gauge, above the line", text: P.textMuted, background: mintGlowOnMeter, min: 4.5 },
-  { name: "muted text on the gauge, below the line", text: P.textMuted, background: tangerineGlowOnMeter, min: 4.5 },
-  { name: "body text on the gauge", text: P.text, background: P.meterSurface, min: 4.5 },
-  { name: "pill text above the line", text: P.mintLight, background: mintPill, min: 4.5 },
-  { name: "pill text below the line", text: P.tangerinePale, background: tangerinePill, min: 4.5 },
+  { name: "cream text on the ground", text: P.cream, background: P.ground, min: 4.5 },
+  { name: "body text on the ground", text: P.text, background: P.ground, min: 4.5 },
+  { name: "muted text on the ground", text: P.textMuted, background: P.ground, min: 4.5 },
+  { name: "label text on the ground", text: P.label, background: P.ground, min: 4.5 },
+  { name: "label text on a panel", text: P.label, background: onPanel, min: 4.5 },
+  { name: "Cynic's line on the ground", text: P.quote, background: P.ground, min: 4.5 },
+  // Blackout red reaches about 4.49:1 on the ground: large text only. Small red text uses light red.
+  { name: "red text on the ground (large text)", text: P.red, background: P.ground, min: 3 },
+  { name: "light red text on the ground", text: P.redLight, background: P.ground, min: 4.5 },
+  { name: "body text on a surface", text: P.text, background: onSurface, min: 4.5 },
+  { name: "muted text on a surface", text: P.textMuted, background: onSurface, min: 4.5 },
+  { name: "cream text on a surface", text: P.cream, background: onSurface, min: 4.5 },
+  { name: "error text on a surface", text: P.error, background: onSurface, min: 4.5 },
+  { name: "dark text on the red button", text: P.onRed, background: P.red, min: 4.5 },
+  { name: "dark text on light red", text: P.onRed, background: P.redLight, min: 4.5 },
+  { name: "dark text on cream", text: P.ground, background: P.creamDark, min: 4.5 },
+  { name: "dark text on light cream", text: P.ground, background: P.creamLight, min: 4.5 },
+  { name: "cream headline on the red banner (large text)", text: P.cream, background: P.red, min: 3 },
+  { name: "body text on the highlight surface", text: P.text, background: highlight, min: 4.5 },
+  { name: "muted text on the highlight surface", text: P.textMuted, background: highlight, min: 4.5 },
+  { name: "secondary button text when hovered", text: P.text, background: hovered, min: 4.5 },
+  { name: "body text on the error surface", text: P.text, background: errorSurface, min: 4.5 },
+  { name: "error text on the error surface", text: P.error, background: errorSurface, min: 4.5 },
+  { name: "header link when hovered", text: P.creamLight, background: composite(P.surface, P.ground), min: 4.5 },
+  { name: "gauge rate above the line", text: P.cream, background: creamGlowOnTrack, min: 4.5 },
+  { name: "gauge rate below the line", text: P.redLight, background: redGlowOnTrack, min: 4.5 },
+  { name: "muted text on the gauge, above the line", text: P.textMuted, background: creamGlowOnTrack, min: 4.5 },
+  { name: "muted text on the gauge, below the line", text: P.textMuted, background: redGlowOnTrack, min: 4.5 },
+  { name: "body text on the gauge", text: P.text, background: P.track, min: 4.5 },
+  { name: "pill text above the line", text: P.creamLight, background: creamPill, min: 4.5 },
+  { name: "pill text below the line", text: P.redPale, background: redPill, min: 4.5 },
 ] as const;

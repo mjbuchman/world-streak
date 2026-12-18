@@ -142,7 +142,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T308 UI guidelines v4, tokens, fonts and grain background
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `docs/UI_GUIDELINES.md` gets a version 4 section that supersedes the v3 look: the palette, fonts, grain, header, banner, panel, button and list-numeral rules from the M12 planning notes, and the loosened tone ("not designed for kids; bright, bold colour is fine"). It lists which v2 and v3 rules still apply (CSS Modules, tokens, no Tailwind, back buttons, spinners, no emojis outside the share text, no em dashes in UI text, contrast AA) and marks the v3 gold and terracotta look as replaced.
@@ -155,7 +155,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T309 Keyhole and Cynic face components
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T308
 - Acceptance criteria:
   - [ ] `src/components/brand/Keyhole.tsx` renders the SVG (`viewBox="0 0 26 38"`, circle `cx=13 cy=11 r=9`, path `M8 17 L18 17 L21 37 L5 37 Z`) with props for size, fill colour (default red token) and an optional glow; it is `aria-hidden` and has a component test that checks those geometry values.
@@ -315,6 +315,16 @@ Planning notes for M12 (written so builders do not need the mockup to understand
   - [ ] The planning-note line in this file that says "every task follows `docs/UI_GUIDELINES.md` version 2" is not edited by the builder; instead NEEDS_HUMAN notes that the current version is 4.
   - [ ] No code changes. Then STOP and report to the owner for the M12 play-test with the instructions: run `npm run dev`, open `/`, compare with the mockup, play a day on a phone-width window, open `/practice`, `/vault`, `/history`, `/privacy`.
 - Notes: Light review (docs only). Leaderboards (T304) remain on hold and are not mentioned as part of M12.
+
+### T323 Remove the v2 token aliases
+- Type: maintenance
+- Status: todo
+- Depends on: T320
+- Acceptance criteria:
+  - [ ] No CSS uses `--fs-color-mint*`, `--fs-color-tangerine*`, `--fs-color-on-mint`, `--fs-color-ground-deep` or `--fs-color-meter-surface`; each use is moved to its v4 name and the alias block in `src/app/tokens.css` is deleted, with the palette test's alias check replaced by one asserting they are gone.
+  - [ ] No component CSS hard-codes a colour that has a token (the page tasks leave some, for example Meter, BankGauge and RoundProgress).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. From the T308 review.
 
 ## M11 Cynic pivot
 

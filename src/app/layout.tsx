@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Oswald } from "next/font/google";
+import { Alfa_Slab_One, Big_Shoulders, Work_Sans } from "next/font/google";
 import { AccountHeader } from "@/components/AccountHeader";
 import { AdSenseScript } from "@/components/AdSlot";
 import { HydrationMarker } from "@/components/HydrationMarker";
@@ -8,9 +8,17 @@ import { GAME_NAME, GAME_PITCH } from "@/config/game";
 import "./tokens.css";
 import "./globals.css";
 
-// v3 type (docs/UI_GUIDELINES.md): Oswald, a condensed noir title face, for display; Manrope for the rest.
-const displayFont = Oswald({ variable: "--fs-typeface-display", subsets: ["latin"] });
-const bodyFont = Manrope({ variable: "--fs-typeface-body", subsets: ["latin"] });
+// v4 type (docs/UI_GUIDELINES.md): Alfa Slab One for the poster lines, Big Shoulders for stats and the
+// wordmark, Work Sans for the rest.
+const posterFont = Alfa_Slab_One({ variable: "--fs-typeface-poster", weight: "400", subsets: ["latin"] });
+// next/font has no fallback metrics for Big Shoulders, so it would warn on every build.
+const displayFont = Big_Shoulders({
+  variable: "--fs-typeface-display",
+  weight: ["800", "900"],
+  subsets: ["latin"],
+  adjustFontFallback: false,
+});
+const bodyFont = Work_Sans({ variable: "--fs-typeface-body", weight: ["400", "500", "700"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
   // Pages set only their own part, for example "Sign in" becomes "Sign in | Cynic's World Streak".
@@ -20,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    <html lang="en" className={`${posterFont.variable} ${displayFont.variable} ${bodyFont.variable}`}>
       <body>
         <HydrationMarker />
         <AccountHeader />

@@ -11,12 +11,13 @@ body {
 }
 
 html {
-  background: var(--fs-color-ground-deep);
+  background: var(--fs-color-ground);
 }
 
+/* The poster ground: a fine grain over a vignette, on near-black. */
 body {
   min-height: 100dvh;
-  background: var(--fs-gradient-ground) fixed;
+  background: var(--fs-grain) 0 0 / 3px 3px, var(--fs-vignette), var(--fs-color-ground);
   color: var(--fs-color-text);
   font-family: var(--fs-font-body);
   font-size: var(--fs-text-body);
@@ -32,14 +33,14 @@ p {
 }
 
 a {
-  color: var(--fs-color-mint);
+  color: var(--fs-color-cream);
 }
 
 a:hover {
-  color: var(--fs-color-mint-light);
+  color: var(--fs-color-red-light);
 }
 
-/* A mint ring; the transparent outline still shows in Windows high-contrast (forced colours). */
+/* A cream ring; the transparent outline still shows in Windows high-contrast (forced colours). */
 :focus-visible {
   outline: 2px solid transparent;
   outline-offset: 2px;

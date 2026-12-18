@@ -27,7 +27,7 @@ describe("composite", () => {
   });
 });
 
-describe("Fresh Sport palette", () => {
+describe("poster palette", () => {
   it.each(TEXT_PAIRS)("$name is readable: at least $min:1", ({ text, background, min }) => {
     expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(min);
   });
@@ -62,9 +62,27 @@ describe("Fresh Sport palette", () => {
     for (const [name, value] of Object.entries(METER_TINTS)) expect(tokensCss).toContain(`--fs-${name}: ${value};`);
   });
 
-  // UI_GUIDELINES v3 (T282): the roles keep their v2 names, mint for brass and tangerine for oxblood.
-  it("is the restrained v3 noir palette: near-black ground, brass and oxblood accents", () => {
-    expect(PALETTE).toMatchObject({ mint: "#D4B46C", tangerine: "#C85A4A", text: "#F8F6F2", groundDeep: "#0B0B0D" });
-    for (const ground of [PALETTE.groundTop, PALETTE.groundBottom, PALETTE.groundDeep]) expect(luminance(ground)).toBeLessThan(0.02);
+  // UI_GUIDELINES v4 (T308): near-black grainy ground, cream text, one loud blackout red.
+  it("is the v4 poster palette: near-black ground, cream text, blackout red", () => {
+    expect(PALETTE).toMatchObject({ ground: "#0C0C0C", cream: "#EDE6D6", text: "#D9D2C3", red: "#E5322B", monocle: "#FFC800" });
+    expect(luminance(PALETTE.ground)).toBeLessThan(0.01);
+  });
+
+  it("keeps the v2 role names only as aliases of cream and red", () => {
+    const aliases = {
+      "--fs-color-mint": "--fs-color-cream",
+      "--fs-color-mint-light": "--fs-color-cream-light",
+      "--fs-color-mint-dark": "--fs-color-cream-dark",
+      "--fs-color-tangerine": "--fs-color-red",
+      "--fs-color-tangerine-light": "--fs-color-red-light",
+      "--fs-color-on-tangerine": "--fs-color-on-red",
+    };
+    for (const [alias, target] of Object.entries(aliases)) expect(tokensCss).toContain(`${alias}: var(${target});`);
+  });
+
+  it("names which pairs are large-text pairs: only they may drop to 3:1", () => {
+    const large = TEXT_PAIRS.filter((pair) => pair.min < 4.5);
+    expect(large.map((pair) => pair.name)).toEqual(["red text on the ground (large text)", "cream headline on the red banner (large text)"]);
+    for (const pair of large) expect(pair.min).toBe(3);
   });
 });
