@@ -237,13 +237,15 @@
   display: none;
 }
 
-/* Poster heading: slab type in capitals (the text stays as written). */
+/*
+ * Poster heading in slab type, as written: in capitals, a title like "Confusing Colors" wraps to
+ * three lines beside the back button and pushes a game's controls off a 664 px phone screen.
+ */
 .shellTitle {
   font-family: var(--fs-font-poster);
   font-weight: 400;
   font-size: var(--fs-text-page-title);
   line-height: 1.15;
-  text-transform: uppercase;
   color: var(--fs-color-cream);
 }
 
