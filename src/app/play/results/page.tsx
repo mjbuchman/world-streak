@@ -37,7 +37,9 @@ export default async function ResultsPage() {
   return (
     <PageShell title={TITLE} backHref="/">
       <Surface>
-        <h2 className={styles.verdict}>{verdict}</h2>
+        <h2 className={styles.verdict} data-outcome={day.outcome}>
+          {verdict}
+        </h2>
         <p className={styles.cynic}>{day.outcome === "passed" ? CYNIC_LINES.playerPassed : CYNIC_LINES.playerFailed}</p>
         {/* A reason to play the last game (DECISIONS, T159); it changes nothing that is counted. */}
         {isPerfectDay(games) && <p className={styles.perfect}>Perfect day: all three games won</p>}

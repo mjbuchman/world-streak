@@ -26,8 +26,23 @@
   font-size: var(--fs-text-title);
 }
 
+/*
+ * The day's verdict as a poster heading; its words say pass or fail, the colour repeats it.
+ * 24 px: large enough for blackout red, small enough to sit under a game's result heading.
+ */
 .verdict {
-  font-weight: 700;
+  font-family: var(--fs-font-poster);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.verdict[data-outcome="passed"] {
+  color: var(--fs-color-cream);
+}
+
+.verdict[data-outcome="failed"] {
+  color: var(--fs-color-red);
 }
 
 .perfect {
@@ -41,32 +56,45 @@
   font-style: italic;
 }
 
-/* Today's games, one row each: name and status on a line, the detail under them. */
+/*
+ * Today's games, numbered like tonight's orders on the home page: a red slab numeral, the name
+ * and status on a line, the detail under the name, a divider between rows.
+ */
 .games {
   list-style: none;
   margin: 0 0 var(--space-4);
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  counter-reset: game;
 }
 
 .game {
+  counter-increment: game;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--fs-color-border);
-  background: var(--fs-color-panel);
+  align-items: center;
+  gap: var(--space-1) 14px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--fs-color-border-soft);
+}
+
+/* 24 px: blackout red is large-text only on the ground (palette.ts). */
+.game::before {
+  content: counter(game);
+  width: 22px;
+  font-family: var(--fs-font-poster);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--fs-color-red);
 }
 
 .gameName {
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 17px;
 }
 
 /* The status is a word (won, lost, not played), so colour is never the only signal. */
 .gameStatus {
+  margin-left: auto;
   font-size: var(--fs-text-label);
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -82,7 +110,9 @@
   color: var(--fs-color-red-light);
 }
 
+/* Under the name: the numeral's width plus the gap. */
 .gameDetail {
   flex-basis: 100%;
+  padding-left: 36px;
   color: var(--fs-color-text-muted);
 }

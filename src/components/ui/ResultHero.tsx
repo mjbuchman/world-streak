@@ -11,7 +11,7 @@ type ResultHeroProps = {
   score?: number;
   heading: ReactNode;
   /**
-   * "pass": mint with a glow (today's attempt passed). "practice": mint, no glow (practice never
+   * "pass": cream with a red glow (today's attempt passed). "practice": cream, no glow (practice never
    * counts). "plain": the default, plain text (a fail, a refused submission).
    */
   tone?: ResultTone;

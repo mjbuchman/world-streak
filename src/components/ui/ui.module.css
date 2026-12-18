@@ -142,14 +142,13 @@
 .piece {
   position: absolute;
   top: -24px;
-  border-radius: 4px;
-  background: var(--fs-gradient-mint);
+  background: var(--fs-color-cream);
   opacity: 0;
   animation: fall 1600ms var(--fs-ease-out) forwards;
 }
 
-.pieceTangerine {
-  background: var(--fs-gradient-action);
+.pieceRed {
+  background: var(--fs-color-red);
 }
 
 @keyframes fall {
@@ -271,8 +270,8 @@
 }
 
 .resultHeading {
-  font-family: var(--fs-font-display);
-  font-weight: 800;
+  font-family: var(--fs-font-poster);
+  font-weight: 400;
   font-size: var(--fs-text-result-heading);
   line-height: 1.1;
   animation: reveal var(--fs-duration-slow) var(--fs-ease-spring);
@@ -288,14 +287,14 @@
   color: var(--fs-color-text-muted);
 }
 
-/* A pass and a practice run are mint; a fail or a refused result stays plain. */
+/* A pass and a practice run are cream; a fail or a refused result stays plain. */
 .result:is([data-tone="pass"], [data-tone="practice"]) :is(.resultScore, .resultHeading) {
-  color: var(--fs-color-mint);
+  color: var(--fs-color-cream);
 }
 
-/* Only a pass on /play glows. */
+/* Only a pass on /play glows, in the poster's red. */
 .result[data-tone="pass"] :is(.resultScore, .resultHeading) {
-  text-shadow: 0 0 28px color-mix(in srgb, var(--fs-color-mint) 45%, transparent);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--fs-color-red) 45%, transparent);
 }
 
 .resultActions {

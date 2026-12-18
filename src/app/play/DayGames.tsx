@@ -26,8 +26,10 @@ export function DayGames({ games, withScores = false }: { games: GameStatus[]; w
     <ol className={styles.games} aria-label="Today's games">
       {games.map((game) => (
         <li key={game.position} className={styles.game} data-status={game.status}>
+          {/* On screen the red numeral (a CSS counter) stands in for "Game N:". */}
           <span className={styles.gameName}>
-            Game {game.position}: {isChallengeType(game.challengeType) ? CHALLENGE_NAMES[game.challengeType] : game.challengeType}
+            <span className="visually-hidden">Game {game.position}: </span>
+            {isChallengeType(game.challengeType) ? CHALLENGE_NAMES[game.challengeType] : game.challengeType}
           </span>
           <span className={styles.gameStatus}>{statusLabel(game.status)}</span>
           {withScores && <span className={styles.gameDetail}>{detail(game)}</span>}
