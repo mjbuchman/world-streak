@@ -62,9 +62,9 @@ export default async function Home() {
       <TodaysGames games={games} />
       {/* Under the games, so the Play button stays above the fold on a phone. */}
       <p className={styles.cynic}>{CYNIC_LINES.firstVisit}</p>
+      <VaultPanel />
       {/* Here until the poster order (T314) brings the hero, the Vault and the meter above the games. */}
       <Hero />
-      <VaultPanel />
       <WorldStreak />
       <AdSlot name="home" />
     </PageShell>
