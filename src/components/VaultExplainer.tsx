@@ -1,4 +1,3 @@
-import { Surface } from "@/components/ui/Surface";
 import tableStyles from "@/components/ui/DataTable.module.css";
 import { CYCLE_LENGTH_DAYS, FIRST_CYCLE_START } from "@/config/cycle";
 import { VAULT_FUNDING_STATEMENT } from "@/config/vault";
@@ -86,7 +85,7 @@ function Donations({ donations }: { donations: Donation[] }) {
 export function VaultExplainer({ ladder, vault, donations }: { ladder: LadderRow[]; vault: VaultBody; donations: Donation[] }) {
   return (
     <>
-      <Surface as="section" aria-labelledby="vault-ladder">
+      <section className={styles.section} aria-labelledby="vault-ladder">
         <h2 id="vault-ladder">The ladder</h2>
         <p>
           Every night the world survives, Cynic puts money into the Vault. The longer the streak, the more each night pays. Each{" "}
@@ -94,12 +93,12 @@ export function VaultExplainer({ ladder, vault, donations }: { ladder: LadderRow
         </p>
         <Ladder rows={ladder} />
         <p>A broken day adds nothing. Money added to the Vault is never taken out.</p>
-      </Surface>
-      <Surface as="section" aria-labelledby="vault-deposits">
+      </section>
+      <section className={styles.section} aria-labelledby="vault-deposits">
         <h2 id="vault-deposits">{vault.cycle ? `This cycle: ${dollars(vault.totalCents)}` : "This cycle"}</h2>
         <Deposits vault={vault} />
-      </Surface>
-      <Surface as="section" aria-labelledby="vault-donations">
+      </section>
+      <section className={styles.section} aria-labelledby="vault-donations">
         <h2 id="vault-donations">Where it goes</h2>
         <p>
           When a cycle ends, the community votes on social media for a charity, and the full Vault is donated to it. The receipt is
@@ -107,11 +106,11 @@ export function VaultExplainer({ ladder, vault, donations }: { ladder: LadderRow
         </p>
         {vault.cycle?.charityName && <p>This cycle&apos;s Vault goes to {vault.cycle.charityName}.</p>}
         <Donations donations={donations} />
-      </Surface>
-      <Surface as="section" aria-labelledby="vault-funding">
+      </section>
+      <section className={styles.section} aria-labelledby="vault-funding">
         <h2 id="vault-funding">Who pays</h2>
         <p>{VAULT_FUNDING_STATEMENT}</p>
-      </Surface>
+      </section>
     </>
   );
 }

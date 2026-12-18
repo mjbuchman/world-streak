@@ -107,6 +107,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
 - **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
 - **Fresh streak each cycle** (Dec 16, 2026): confirmed by the owner (T286).
 - **Flagged and over-limit days do not count** (Dec 16, 2026): confirmed by the owner; over-limit is soft, play allowed but not counted (T298).

@@ -1,10 +1,29 @@
+/* The day log as a poster panel (T318): square, dark, hairline border. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-color-panel);
+}
+
+/* Pass rates read as stats: cream Big Shoulders numerals. */
+.num {
+  font-family: var(--fs-font-display);
+  font-size: var(--fs-text-title);
+  font-weight: 700;
+  color: var(--fs-color-cream);
+}
+
 .survived {
-  color: var(--fs-color-mint);
+  color: var(--fs-color-cream);
   font-weight: 700;
 }
 
+/* Red is kept for the days the world broke; the light tint reads at body size. */
 .broken {
-  color: var(--fs-color-tangerine);
+  color: var(--fs-color-red-light);
   font-weight: 700;
 }
 
@@ -25,5 +44,6 @@
 }
 
 .empty {
+  margin: 0;
   color: var(--fs-color-text-muted);
 }
