@@ -40,6 +40,19 @@
   border-radius: var(--fs-radius-cell);
 }
 
+/*
+ * On a phone the wordmark and the home countdown together outgrew a 360 px bar by a few pixels
+ * (242 + 12 + 79 > 328), so the page scrolled sideways. Tighter type leaves about 28 px spare at
+ * 360 px even with CI's wider text rendering.
+ */
+@media (max-width: 400px) {
+  .name {
+    gap: 7px;
+    font-size: 16px;
+    letter-spacing: 1.5px;
+  }
+}
+
 .name:hover {
   color: var(--fs-color-text);
 }

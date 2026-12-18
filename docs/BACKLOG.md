@@ -225,7 +225,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T315 Play flow and game shell
 - Type: feature
-- Status: blocked (failed CI 3 times; draft PR #258, see NEEDS_HUMAN)
+- Status: in-progress
 - Depends on: T308, T309
 - Acceptance criteria:
   - [ ] `/play`, `DayGames`, `PageShell`, `Surface`, `Button`, `LinkButton`, `BackButton`, `Spinner`, `DataTable` and the round/countdown components (`CountdownNumber`, `RoundCountdown`, `BankGauge`) use v4 tokens and fonts: poster headings in Alfa Slab, primary button in the red "Report for duty" style, secondary button as a cream outline, panels with the `#2A2A2A` border and dark translucent fill. Back buttons and spinners keep working.

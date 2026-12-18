@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +27,28 @@ function stubReducedMotion(reduced: boolean) {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+const css = readFileSync(path.join(import.meta.dirname, "ui.module.css"), "utf8");
+/** The declarations of the first rule whose selector list is exactly `selector`. */
+const rule = (selector: string) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+
+describe("the v4 poster look (T315)", () => {
+  it("draws the primary button as the red Report for duty slab, and the secondary as a cream outline", () => {
+    const primary = rule(".primary,\n.duty");
+    for (const declaration of ["var(--fs-color-red)", "var(--fs-color-on-red)", "var(--fs-font-poster)", "uppercase", "var(--fs-shadow-action)"]) {
+      expect(primary).toContain(declaration);
+    }
+    expect(rule(".secondary")).toContain("border: 1px solid var(--fs-color-cream)");
+    expect(rule(".secondary")).toContain("background: transparent");
+    expect(rule(".button")).toContain("border-radius: 0");
+  });
+
+  it("gives panels the dark border and translucent fill, and page titles poster type", () => {
+    expect(rule(".surface")).toContain("inset 0 0 0 1px var(--fs-color-border)");
+    expect(rule(".surface")).toContain("background: var(--fs-color-panel)");
+    expect(rule(".shellTitle")).toContain("var(--fs-font-poster)");
+  });
 });
 
 describe("Button", () => {

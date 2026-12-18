@@ -32,7 +32,7 @@
 
 .perfect {
   font-weight: 700;
-  color: var(--fs-color-mint);
+  color: var(--fs-color-cream);
 }
 
 /* Cynic's remark under the verdict: quiet and dry. */
@@ -57,21 +57,29 @@
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--fs-color-surface-border);
-  border-radius: var(--space-3);
-  background: var(--fs-color-surface);
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-color-panel);
 }
 
 .gameName {
   font-weight: 700;
 }
 
-.game[data-status="won"] .gameStatus {
-  color: var(--fs-color-mint);
+/* The status is a word (won, lost, not played), so colour is never the only signal. */
+.gameStatus {
+  font-size: var(--fs-text-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fs-color-text-muted);
 }
 
-.gameStatus {
-  font-weight: 700;
+.game[data-status="won"] .gameStatus {
+  color: var(--fs-color-cream);
+}
+
+.game[data-status="lost"] .gameStatus {
+  color: var(--fs-color-red-light);
 }
 
 .gameDetail {

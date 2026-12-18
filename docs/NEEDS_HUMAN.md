@@ -12,16 +12,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### T315 blocked: failed CI 3 times (blocks T316, T317, T319, T320 and the rest of M12)
-- What is blocking: draft PR #258 (play flow and shared components in the poster look). Unit tests and build pass; e2e failed three times, each time on a phone-fit check:
-  1. Confusing Colors practice at 390 x 664: the colour buttons ended 0.66 px below the screen. Cause, measured in a browser: page titles in Alfa Slab capitals wrapped "Confusing Colors" to three lines. Fixed on the branch by keeping the slab type but not forcing capitals.
-  2. The same failure again (my first guess, the panel border, was wrong; the panel border is now an inset shadow anyway).
-  3. `after/pivot.spec.ts`: the home page at 360 px scrolls sideways by 1–2 px.
-- What I tried: the two fixes above, each verified locally (verify green; layout measured in Edge at 390 x 664).
-- What I need: your OK to keep going on PR #258 with one more fix attempt.
-- Agent's recommendation: allow it. The likely cause of failure 3 is the new 1 px cream outline on secondary buttons: a button sized to its text grows 2 px, and one near the right edge of the home page pushes past 360 px. The fix is to draw the outline as an inset shadow (no size change), as the panels now do. Also please confirm page titles in slab type without forced capitals (a small departure from "poster headings").
-- Where to put it: reply in chat ("go ahead with T315").
-
 ### Please update DESIGN.md: tone and look (M12; blocks nothing)
 - What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
 - Where to put it: `docs/DESIGN.md` (agents never edit it).
@@ -117,6 +107,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
 - **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
 - **Fresh streak each cycle** (Dec 16, 2026): confirmed by the owner (T286).
 - **Flagged and over-limit days do not count** (Dec 16, 2026): confirmed by the owner; over-limit is soft, play allowed but not counted (T298).

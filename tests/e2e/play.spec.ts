@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { simulate, type StackingParams } from "../../src/challenges/stacking/engine";
 import { FALL_MS } from "../../src/challenges/stacking/render";
 import { expect, test } from "./support/fixtures";
@@ -16,6 +17,31 @@ test("the home page lists tonight's orders and offers Report for duty", async ({
   await expect(games.first()).toHaveText("Teetering TowerTo play");
   await card.getByRole("link", { name: "Report for duty" }).click();
   await expect(page).toHaveURL("/play");
+});
+
+/** The page scrolls only vertically. */
+async function expectNoSideScroll(page: Page) {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth, "no horizontal scroll").toBeLessThanOrEqual(clientWidth);
+}
+
+test("/play in the poster look at 360 px: no side scroll before or after Start, and the board holds still (T315)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await gotoReady(page, "/play");
+  await expectNoSideScroll(page);
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:30Z"));
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("status")).toHaveText("Row 1");
+  const board = page.locator("canvas");
+  const during = await board.boundingBox();
+  await skipCountdown(page);
+  await page.clock.runFor(500);
+  expect(await board.boundingBox(), "the board does not move when the countdown ends").toEqual(during);
+  await expectNoSideScroll(page);
 });
 
 test("a run finished after the attempt was submitted elsewhere shows the stored result (T69)", async ({ page }) => {

@@ -9,8 +9,8 @@
   font-family: var(--fs-font-display);
   font-weight: 800;
   font-size: calc(var(--fs-text-display) * 2);
-  color: var(--fs-color-mint);
-  text-shadow: 0 0 32px var(--fs-glow-mint);
+  color: var(--fs-color-cream);
+  text-shadow: 0 0 32px var(--fs-glow-cream);
   pointer-events: none;
   /* COUNTDOWN_STEP_MS */
   animation: countdown-pop 800ms ease-out both;

@@ -58,7 +58,7 @@ describe("TodaysGames", () => {
   it("draws Report for duty as the red slab button with its haze", () => {
     const { container } = render(<TodaysGames games={games} />);
     expect(container.querySelector('a[href="/play"]')?.className).toContain("duty");
-    const duty = ui.match(/\.duty \{([^}]*)\}/)?.[1] ?? "";
+    const duty = ui.match(/\.primary,\s*\.duty \{([^}]*)\}/)?.[1] ?? "";
     for (const rule of ["var(--fs-color-red)", "var(--fs-color-on-red)", "var(--fs-font-poster)", "font-size: 20px", "uppercase", "var(--fs-shadow-action)"]) {
       expect(duty).toContain(rule);
     }

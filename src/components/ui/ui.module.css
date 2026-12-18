@@ -1,6 +1,6 @@
-/* Shared Fresh Sport components (docs/UI_GUIDELINES.md v2). */
+/* Shared poster components (docs/UI_GUIDELINES.md v4, T315). */
 
-/* Pill button: tangerine gradient for the main action, translucent for everything else. */
+/* Square slab buttons: red with a haze for the main action, a cream outline for the rest. */
 .button {
   position: relative;
   display: inline-flex;
@@ -10,7 +10,7 @@
   min-height: 56px;
   padding: 0 var(--space-8);
   border: none;
-  border-radius: var(--fs-radius-pill);
+  border-radius: 0;
   font-family: var(--fs-font-body);
   font-size: 17px;
   font-weight: 700;
@@ -33,31 +33,9 @@
   cursor: default;
 }
 
-.primary {
-  background: var(--fs-gradient-action);
-  color: var(--fs-color-on-tangerine);
-  box-shadow: var(--fs-shadow-action);
-}
-
-.primary:hover:not(:disabled, [aria-disabled="true"]) {
-  filter: brightness(1.06);
-  color: var(--fs-color-on-tangerine);
-}
-
-.secondary {
-  background: var(--fs-color-surface-strong);
-  color: var(--fs-color-text);
-}
-
-.secondary:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--fs-color-surface-border);
-  color: var(--fs-color-text);
-}
-
-/* The poster's "Report for duty" slab: square, full width, near-black on red, in a red haze. */
+/* The "Report for duty" look: near-black slab type on red, in a red haze. */
+.primary,
 .duty {
-  width: 100%;
-  border-radius: 0;
   background: var(--fs-color-red);
   color: var(--fs-color-on-red);
   font-family: var(--fs-font-poster);
@@ -67,13 +45,27 @@
   box-shadow: var(--fs-shadow-action);
 }
 
+/* The colour is set again because the global link hover colour would otherwise win. */
+.primary:hover:not(:disabled, [aria-disabled="true"]),
 .duty:hover:not(:disabled, [aria-disabled="true"]) {
   filter: brightness(1.08);
   color: var(--fs-color-on-red);
 }
 
-.duty:focus-visible {
-  box-shadow: var(--fs-focus-ring), var(--fs-shadow-action);
+/* The home page's orders button spans the column. */
+.duty {
+  width: 100%;
+}
+
+.secondary {
+  background: transparent;
+  border: 1px solid var(--fs-color-cream);
+  color: var(--fs-color-cream);
+}
+
+.secondary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--fs-color-surface);
+  color: var(--fs-color-cream);
 }
 
 .button:disabled:not([aria-busy]) {
@@ -94,7 +86,8 @@
   box-shadow: var(--fs-focus-ring);
 }
 
-.primary:focus-visible {
+.primary:focus-visible,
+.duty:focus-visible {
   box-shadow: var(--fs-focus-ring), var(--fs-shadow-action);
 }
 
@@ -179,35 +172,39 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--fs-color-surface-strong);
-  color: var(--fs-color-text);
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-color-panel);
+  color: var(--fs-color-cream);
   transition:
     background-color var(--fs-duration-fast) var(--fs-ease-out),
     transform var(--fs-duration-fast) var(--fs-ease-out);
 }
 
 .back:hover {
-  background: var(--fs-color-surface-border);
-  color: var(--fs-color-text);
+  background: var(--fs-color-surface-strong);
+  color: var(--fs-color-cream);
 }
 
 .back:active {
   transform: scale(0.94);
 }
 
-/* Translucent surface. */
+/*
+ * Poster panel: a dark translucent fill inside a thin dark border, square cornered. The border is
+ * an inset shadow so it takes no room: the games are sized to fit a 390 x 664 phone exactly.
+ */
 .surface {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-6);
-  border-radius: var(--fs-radius-surface);
-  background: var(--fs-color-surface);
+  box-shadow: inset 0 0 0 1px var(--fs-color-border);
+  background: var(--fs-color-panel);
 }
 
 .highlight {
   background: var(--fs-gradient-highlight);
-  border: 1px solid color-mix(in srgb, var(--fs-color-mint) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fs-color-red) 40%, transparent);
 }
 
 /* Page shell. */
@@ -240,11 +237,16 @@
   display: none;
 }
 
+/*
+ * Poster heading in slab type, as written: in capitals, a title like "Confusing Colors" wraps to
+ * three lines beside the back button and pushes a game's controls off a 664 px phone screen.
+ */
 .shellTitle {
-  font-family: var(--fs-font-display);
-  font-weight: 800;
+  font-family: var(--fs-font-poster);
+  font-weight: 400;
   font-size: var(--fs-text-page-title);
   line-height: 1.15;
+  color: var(--fs-color-cream);
 }
 
 /* Result hero: the end of a run on /play and in practice. */
