@@ -197,6 +197,30 @@ describe("Spinner with a visible label", () => {
   });
 });
 
+describe("the result in the poster look (T316)", () => {
+  it("drops cream and red confetti, from tokens and with no v2 colours", () => {
+    expect(rule(".piece")).toContain("background: var(--fs-color-cream);");
+    expect(rule(".pieceRed")).toContain("background: var(--fs-color-red);");
+    expect(css).not.toMatch(/gradient-mint|pieceTangerine|--fs-color-mint/);
+  });
+
+  it("sets the result heading in slab type, and a pass or practice run in cream with a red glow for a pass", () => {
+    expect(rule(".resultHeading")).toContain("font-family: var(--fs-font-poster);");
+    expect(rule(".resultScore")).toContain("font-family: var(--fs-font-display);");
+    expect(rule('.result:is([data-tone="pass"], [data-tone="practice"]) :is(.resultScore, .resultHeading)')).toContain("color: var(--fs-color-cream);");
+    expect(rule('.result[data-tone="pass"] :is(.resultScore, .resultHeading)')).toContain("var(--fs-color-red)");
+  });
+
+  it("mixes a few red pieces into the burst", () => {
+    stubReducedMotion(false);
+    const { container } = render(<Confetti />);
+    const classes = [...container.firstElementChild!.children].map((piece) => piece.className);
+    const red = classes.filter((name) => name.includes("pieceRed"));
+    expect(red.length).toBeGreaterThan(0);
+    expect(red.length).toBeLessThan(classes.length / 2);
+  });
+});
+
 describe("Confetti", () => {
   it("drops a burst of falling blocks, hidden from screen readers", () => {
     stubReducedMotion(false);

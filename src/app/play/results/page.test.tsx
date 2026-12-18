@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -131,6 +133,32 @@ describe("ResultsPage", () => {
   it.each([passedDay, failedDay])("does not call a day perfect without three wins", async (day) => {
     m.todaysDay.mockResolvedValueOnce(day);
     expect(await render()).not.toContain("Perfect day");
+  });
+
+  it.each([
+    [passedDay, "passed"],
+    [failedDay, "failed"],
+  ])("marks the verdict heading with the day's outcome for the cream or red treatment, beside its words (T316)", async (day, outcome) => {
+    m.todaysDay.mockResolvedValueOnce(day);
+    expect(await render()).toMatch(new RegExp(`<h2 class="[^"]*verdict[^"]*" data-outcome="${outcome}">`));
+  });
+
+  it("styles the verdict as a slab poster heading, cream for a pass and red for a fail, and numbers the games like tonight's orders (T316)", () => {
+    const css = readFileSync(path.join(import.meta.dirname, "../play.module.css"), "utf8");
+    const rule = (selector: string) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(rule(".verdict")).toContain("font-family: var(--fs-font-poster);");
+    expect(rule('.verdict[data-outcome="passed"]')).toContain("color: var(--fs-color-cream);");
+    // Blackout red is for large text only (24 px and up).
+    expect(rule(".verdict")).toContain("font-size: 24px;");
+    expect(rule('.verdict[data-outcome="failed"]')).toContain("color: var(--fs-color-red);");
+    expect(rule(".games")).toContain("counter-reset: game;");
+    expect(rule(".game::before")).toMatch(/content: counter\(game\);[\s\S]*font-family: var\(--fs-font-poster\);[\s\S]*font-size: 24px;[\s\S]*color: var\(--fs-color-red\);/);
+    expect(rule(".game")).toContain("border-bottom: 1px solid var(--fs-color-border-soft);");
+  });
+
+  it("keeps each row's \"Game N:\" for screen readers while the red numeral stands in for it on screen (T316)", async () => {
+    const html = await render();
+    expect(html).toMatch(/<span class="[^"]*gameName[^"]*"><span class="visually-hidden">Game 1: <\/span>Teetering Tower<\/span>/);
   });
 
   it.each([

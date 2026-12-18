@@ -44,13 +44,13 @@ const finish = (score: number) =>
   );
 
 describe("StackingPractice", () => {
-  it("shows the score as the result's big number, in plain mint (no pass glow: practice never counts)", async () => {
+  it("shows the score as the result's big number, in plain cream (no pass glow: practice never counts)", async () => {
     const { container } = render(<StackingPractice />);
     await userEvent.click(screen.getByRole("button", { name: "Start" }));
     finish(7);
     expect(container.querySelector("[data-big-score]")?.textContent).toBe("7");
     const heading = screen.getByRole("heading", { name: "You reached row 7" });
-    // Mint without the glow: practice never counts.
+    // Cream without the glow: practice never counts.
     expect(heading.closest("section")?.dataset.tone).toBe("practice");
   });
 

@@ -176,7 +176,11 @@ export function PlayToday({
           actions={progress.nextPosition === null ? seeResults() : continueButton}
         >
           <p className={styles.summary}>{ui.summary(verdict.score, verdict.passTarget)}</p>
-          {decidedNow && <p className={styles.verdict}>{dayVerdict(progress.outcome)}</p>}
+          {decidedNow && (
+            <p className={styles.verdict} data-outcome={progress.outcome ?? undefined}>
+              {dayVerdict(progress.outcome)}
+            </p>
+          )}
         </ResultHero>
       );
     }
@@ -196,7 +200,11 @@ export function PlayToday({
         <>
           {day.games.length > 0 && <DayGames games={day.games} />}
           <Surface>
-            {verdict && <h2 className={styles.verdict}>{verdict}</h2>}
+            {verdict && (
+              <h2 className={styles.verdict} data-outcome={day.outcome ?? undefined}>
+                {verdict}
+              </h2>
+            )}
             {day.games.length > 0 && <p>The day so far: {daySoFar(day)}.</p>}
             {left.map((game) => (
               <p key={game.position}>{unfinishedNote(game.position)}</p>
