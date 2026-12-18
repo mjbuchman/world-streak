@@ -306,7 +306,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T322 Docs for the redesign
 - Type: docs
-- Status: todo
+- Status: done
 - Depends on: T321
 - Acceptance criteria:
   - [ ] `docs/DECISIONS.md` records each M12 judgment call: the 15-pip cap and "+" marker rule; the plain "C." signature instead of "— C."; any token renaming or mapping chosen in T308; the contrast exceptions or colour changes in T317; the header and countdown placement in T310.
@@ -318,13 +318,34 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T323 Remove the v2 token aliases
 - Type: maintenance
-- Status: in-progress
+- Status: done
 - Depends on: T320
 - Acceptance criteria:
   - [ ] No CSS uses `--fs-color-mint*`, `--fs-color-tangerine*`, `--fs-color-on-mint`, `--fs-color-ground-deep` or `--fs-color-meter-surface`; each use is moved to its v4 name and the alias block in `src/app/tokens.css` is deleted, with the palette test's alias check replaced by one asserting they are gone.
   - [ ] No component CSS hard-codes a colour that has a token (the page tasks leave some, for example Meter, BankGauge and RoundProgress).
   - [ ] `npm run verify` passes.
 - Notes: Light review. From the T308 review.
+
+### T324 Delete the dead PrizeCycle panel and its prize-line helpers
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `src/components/PrizeCycle.tsx`, `.module.css` and `.test.tsx` are deleted; nothing references them.
+  - [ ] `src/lib/prize.ts` loses the exports only PrizeCycle used (`prizeLine`, `cycleDayLine`, `GOAL_LINE`, `goalReachedLine`, `entriesLine`, `preseasonLine`, `PrizeSummary`, `readPrizeSummary`, and the cycle helpers if `/admin/draw`, `src/lib/draw.ts` and `WinnerPayout` do not need them), with their tests; `dollars` stays.
+  - [ ] Coverage thresholds unchanged and passing; `npm run verify` passes; no behaviour change.
+- Notes: About 350 lines, mostly deletions. Light review. From the M12 maintainer check.
+
+### T325 Refresh the README after the Cynic pivot
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] The "Play-testing a prize cycle and the draw" paragraph is checked against the code and rewritten for the Vault and charity flow, or removed.
+  - [ ] The rate-limits bullet names the limits active now; account sign-up and sign-in limits are marked inactive while `ACCOUNTS_ENABLED` is false, or removed.
+  - [ ] Every `npm run` script named exists in `package.json`, and every env var named is in `.env.example` or `docs/DEPLOYMENT.md`.
+  - [ ] Docs only; `npm run verify` passes.
+- Notes: About 40 lines. Light review. From the M12 maintainer check.
 
 ## M11 Cynic pivot
 
