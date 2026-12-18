@@ -85,6 +85,9 @@ describe("Meter", () => {
     expect(screen.getByRole("img", { name: "Pass rate 72%, line at 60%" })).toBeTruthy();
     expect(container.querySelector<HTMLElement>("[data-meter-fill]")?.style.width).toBe("72%");
     expect(screen.getByText("60% · THE LINE")).toBeTruthy();
+    for (const mark of container.querySelectorAll("[data-meter-fill], [data-meter-marker], [data-meter-line]")) {
+      expect(mark.getAttribute("aria-hidden")).toBe("true");
+    }
     expect(screen.getByRole("region", { name: "Today's meter" }).dataset.state).toBe("above");
     // The countdown lives in the page header (HomeCountdown), and the old gauge is gone.
     expect(screen.queryByRole("timer")).toBeNull();
