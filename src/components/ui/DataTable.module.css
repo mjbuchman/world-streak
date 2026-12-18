@@ -15,10 +15,15 @@
   padding: var(--space-3) var(--space-2);
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid var(--fs-color-surface-border);
+  border-bottom: 1px solid var(--fs-color-border-soft);
 }
 
+/* Poster labels: small spaced capitals over a firmer rule. */
 .table thead th {
   font-size: var(--fs-text-label);
-  color: var(--fs-color-text-muted);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fs-color-label);
+  border-bottom-color: var(--fs-color-border);
 }

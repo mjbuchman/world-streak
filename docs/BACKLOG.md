@@ -213,7 +213,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T314 Home page assembly: orders, sign-off and layout
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T310, T311, T312, T313
 - Acceptance criteria:
   - [ ] `TodaysGames` renders TONIGHT'S ORDERS: label, numbered rows (red Alfa Slab numeral, game name, small status word for won, lost or to-play), dividers, and the red glowing "Report for duty" button (a `LinkButton` variant, Alfa Slab 20px uppercase, near-black text on red, `box-shadow` glow). The button still links to `/play` and keeps the existing all-played behaviour and label. Existing `TodaysGames` tests pass with text updates only (list them in the PR).
@@ -225,7 +225,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T315 Play flow and game shell
 - Type: feature
-- Status: todo
+- Status: blocked (failed CI 3 times; draft PR #258, see NEEDS_HUMAN)
 - Depends on: T308, T309
 - Acceptance criteria:
   - [ ] `/play`, `DayGames`, `PageShell`, `Surface`, `Button`, `LinkButton`, `BackButton`, `Spinner`, `DataTable` and the round/countdown components (`CountdownNumber`, `RoundCountdown`, `BankGauge`) use v4 tokens and fonts: poster headings in Alfa Slab, primary button in the red "Report for duty" style, secondary button as a cream outline, panels with the `#2A2A2A` border and dark translucent fill. Back buttons and spinners keep working.
@@ -261,7 +261,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T318 History and Vault pages
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T311, T313
 - Acceptance criteria:
   - [ ] `/history` and `HistoryTable` use v4 styling (dark table, cream numerals in Big Shoulders, red used only for failed days or accents, hatch pattern optional), keeping the existing columns and tests.

@@ -20,7 +20,7 @@ function stepLine({ stakeCents, nextStep }: VaultBody): string {
 }
 
 /** The vault-door card (T311): the round door with its glowing keyhole, the facts beside it. */
-function Frame({ children }: { children: ReactNode }) {
+function Frame({ children, linked = true }: { children: ReactNode; linked?: boolean }) {
   return (
     <section aria-label="The Vault" className={styles.card}>
       <div className={styles.door}>
@@ -29,9 +29,11 @@ function Frame({ children }: { children: ReactNode }) {
       </div>
       <div className={styles.facts}>
         {children}
-        <Link href="/vault" className={styles.link}>
-          How the Vault works
-        </Link>
+        {linked && (
+          <Link href="/vault" className={styles.link}>
+            How the Vault works
+          </Link>
+        )}
       </div>
     </section>
   );
@@ -47,16 +49,21 @@ export function VaultPanel() {
   if (!body) {
     return <Frame>{failed ? <p className={styles.muted}>The Vault is unavailable right now.</p> : <Spinner label="Loading the Vault" />}</Frame>;
   }
+  return <VaultCard body={body} />;
+}
+
+/** The card for a reading already in hand; /vault passes `linked={false}` since it is that page (T318). */
+export function VaultCard({ body, linked = true }: { body: VaultBody; linked?: boolean }) {
   if (!body.cycle) {
     return (
-      <Frame>
+      <Frame linked={linked}>
         <p className={styles.eyebrow}>The Vault</p>
         <p>The Vault opens on {longDayLabel(FIRST_CYCLE_START)}. Nothing is deposited before then.</p>
       </Frame>
     );
   }
   return (
-    <Frame>
+    <Frame linked={linked}>
       <p className={styles.eyebrow}>The Vault · Cycle {body.cycle.number}</p>
       <p className={styles.total}>{dollars(body.totalCents)}</p>
       {body.totalCents === 0 && <p className={styles.muted}>Nothing in the Vault yet this cycle.</p>}
