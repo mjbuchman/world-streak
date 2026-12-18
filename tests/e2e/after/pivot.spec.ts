@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { longDayLabel } from "../../../src/lib/dates";
 import { removeFakePlayers, runSeed, supabaseSeedDeps } from "../../../src/lib/devData";
+import { GAME_NAME } from "../../../src/config/game";
 import { dollars } from "../../../src/lib/prize";
 import { holdToday, missEchoPath, missSwiftSum, must, reopenYesterday, rushSecondSense, shareFromResults, stubShare, type TodayLineup } from "../support/days";
 import { expect, test } from "../support/fixtures";
@@ -72,9 +73,43 @@ async function expectNoContestWords(page: Page) {
   expect(text.match(CONTEST_WORDS)?.[0], `contest wording on ${page.url()}`).toBeUndefined();
 }
 
+/** The signature is a plain "C." (T321): UI text has no em dash anywhere. */
+async function expectNoEmDash(page: Page) {
+  const text = await page.locator("body").innerText();
+  expect(text.includes("—"), `em dash on ${page.url()}`).toBe(false);
+}
+
+/** The header bar stays on one line at 360 px (T321), as the home check in smoke.spec.ts does. */
+async function expectOneLineHeader(page: Page) {
+  const wordmark = (await page.getByRole("banner").getByRole("link", { name: GAME_NAME }).boundingBox())!;
+  expect(wordmark.height, `the wordmark wraps on ${page.url()}`).toBeLessThan(50);
+}
+
 async function expectPublicPage(page: Page) {
   await expectFitsPhone(page);
   await expectNoContestWords(page);
+  await expectNoEmDash(page);
+  await expectOneLineHeader(page);
+}
+
+/** On home, each poster panel and the hero's lines fit inside the phone's width (T321). */
+async function expectHomePanelsInside(page: Page) {
+  const width = page.viewportSize()!.width;
+  await expect(page.getByRole("meter", { name: "Today's pass rate" })).toBeVisible();
+  const boxes = [
+    page.getByRole("region", { name: "Today's meter" }),
+    page.getByRole("region", { name: "The Vault" }),
+    page.getByRole("region", { name: "World streak" }).locator("[data-pip]").last(),
+    page.getByRole("region", { name: "World streak" }).locator("[data-pip]").first(),
+    page.getByRole("heading", { level: 1 }),
+  ];
+  for (const locator of boxes) {
+    const box = (await locator.boundingBox())!;
+    expect(box.x, `${locator} left edge`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${locator} right edge`).toBeLessThanOrEqual(width);
+  }
+  const hero = await page.getByRole("heading", { level: 1 }).evaluate((h1) => [h1.scrollWidth, h1.clientWidth]);
+  expect(hero[0], "the hero's lines overflow").toBeLessThanOrEqual(hero[1]);
 }
 
 /** The Vault panel sits under the hero, so it starts on the first screen (T314). */
@@ -95,6 +130,7 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   await expect(page.getByRole("region", { name: "The Vault" }).getByRole("link", { name: "How the Vault works" })).toBeVisible();
   await expectPublicPage(page);
   await expectVaultPanelOnFirstScreen(page);
+  await expectHomePanelsInside(page);
 
   await gotoReady(page, "/play");
   await expect(heading(page, "Game 1 of 3: Swift Sum")).toBeVisible();
@@ -120,7 +156,7 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   expect(await shareFromResults(page)).toContain("I passed today.\n✅❌✅");
   await expectPublicPage(page);
 
-  for (const path of ["/vault", "/history", "/privacy", "/terms"]) {
+  for (const path of ["/practice", "/vault", "/history", "/privacy", "/terms"]) {
     await gotoReady(page, path);
     await expectPublicPage(page);
   }

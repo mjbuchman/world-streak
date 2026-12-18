@@ -284,7 +284,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T320 Share card in the new look
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T315
 - Acceptance criteria:
   - [ ] First check `src/components/ShareCard.tsx`, its module CSS and any share-image route under `src/app`. If the card is a styled on-screen block, it takes the v4 look (dark panel, red accent, Alfa Slab heading, tonight's Vault stake, spoiler-free emoji line unchanged). If any generated image exists (an `opengraph-image` or `ImageResponse` route), it is restyled to the same palette with fonts that do not need a network fetch at request time; if none exists, say so in the PR and add nothing.
@@ -294,7 +294,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T321 M12 end-to-end and 360 px checks
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T314, T316, T317, T318, T319, T320
 - Acceptance criteria:
   - [ ] The existing M11 Playwright flow (fresh visitor, plays three games, results, Vault, share, admin close job, Vault history) passes unchanged except for selectors or text the redesign moved; list every changed selector in the PR.
