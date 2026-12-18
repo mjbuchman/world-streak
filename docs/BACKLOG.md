@@ -261,7 +261,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T318 History and Vault pages
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T311, T313
 - Acceptance criteria:
   - [ ] `/history` and `HistoryTable` use v4 styling (dark table, cream numerals in Big Shoulders, red used only for failed days or accents, hatch pattern optional), keeping the existing columns and tests.
