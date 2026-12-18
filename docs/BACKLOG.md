@@ -1,6 +1,6 @@
 # Backlog
 
-Status: Draft (2026-12-18), M12 awaiting approval
+Status: Approved (2026-12-18)
 
 Planning notes for the builder:
 
