@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: M12 poster redesign (plan #253, approved Dec 18), batch M12-e (T318). T304 (leaderboards placeholder) waits on the owner.
+- Active task: M12 poster redesign (plan #253, approved Dec 18), waiting on the owner's OK for T315 (T318 done). T304 (leaderboards placeholder) waits on the owner.
 - Blocked tasks: T315 (failed CI 3 times, draft PR #258; see NEEDS_HUMAN). T316, T317, T319, T320 and later M12 tasks wait on it.
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-18 M12-e (T318), PR #259: `/vault` opens with the home Vault card (`VaultCard`, no self-link), then poster panels; `/history` in a bordered panel with cream Big Shoulders pass rates, red only for broken days; poster table headers (same change as draft #258). CI first try.
 - 2026-12-18 T315 blocked, draft PR #258: e2e phone-fit checks failed 3 times (slab capitals wrapped a title; then the home page 1–2 px too wide at 360 px). Details and a recommendation in NEEDS_HUMAN.
 - 2026-12-18 M12-c (T314), PR #257: home page in poster order (hero, Vault, meter, streak, Tonight's orders with red numerals and the "Report for duty" slab, Cynic's "C." sign-off) in a 480 px column. Pitch and practice links kept. CI attempt 2 (smoke checked the first h2's font).
 - 2026-12-18 M12-b part 2 (T312, T313), PR #256: meter as the poster bar (hatched zone to THE LINE, cream fill, marker) with "N points above the line. For now."; streak panel counts nights with a pip row (`pipsFor`, 15 pips at most, "+" beyond). Full review, all approved first round.
