@@ -483,6 +483,19 @@ test("the practice hub opens each challenge's practice page", async ({ page }) =
   }
 });
 
+test.describe("on a 360 x 780 phone (T317)", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  for (const path of ["/practice/stacking", "/practice/inner-clock", "/practice/flash-count", "/practice/echo-path", "/practice/fair-split", "/practice/ink"]) {
+    test(`${path} loads with its Start button in view and no sideways scroll`, async ({ page }) => {
+      await gotoReady(page, path);
+      await expect(page.getByRole("button", { name: "Start" })).toBeInViewport();
+      const [scrollWidth, clientWidth] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      expect(scrollWidth, "no horizontal scroll").toBeLessThanOrEqual(clientWidth);
+    });
+  }
+});
+
 test("the home page links to practice", async ({ page }) => {
   await gotoReady(page, "/");
   await page.getByRole("link", { name: "Practice first" }).click();

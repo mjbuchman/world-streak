@@ -28,12 +28,12 @@
 }
 
 .cell:last-child {
-  background: var(--fs-color-tangerine);
+  background: var(--fs-color-red);
   opacity: 0.4;
 }
 
 .cell[data-cleared] {
-  background: var(--fs-color-mint);
+  background: var(--fs-color-cream);
   opacity: 1;
 }
 
@@ -46,9 +46,9 @@
 .pip {
   width: 14px;
   height: 14px;
-  border: 2px solid var(--fs-color-mint);
+  border: 2px solid var(--fs-color-cream);
   border-radius: 50%;
-  background: var(--fs-color-mint);
+  background: var(--fs-color-cream);
 }
 
 .pip[data-lost] {

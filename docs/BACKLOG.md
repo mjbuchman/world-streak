@@ -237,7 +237,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T316 Results page
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T315
 - Acceptance criteria:
   - [ ] `/play/results` is restyled: a poster heading for the verdict, the day's three results as numbered rows like the orders list, the result hero (`ResultHero`) in the red-accent look with Big Shoulders for the big number, the Vault and streak panels reused from T311 and T313 where the page shows them today, and the share section (card restyle in T320).
@@ -249,7 +249,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T317 Practice hub and game colours
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T315
 - Acceptance criteria:
   - [ ] `/practice`, `PracticeShell` and each practice page (stacking, inner-clock, flash-count, fair-split, echo-path, ink) use v4 styling: poster headings, numbered game list like the orders list, red primary buttons.

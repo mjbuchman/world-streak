@@ -139,13 +139,13 @@ describe("StackingGame", () => {
     expect(drawStacking.mock.calls.at(-1)![1]).toMatchObject({ passTarget: 11 });
   });
 
-  it("gives each part of the board its Fresh Sport colour token", () => {
+  it("gives each part of the board its poster colour token", () => {
     const tokens: Record<string, string> = {
       "--fs-color-surface-strong": "surface-strong",
-      "--fs-color-mint": "mint",
-      "--fs-color-tangerine": "tangerine",
-      "--fs-color-mint-dark": "mint-dark",
-      "--fs-color-mint-light": "mint-light",
+      "--fs-color-cream": "cream",
+      "--fs-color-red": "red",
+      "--fs-color-cream-dark": "cream-dark",
+      "--fs-color-cream-light": "cream-light",
     };
     vi.spyOn(window, "getComputedStyle").mockReturnValue({
       getPropertyValue: (name: string) => ` ${tokens[name] ?? ""} `,
@@ -154,10 +154,10 @@ describe("StackingGame", () => {
     advance(20);
     expect(drawStacking.mock.calls.at(-1)![1].colors).toEqual({
       empty: "surface-strong",
-      tower: "mint",
-      moving: "tangerine",
-      falling: "mint-dark",
-      target: "mint-light",
+      tower: "cream",
+      moving: "red",
+      falling: "cream-dark",
+      target: "cream-light",
     });
   });
 

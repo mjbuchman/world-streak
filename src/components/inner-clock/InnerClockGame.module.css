@@ -16,7 +16,7 @@
   padding: var(--space-6);
   border: 1px solid var(--fs-color-surface-border);
   border-radius: var(--fs-radius-surface);
-  background: var(--fs-color-meter-surface);
+  background: var(--fs-color-track);
 }
 
 .target {

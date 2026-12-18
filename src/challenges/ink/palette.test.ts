@@ -6,6 +6,24 @@ import { BOARD_TOKEN, INK_SWATCHES, MIN_LUMINANCE_GAP, OUTLINE_CSS_PX, OUTLINE_T
 
 const hex = (token: string) => PALETTE[token.replace("--fs-color-", "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()) as keyof typeof PALETTE];
 const board = hex(BOARD_TOKEN);
+
+/** The smallest CIE76 distance between two inks: clearly different colours, not shades of one. */
+const MIN_DELTA_E = 25;
+
+/** CIE L*a*b* (D65) of an sRGB hex colour. */
+function lab(color: string): [number, number, number] {
+  const n = Number.parseInt(color.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const xyz = [
+    (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
+    0.2126 * r + 0.7152 * g + 0.0722 * b,
+    (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883,
+  ].map((t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116));
+  return [116 * xyz[1] - 16, 500 * (xyz[0] - xyz[1]), 200 * (xyz[1] - xyz[2])];
+}
 const outline = hex(OUTLINE_TOKEN);
 
 describe("Ink palette (T250, T255)", () => {
@@ -40,6 +58,28 @@ describe("Ink palette (T250, T255)", () => {
     expect(contrastRatio(hex(INK_SWATCHES.black.token), outline)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(hex(INK_SWATCHES.black.token), board)).toBeLessThan(4.5);
     expect(contrastRatio(outline, board)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps every pair of inks at least a CIE76 delta E of 25 apart (T317)", () => {
+    const inks = COLOURS.map((c) => lab(hex(INK_SWATCHES[c].token)));
+    for (let i = 0; i < inks.length; i++) {
+      for (let j = i + 1; j < inks.length; j++) {
+        const distance = Math.hypot(inks[i][0] - inks[j][0], inks[i][1] - inks[j][1], inks[i][2] - inks[j][2]);
+        expect(distance, `${COLOURS[i]}/${COLOURS[j]}`).toBeGreaterThanOrEqual(MIN_DELTA_E);
+      }
+    }
+  });
+
+  it("shows every ink on the v4 ground: red, blue and yellow by contrast, black by its light outline (T317)", () => {
+    for (const c of ["red", "blue", "yellow"] as const) expect(contrastRatio(hex(INK_SWATCHES[c].token), PALETTE.ground), c).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(outline, PALETTE.ground)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps the answer buttons' focus ring a neutral cream, since the red ink is close to the accent red (T317)", () => {
+    expect(contrastRatio(hex(INK_SWATCHES.red.token), PALETTE.red)).toBeLessThan(1.5);
+    const css = readFileSync(new URL("../../components/ink/InkGame.module.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.pad button:focus-visible \{\s*outline: 3px solid var\(--fs-color-cream\);/);
+    expect(css).not.toMatch(/--fs-color-(red|mint|tangerine)\b/);
   });
 
   it("keeps each button's label at least 4.5:1 on its button", () => {

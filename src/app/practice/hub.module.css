@@ -2,26 +2,46 @@
   color: var(--fs-color-text-muted);
 }
 
+/* The challenges, numbered like tonight's orders: a red slab numeral, the name, the tagline under it. */
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: challenge;
 }
 
-/* The challenge's name is the link: a 48 px target in display type. */
+.item {
+  counter-increment: challenge;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 14px;
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--fs-color-border-soft);
+}
+
+/* 24 px: blackout red is large-text only on the ground (palette.ts). */
+.item::before {
+  content: counter(challenge);
+  font-family: var(--fs-font-poster);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--fs-color-red);
+}
+
+/* The challenge's name is the link: a 48 px target in slab type. */
 .name {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  font-family: var(--fs-font-display);
-  font-weight: 800;
+  font-family: var(--fs-font-poster);
+  font-weight: 400;
   font-size: var(--fs-text-title);
+  color: var(--fs-color-cream);
 }
 
 .tagline {
+  grid-column: 2;
   margin: 0;
   color: var(--fs-color-text);
 }
