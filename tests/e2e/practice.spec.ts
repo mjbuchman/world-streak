@@ -84,7 +84,7 @@ test("a deliberate miss in practice ends the run with the score the engine gives
   const bigScore = page.locator("[data-big-score]");
   await expect(bigScore).toHaveText(String(score));
   // Scoreboard style: the display face.
-  expect(await bigScore.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Oswald/i);
+  expect(await bigScore.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Big Shoulders/i);
   await expect(page.getByRole("banner")).toBeVisible();
 
   // The next run shows this visit's best.
