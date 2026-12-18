@@ -96,6 +96,7 @@ async function expectPublicPage(page: Page) {
 async function expectHomePanelsInside(page: Page) {
   const width = page.viewportSize()!.width;
   await expect(page.getByRole("meter", { name: "Today's pass rate" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "World streak" }).locator("[data-pip]").last()).toBeVisible();
   const boxes = [
     page.getByRole("region", { name: "Today's meter" }),
     page.getByRole("region", { name: "The Vault" }),
