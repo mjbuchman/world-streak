@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { addDays, gameDateAt } from "../../src/lib/gameDay";
 import { dayLabel } from "../../src/lib/streak/streak";
 import { expect, test } from "./support/fixtures";
-import { gotoReady, submitAndWait } from "./support/pages";
+import { expectMainFitsWidth, gotoReady, submitAndWait } from "./support/pages";
 import { playerIdOf } from "./support/player";
 import { adminClient, findUserByEmail } from "./support/supabase";
 
@@ -178,6 +178,10 @@ test("the prize draw is off the admin menu and /admin/draw goes back to /admin (
   await expect(menu.getByRole("link", { name: "Prize draw" })).toHaveCount(0);
   await page.goto("/admin/draw");
   await expect(page).toHaveURL("/admin");
+
+  // The admin pages were not redesigned in M12 but take the v4 tokens; they still fit a desktop (T319).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ["/admin", "/admin/settings", "/admin/vault", "/admin/flags", "/admin/draw"]) await expectMainFitsWidth(page, path);
 });
 
 test("a signed-out visitor gets a 404", async ({ page }) => {
