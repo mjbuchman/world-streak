@@ -57,7 +57,7 @@ describe("HistoryTable", () => {
 
 describe("HistoryTable in the poster look (T318)", () => {
   const css = readFileSync(path.join(__dirname, "HistoryTable.module.css"), "utf8");
-  const rule = (selector: string) => css.match(new RegExp(`^${selector.replace(".", "\\.")} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
+  const rule = (selector: string) => css.match(new RegExp(`^${selector.replace(/\./g, "\\.")} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
 
   it("sets the pass rates in cream display numerals", () => {
     render(<HistoryTable history={{ days, page: 1, pageCount: 1 }} />);
