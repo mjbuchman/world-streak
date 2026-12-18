@@ -33,6 +33,9 @@ describe("wording", () => {
     expect(streakUnit(0)).toBe("days");
     expect(streakUnit(1)).toBe("day");
     expect(streakUnit(12)).toBe("days");
+    expect(streakUnit(0, "night")).toBe("nights");
+    expect(streakUnit(1, "night")).toBe("night");
+    expect(streakUnit(14, "night")).toBe("nights");
   });
 
   it("describes each recent day for screen readers", () => {

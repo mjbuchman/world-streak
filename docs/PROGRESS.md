@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: M12 poster redesign (plan #253, approved Dec 18), batch M12-b part 1 (T310, T311). T304 (leaderboards placeholder) waits on the owner.
+- Active task: M12 poster redesign (plan #253, approved Dec 18), batch M12-b part 2 (T312, T313). T304 (leaderboards placeholder) waits on the owner.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-18 M12-b part 1 (T310, T311), PR #255: header bar with keyhole wordmark and the home-only `hh:mm:ss` countdown (`HomeCountdown`), red `Hero` banner (the page's h1), vault-door Vault card. The hero sits under the Vault card until T314 reorders the page (two e2e checks keep Play and the Vault near the top). Public text must be at least 12 px (pivot.spec), so the mockup's 10–11 px labels are 12 px. CI attempt 3.
 - 2026-12-18 M12-a (T308, T309), PR #254: v4 poster tokens (v2 names kept as aliases, T323 removes them), Alfa Slab, Big Shoulders and Work Sans, grain and vignette, `Keyhole` and `CynicFace`. Blackout red is 4.49:1 on the ground, so it is large-text only; small red text uses light red. CI attempt 2 (e2e still asserted v3 colours).
 - 2026-12-17 M11-k (T307), PR #251: Next 16.5.3 and patch updates; audit fixed the critical vite and cross-spawn advisories (dev tools); 3 moderate uuid advisories stay via autocannon 8 (dev-only, needs its major). jsdom 31.3 needed a `setPointerCapture` stub in the Clean Cut test.
 - 2026-12-17 M11-j part 2 (T306), PR #250: README, DEPLOYMENT (player secrets, Turnstile §5a, admin made in the dashboard, launch checklist), NEEDS_HUMAN and DECISIONS for the pivot. M11 maintainer run: one proposal kept (T307); the other (test or remove `ACCOUNTS_ENABLED` code) skipped, both states already tested and hidden code stays.

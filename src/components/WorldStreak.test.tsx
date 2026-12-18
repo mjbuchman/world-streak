@@ -4,6 +4,7 @@ import path from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CYNIC_LINES } from "@/config/cynic";
+import { pipsFor } from "@/lib/streak/pips";
 import type { RecentDay, StreakSummary } from "@/lib/streak/streak";
 
 const readStreakSummary = vi.hoisted(() => vi.fn<() => Promise<StreakSummary>>());
@@ -21,6 +22,7 @@ afterEach(() => {
 });
 
 const region = () => screen.getByRole("region", { name: "World streak" });
+const pipKinds = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[data-pip]")].map((pip) => pip.dataset.pip);
 
 // 14 days ending Nov 14: twelve with no result, a broken day, then a survived day in the run.
 const empty = (d: number): RecentDay => ({ gameDate: `2026-11-${String(d).padStart(2, "0")}`, kind: "empty", passRate: null, threshold: null, outcome: null });
@@ -34,8 +36,8 @@ const summary: StreakSummary = { current: 1, best: 4, yesterday: { outcome: "sur
 describe("StreakPanel", () => {
   it("shows the streak with its unit, the best run, yesterday's result and a link to every day", () => {
     render(<StreakPanel summary={summary} />);
-    expect(within(region()).getByText("World streak")).toBeTruthy();
-    expect(within(region()).getByText("1").parentElement?.textContent).toBe("1 day");
+    expect(within(region()).getByText("The world streak")).toBeTruthy();
+    expect(within(region()).getByText("1").parentElement?.textContent).toBe("1 night");
     expect(within(region()).getByText("Best").textContent).toBe("Best 4");
     expect(within(region()).getByText("Yesterday the world survived with 74% passing")).toBeTruthy();
     expect(within(region()).getByRole("link", { name: "Every day so far" }).getAttribute("href")).toBe("/history");
@@ -80,9 +82,37 @@ describe("StreakPanel", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b|rgba\(/i);
   });
 
-  it("says days for any streak but one", () => {
-    render(<StreakPanel summary={{ ...summary, current: 0, yesterday: null }} />);
-    expect(within(region()).getByText("0").parentElement?.textContent).toBe("0 days");
+  it("says nights for any streak but one, and that tonight starts it at zero", () => {
+    const { container } = render(<StreakPanel summary={{ ...summary, current: 0, yesterday: null }} />);
+    expect(within(region()).getByText("0").parentElement?.textContent).toBe("0 nights");
+    expect(within(region()).getByText("Tonight starts it. Or doesn't.")).toBeTruthy();
+    expect(pipKinds(container)).toEqual(["tonight"]);
+  });
+
+  it("says what tonight makes, and draws the pips from pipsFor in a row hidden from screen readers (T313)", () => {
+    const { container } = render(<StreakPanel summary={{ ...summary, current: 14 }} />);
+    expect(within(region()).getByText("14").parentElement?.textContent).toBe("14 nights");
+    expect(within(region()).getByText("15").tagName).toBe("STRONG");
+    expect(within(region()).getByText("15").parentElement?.textContent).toBe("Tonight makes 15. Or zero.");
+    expect(pipKinds(container)).toEqual(pipsFor(14));
+    expect(container.querySelector("[data-pip]")?.closest("[aria-hidden='true']")).toBeTruthy();
+  });
+
+  it("caps a long streak's row at 15 pips with a + first", () => {
+    const { container } = render(<StreakPanel summary={{ ...summary, current: 365 }} />);
+    const pips = [...container.querySelectorAll<HTMLElement>("[data-pip]")];
+    expect(pips).toHaveLength(15);
+    expect(pips[0].textContent).toBe("+");
+    expect(within(region()).getByText("Tonight makes", { exact: false }).textContent).toBe("Tonight makes 366. Or zero.");
+  });
+
+  it("draws the poster pips from tokens: grey nights, the latest glowing cream, tonight dashed red", () => {
+    const css = readFileSync(path.join(import.meta.dirname, "WorldStreak.module.css"), "utf8");
+    expect(css).toMatch(/\[data-pip="past"\] \{\s*background: var\(--fs-color-pip\);/);
+    expect(css).toMatch(/\[data-pip="latest"\] \{\s*background: var\(--fs-color-cream\);\s*box-shadow: 0 0 8px var\(--fs-glow-cream\);/);
+    expect(css).toMatch(/\[data-pip="tonight"\] \{\s*border: 1px dashed var\(--fs-color-red\);/);
+    expect(css).toMatch(/\.pips \{[^}]*display: flex;/);
+    expect(css).not.toMatch(/flex-wrap: wrap/);
   });
 
   it("leaves out yesterday, and Cynic's remark on it, until it has closed", () => {

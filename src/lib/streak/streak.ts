@@ -35,8 +35,9 @@ export type HistoryPage = { days: HistoryDay[]; page: number; pageCount: number 
 
 const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
 
-export function streakUnit(days: number): string {
-  return days === 1 ? "day" : "days";
+/** "day" or "days" for a count; the poster panel counts nights (T313). */
+export function streakUnit(days: number, unit: "day" | "night" = "day"): string {
+  return days === 1 ? unit : `${unit}s`;
 }
 
 export function passRateLabel(rate: number | null): string {

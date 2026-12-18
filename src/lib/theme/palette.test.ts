@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { HIGHLIGHT_TINT, METER_TINTS, PALETTE, TEXT_PAIRS, composite, contrastRatio, luminance } from "./palette";
+import { HIGHLIGHT_TINT, METER_PANEL_TINT, METER_TINTS, PALETTE, TEXT_PAIRS, composite, contrastRatio, luminance } from "./palette";
 
 const tokensCss = readFileSync(path.resolve(import.meta.dirname, "../../app/tokens.css"), "utf8");
 
@@ -60,6 +60,10 @@ describe("poster palette", () => {
 
   it("checks the gauge at the tints and glows tokens.css actually uses", () => {
     for (const [name, value] of Object.entries(METER_TINTS)) expect(tokensCss).toContain(`--fs-${name}: ${value};`);
+  });
+
+  it("checks the poster meter panel at the tint tokens.css actually uses (T312)", () => {
+    expect(tokensCss).toContain(`--fs-meter-panel: linear-gradient(180deg, rgba(0,0,0,0.5), ${METER_PANEL_TINT});`);
   });
 
   // UI_GUIDELINES v4 (T308): near-black grainy ground, cream text, one loud blackout red.

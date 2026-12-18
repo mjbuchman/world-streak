@@ -167,7 +167,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T310 Site header bar and countdown
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T309
 - Acceptance criteria:
   - [ ] The site header (`AccountHeader` or its replacement in `layout.tsx`) renders a slim bar with a 1px `#222` bottom border (token), the small red `Keyhole`, and the wordmark `GAME_NAME` in grey Big Shoulders caps; the wordmark links to `/`. The sign-in controls stay hidden while `ACCOUNTS_ENABLED` is off, and the admin-only sign-out still shows for admins. Existing `AccountHeader` tests pass, updated only for markup changes.
@@ -178,7 +178,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T311 Hero banner and Vault card
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T309
 - Acceptance criteria:
   - [ ] A `Hero` component (`src/components/home/Hero.tsx`) renders the red banner with the torn bottom edge `clip-path` from the notes, the faded cream keyhole at the right, "HUMANITY WILL FAIL." in near-black and "PROVE ME WRONG." in cream (Alfa Slab 46px, shrinking with `clamp` below 360 px so neither line wraps mid-word at 320 px), and the subtitle. The text is in the DOM as written (the uppercase is CSS), and the home page's single `h1` is the two headline lines, replacing the visually hidden `h1`. Component test checks the text and the single `h1`.
@@ -189,7 +189,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T312 Meter panel (THE WORLD IS PASSING)
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T308
 - Acceptance criteria:
   - [ ] `Meter` is restyled as the poster panel from the notes (label, big Big Shoulders pass rate, "N points above the line. For now." with N in red bold; "N points below the line." variant; thick bar with red hatched zone from 0 to the threshold, cream gradient fill to the current rate, 10% ticks, white glowing current-rate marker, red glowing threshold line; scale labels `0`, `<threshold>% · THE LINE`, `100`). The half-circle gauge SVG is removed. All of the existing data logic (polling, loading, error, no-data, `standing()`, singular "1 point") is unchanged.
@@ -201,7 +201,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T313 Streak panel
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T308
 - Acceptance criteria:
   - [ ] `StreakPanel` is restyled as in the notes: big streak count with NIGHTS (singular NIGHT for 1 via the existing `streakUnit`), label THE WORLD STREAK, the pip row, "Tonight makes **N+1**. Or zero."

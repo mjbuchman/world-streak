@@ -58,19 +58,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Meter", () => {
-  it.each([
-    [1, "100%", "3"],
-    [0.72, "72%", "2"],
-    [0.05, "5%", "1"],
-  ])("marks a reading of %s (%s) with its digit count, so only 100%% gets the smaller type", async (passRate, text, digits) => {
-    fetchSpy.mockImplementation(async () => json(open({ passRate })));
-    render(<Meter />);
-    await flush();
-    expect(screen.getByText(text).dataset.digits).toBe(digits);
-  });
+/** The paragraph whose whole text is `text`, even when part of it is in its own element. */
+const paragraph = (text: string) => screen.getByText((_, element) => element?.tagName === "P" && element.textContent === text);
+/** Where a mark sits on the bar: its left edge and how far it is pulled back over itself. */
+const placed = (container: HTMLElement, mark: string) => {
+  const style = container.querySelector<HTMLElement>(`[data-meter-${mark}]`)?.style;
+  return style && { left: style.left, transform: style.transform };
+};
 
-  it("shows the pass rate as a half-circle gauge with a tick at the threshold, the gap to the line and the counts", async () => {
+describe("Meter", () => {
+  it("shows the poster panel: the pass rate, the gap to the line, the bar and the counts (T312)", async () => {
     const { container } = render(<Meter />);
     await flush();
 
@@ -80,33 +77,59 @@ describe("Meter", () => {
     expect(meter.getAttribute("aria-valuemax")).toBe("100");
     expect(meter.getAttribute("aria-valuetext")).toBe("72% passing · 60% needed · 1,234 players finished");
     expect(screen.getByText("72%")).toBeTruthy();
-    expect(screen.getByText("passing right now")).toBeTruthy();
-    expect(screen.getByText("12 points above the line")).toBeTruthy();
+    expect(paragraph("12 points above the line. For now.")).toBeTruthy();
+    expect(screen.getByText("12 points").tagName).toBe("STRONG");
     expect(screen.getByText("60% needed")).toBeTruthy();
     expect(screen.getByText("1,234 players finished")).toBeTruthy();
-    expect(screen.getByText("Today, the whole world")).toBeTruthy();
-    expect(container.querySelector("[data-gauge-fill]")?.getAttribute("stroke-dasharray")).toBe("72 100");
-    expect(container.querySelector("[data-gauge-tick]")?.getAttribute("transform")).toBe("rotate(108 150 150)");
+    expect(screen.getByText("The world is passing")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Pass rate 72%, line at 60%" })).toBeTruthy();
+    expect(container.querySelector<HTMLElement>("[data-meter-fill]")?.style.width).toBe("72%");
+    expect(screen.getByText("60% · THE LINE")).toBeTruthy();
+    for (const mark of container.querySelectorAll("[data-meter-fill], [data-meter-marker], [data-meter-line]")) {
+      expect(mark.getAttribute("aria-hidden")).toBe("true");
+    }
     expect(screen.getByRole("region", { name: "Today's meter" }).dataset.state).toBe("above");
-    // The countdown lives in the page header now (Countdown).
+    // The countdown lives in the page header (HomeCountdown), and the old gauge is gone.
     expect(screen.queryByRole("timer")).toBeNull();
+    expect(container.querySelector("svg")).toBeNull();
     expect(fetchSpy).toHaveBeenCalledWith("/api/meter");
   });
 
   it.each([
-    [0.5, 0.6, "10 points below the line", "below"],
-    [0.61, 0.6, "1 point above the line", "above"],
-    [0.59, 0.6, "1 point below the line", "below"],
-    [0.6, 0.6, "Right on the line", "above"],
+    [0.78, 0.6],
+    [0.55, 0.6],
+    [0.6, 0.6],
+    [0.6, 0.7],
+    [1, 0.6],
+    [0, 0.6],
+  ])("at %d passing with %d needed, puts the marker and the line at their percentages, kept inside the bar", async (passRate, threshold) => {
+    fetchSpy.mockResolvedValue(json(open({ passRate, threshold })));
+    const { container } = render(<Meter />);
+    await flush();
+    const [rate, line] = [Math.round(passRate * 100), Math.round(threshold * 100)];
+    // The style reads back "-0%" as "0%".
+    const at = (n: number) => ({ left: `${n}%`, transform: `translateX(${n === 0 ? "" : "-"}${n}%)` });
+    expect(placed(container, "marker")).toEqual(at(rate));
+    expect(placed(container, "line")).toEqual(at(line));
+    expect(placed(container, "scale-line")).toEqual(at(line));
+    expect(screen.getByText(`${line}% · THE LINE`)).toBeTruthy();
+    expect(screen.getByRole("img", { name: `Pass rate ${rate}%, line at ${line}%` })).toBeTruthy();
+  });
+
+  it.each([
+    [0.5, 0.6, "10 points below the line.", "below"],
+    [0.61, 0.6, "1 point above the line. For now.", "above"],
+    [0.59, 0.6, "1 point below the line.", "below"],
+    [0.6, 0.6, "Right on the line. For now.", "above"],
     // Compared as shown: 60.4% rounds to the 60% on screen, so it is on the line.
-    [0.604, 0.6, "Right on the line", "above"],
+    [0.604, 0.6, "Right on the line. For now.", "above"],
     // Also 60% on screen, but the day would break: never "on the line" while below it.
-    [0.596, 0.6, "Just below the line", "below"],
+    [0.596, 0.6, "Just below the line.", "below"],
   ])("at %d passing with %d needed, says \"%s\" in the %s colours", async (passRate, threshold, verdict, state) => {
     fetchSpy.mockResolvedValue(json(open({ passRate, threshold })));
     render(<Meter />);
     await flush();
-    expect(screen.getByText(verdict)).toBeTruthy();
+    expect(paragraph(verdict)).toBeTruthy();
     expect(screen.getByRole("region", { name: "Today's meter" }).dataset.state).toBe(state);
   });
 
@@ -138,7 +161,9 @@ describe("Meter", () => {
     await flush();
     expect(screen.getByText("The meter is hidden for the final 3 hours. The result is revealed at the deadline.")).toBeTruthy();
     expect(screen.queryByRole("meter")).toBeNull();
-    expect(screen.queryByText(/passing/)).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+    // Nothing gives the reading away: no numbers but the hours.
+    expect(screen.getByRole("region", { name: "Today's meter" }).textContent).not.toMatch(/%|\bline\b|\d+ points?/i);
   });
 
   it("hides by its own clock at the window, even before a reply says so", async () => {
@@ -164,17 +189,23 @@ describe("Meter", () => {
     expect(screen.queryByText(/finished$/)).toBeNull();
     // Screen readers get the same words, threshold included.
     expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toBe("No one has finished yet · 60% needed");
-    expect(container.querySelector("[data-gauge-fill]")?.getAttribute("stroke-dasharray")).toBe("0 100");
+    expect(screen.getByRole("img", { name: "No one has finished yet, line at 60%" })).toBeTruthy();
+    expect(container.querySelector("[data-meter-fill]")).toBeNull();
+    expect(container.querySelector("[data-meter-marker]")).toBeNull();
+    expect(placed(container, "line")?.left).toBe("60%");
     expect(screen.getByRole("region", { name: "Today's meter" }).dataset.state).toBe("none");
   });
 
-  it("shows no threshold tick, needed line or verdict before today's game day exists", async () => {
+  it("shows no line, needed count or verdict before today's game day exists", async () => {
     fetchSpy.mockResolvedValue(json(open({ passRate: 0.7, completed: 3, threshold: null })));
     const { container } = render(<Meter />);
     await flush();
     expect(screen.getByText("70%")).toBeTruthy();
-    expect(container.querySelector("[data-gauge-tick]")).toBeNull();
-    expect(screen.queryByText(/needed|the line/)).toBeNull();
+    expect(container.querySelector("[data-meter-line]")).toBeNull();
+    expect(container.querySelector("[data-meter-scale-line]")).toBeNull();
+    expect(placed(container, "marker")?.left).toBe("70%");
+    expect(screen.getByRole("img", { name: "Pass rate 70%" })).toBeTruthy();
+    expect(screen.queryByText(/needed|the line/i)).toBeNull();
     expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toBe("70% passing · 3 players finished");
     expect(screen.getByRole("region", { name: "Today's meter" }).dataset.state).toBe("none");
   });
@@ -187,30 +218,29 @@ describe("Meter", () => {
     expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toBe("100% passing · 60% needed · 1 player finished");
   });
 
-  it("animates the arc with the slow motion token, which reduced motion sets to 0 (tokens.css)", () => {
+  it("slides the fill and marks with the slow motion token, which reduced motion sets to 0 (tokens.css)", () => {
     const css = readFileSync(path.join(import.meta.dirname, "Meter.module.css"), "utf8");
-    expect(css).toMatch(/stroke-dasharray var\(--fs-duration-slow\) var\(--fs-ease-out\)/);
+    expect(css).toMatch(/transition: width var\(--fs-duration-slow\) var\(--fs-ease-out\)/);
+    expect(css).toMatch(/transition: left var\(--fs-duration-slow\) var\(--fs-ease-out\)/);
   });
 
-  it("colours the arc mint at or above the line and light tangerine below it", () => {
+  it("draws the poster bar: hatched red zone, cream fill, white marker, red line, light red for small red text", () => {
     const css = readFileSync(path.join(import.meta.dirname, "Meter.module.css"), "utf8");
-    expect(css).toMatch(/\[data-state="above"\] \.fill \{\s*stroke: var\(--fs-color-mint\);/);
-    expect(css).toMatch(/\[data-state="below"\] \.fill \{\s*stroke: var\(--fs-color-tangerine-light\);/);
+    expect(css).toMatch(/\.zone \{\s*background: var\(--fs-meter-hatch\);/);
+    expect(css).toMatch(/\.fill \{[^}]*background: var\(--fs-meter-fill\);/);
+    expect(css).toMatch(/\.marker \{[^}]*background: var\(--fs-meter-marker\);/);
+    expect(css).toMatch(/\.line \{[^}]*background: var\(--fs-color-red\);/);
+    expect(css).toMatch(/\.scaleLine \{\s*color: var\(--fs-color-red-light\);/);
+    expect(css).toMatch(/\.points \{\s*color: var\(--fs-color-red-light\);/);
   });
 
-  it("turns the threshold tick 1.8 degrees per percent", async () => {
-    fetchSpy.mockResolvedValue(json(open({ threshold: 0.45 })));
-    const { container } = render(<Meter />);
-    await flush();
-    expect(container.querySelector("[data-gauge-tick]")?.getAttribute("transform")).toBe("rotate(81 150 150)");
-  });
-
-  it("moves the arc to each new reading", async () => {
+  it("moves the fill and the marker to each new reading", async () => {
     const { container } = render(<Meter />);
     await flush();
     fetchSpy.mockResolvedValue(json(open({ passRate: 0.41 })));
     await advance(60_000);
-    expect(container.querySelector("[data-gauge-fill]")?.getAttribute("stroke-dasharray")).toBe("41 100");
+    expect(container.querySelector<HTMLElement>("[data-meter-fill]")?.style.width).toBe("41%");
+    expect(placed(container, "marker")?.left).toBe("41%");
   });
 
   it("polls every 60 s only while the tab is visible, and fetches at once when it comes back", async () => {

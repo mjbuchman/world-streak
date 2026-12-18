@@ -8,7 +8,7 @@ import { useNow } from "./useNow";
 import { usePolledReading } from "./usePolledReading";
 
 const UNAVAILABLE = "The meter is unavailable right now.";
-const EYEBROW = "Today, the whole world";
+const EYEBROW = "The world is passing";
 
 const percent = (fraction: number) => Math.round(fraction * 100);
 
@@ -29,21 +29,54 @@ function label(body: OpenBody): string {
  * Where today stands against the line: the colours follow the real comparison (the one the close
  * makes), the words the rounded numbers on screen, so it never says "on the line" while below it.
  */
-function standing(passRate: number, threshold: number): { state: "above" | "below"; verdict: string } {
+function standing(passRate: number, threshold: number): { state: "above" | "below"; verdict: ReactNode } {
   const state = passRate >= threshold ? "above" : "below";
   const gap = Math.abs(percent(passRate) - percent(threshold));
-  if (gap === 0) return { state, verdict: state === "above" ? "Right on the line" : "Just below the line" };
-  return { state, verdict: `${gap} ${gap === 1 ? "point" : "points"} ${state} the line` };
+  if (gap === 0) return { state, verdict: state === "above" ? "Right on the line. For now." : "Just below the line." };
+  const points = <strong className={styles.points}>{`${gap} ${gap === 1 ? "point" : "points"}`}</strong>;
+  return { state, verdict: <>{points} {state === "above" ? "above the line. For now." : "below the line."}</> };
 }
 
-// The gauge: a half circle of radius 135 around (150, 150), drawn left to right, 30 wide.
-const ARC = "M 15 150 A 135 135 0 0 1 285 150";
-/** The arc's path length as drawn (`pathLength`), so a dash of N covers N%. */
-const ARC_LENGTH = 100;
-/** The half circle is 180 degrees for 100%. */
-const DEGREES_PER_PERCENT = 1.8;
+/** "Pass rate 78%, line at 60%" for the bar, which is otherwise a picture. */
+function barLabel(body: OpenBody): string {
+  const parts = [body.passRate === null ? NO_ONE_FINISHED : `Pass rate ${percent(body.passRate)}%`];
+  if (body.threshold !== null) parts.push(`line at ${percent(body.threshold)}%`);
+  return parts.join(", ");
+}
 
-/** The gauge's frame: the surface whose glow takes the state's colour, and the eyebrow. */
+/**
+ * Places a mark at `at` percent along the bar. The mark is also moved back by the same share of its
+ * own width, so at 0% and 100% it stays inside the bar's ends.
+ */
+const along = (at: number) => ({ left: `${at}%`, transform: `translateX(-${at}%)` });
+
+/** The poster bar: the red hatched zone up to the line, the cream fill, 10% ticks, the marker and the line. */
+function Bar({ body }: { body: OpenBody }) {
+  const rate = body.passRate === null ? null : percent(body.passRate);
+  const line = body.threshold === null ? null : percent(body.threshold);
+  return (
+    <>
+      <div className={styles.bar} role="img" aria-label={barLabel(body)}>
+        {line !== null && <div className={styles.zone} style={{ width: `${line}%` }} aria-hidden="true" />}
+        {rate !== null && <div className={styles.fill} style={{ width: `${rate}%` }} aria-hidden="true" data-meter-fill="" />}
+        <div className={styles.ticks} aria-hidden="true" />
+        {rate !== null && <div className={styles.marker} style={along(rate)} aria-hidden="true" data-meter-marker="" />}
+        {line !== null && <div className={styles.line} style={along(line)} aria-hidden="true" data-meter-line="" />}
+      </div>
+      <div className={styles.scale} aria-hidden="true">
+        <span className={styles.scaleStart}>0</span>
+        {line !== null && (
+          <span className={styles.scaleLine} style={along(line)} data-meter-scale-line="">
+            {`${line}% · THE LINE`}
+          </span>
+        )}
+        <span className={styles.scaleEnd}>100</span>
+      </div>
+    </>
+  );
+}
+
+/** The panel's frame: its colours follow the state, under the eyebrow. */
 function Frame({ state, children }: { state: "above" | "below" | "none"; children: ReactNode }) {
   return (
     <section aria-label="Today's meter" className={styles.meter} data-state={state}>
@@ -54,7 +87,7 @@ function Frame({ state, children }: { state: "above" | "below" | "none"; childre
 }
 
 /**
- * The live meter: today's pass rate on a half-circle gauge against the survival threshold. With a
+ * The live meter: today's pass rate on the poster bar against the survival threshold (T312). With a
  * hidden window (METER_HIDE_HOURS > 0) it shows only the hidden message in the final hours,
  * switching by its own clock so a cached reading from just before the window is never shown inside
  * it. The countdown to the deadline is the page header's (Countdown).
@@ -95,64 +128,27 @@ export function Meter() {
     );
   }
 
-  const rate = body.passRate === null ? 0 : percent(body.passRate);
   const where = body.passRate !== null && body.threshold !== null ? standing(body.passRate, body.threshold) : null;
   return (
     <Frame state={where?.state ?? "none"}>
-      <div
-        className={styles.gauge}
-        role="meter"
-        aria-label="Today's pass rate"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={rate}
-        aria-valuetext={label(body)}
-      >
-        <svg viewBox="0 0 300 165" className={styles.arc} aria-hidden="true">
-          <path d={ARC} className={styles.track} pathLength={ARC_LENGTH} />
-          <path
-            d={ARC}
-            className={styles.fill}
-            pathLength={ARC_LENGTH}
-            strokeDasharray={`${rate} ${ARC_LENGTH}`}
-            data-gauge-fill=""
-          />
-          {body.threshold !== null && (
-            // Drawn across the left end (0%) and turned about the centre.
-            <line
-              x1={-10}
-              y1={150}
-              x2={42}
-              y2={150}
-              className={styles.tick}
-              transform={`rotate(${percent(body.threshold) * DEGREES_PER_PERCENT} 150 150)`}
-              data-gauge-tick=""
-            />
-          )}
-        </svg>
-        <div className={styles.reading}>
-          {body.passRate === null ? (
-            <p className={styles.empty}>{NO_ONE_FINISHED}</p>
-          ) : (
-            <>
-              {/* "100%" gets smaller type so it stays inside the arc (T177). */}
-              <p className={styles.rate} data-digits={String(rate).length}>
-                {rate}%
-              </p>
-              <p className={styles.caption}>passing right now</p>
-            </>
-          )}
+      <div className={styles.reading}>
+        <div
+          className={styles.rate}
+          role="meter"
+          aria-label="Today's pass rate"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={body.passRate === null ? 0 : percent(body.passRate)}
+          aria-valuetext={label(body)}
+        >
+          {body.passRate === null ? <p className={styles.empty}>{NO_ONE_FINISHED}</p> : <p>{percent(body.passRate)}%</p>}
         </div>
+        {where && <p className={styles.verdict}>{where.verdict}</p>}
       </div>
-      {where && <p className={styles.verdict}>{where.verdict}</p>}
+      <Bar body={body} />
       {(body.threshold !== null || body.completed > 0) && (
         <div className={styles.counts}>
-          {body.threshold !== null && (
-            <p className={styles.needed}>
-              <span className={styles.swatch} aria-hidden="true" />
-              {percent(body.threshold)}% needed
-            </p>
-          )}
+          {body.threshold !== null && <p>{percent(body.threshold)}% needed</p>}
           {body.completed > 0 && <p>{finishedCount(body.completed)}</p>}
         </div>
       )}

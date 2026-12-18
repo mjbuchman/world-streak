@@ -1,53 +1,121 @@
-/* The streak card (T105): option A's header over option C's bars. */
-.header {
+/* The poster streak card (T313): the count and the pip row, then the details in smaller type. */
+.card {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-color-panel);
+}
+
+.card p {
+  margin: 0;
+}
+
+.top {
+  display: flex;
+  align-items: center;
   gap: var(--space-4);
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: var(--fs-text-label);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fs-color-text-muted);
-}
-
 .count {
-  margin: var(--space-1) 0 0;
+  flex: none;
+  min-width: 58px;
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: center;
 }
 
 .number {
   font-family: var(--fs-font-display);
-  font-weight: 800;
-  font-size: var(--fs-text-display);
-  line-height: 1;
-  color: var(--fs-color-mint);
-  text-shadow: 0 0 32px var(--fs-glow-streak);
+  font-weight: 900;
+  font-size: 54px;
+  line-height: 0.9;
+  color: var(--fs-color-cream);
 }
 
 .unit {
-  font-size: var(--fs-text-body);
+  margin-top: 2px;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--fs-color-label);
+}
+
+.run {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--fs-color-label);
+}
+
+/* Fifteen pips at most (pipsFor), so the row never wraps at 360 px. */
+.pips {
+  display: flex;
+  gap: 3px;
+  margin-top: var(--space-2);
+}
+
+.pip {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pip[data-pip="past"] {
+  background: var(--fs-color-pip);
+}
+
+.pip[data-pip="latest"] {
+  background: var(--fs-color-cream);
+  box-shadow: 0 0 8px var(--fs-glow-cream);
+}
+
+.pip[data-pip="tonight"] {
+  border: 1px dashed var(--fs-color-red);
+}
+
+.pip[data-pip="+"] {
+  color: var(--fs-color-cream);
+  border: 1px solid var(--fs-color-pip);
+}
+
+.card .tonight {
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--fs-color-text-muted);
+}
+
+.next {
+  color: var(--fs-color-cream);
 }
 
 .best {
-  margin: 0 0 6px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: var(--fs-text-small);
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-text-label);
   color: var(--fs-color-text-muted);
 }
 
 .bestNumber {
   font-family: var(--fs-font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-text-title);
   color: var(--fs-color-text);
 }
@@ -55,14 +123,14 @@
 .chart {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .bars {
-  height: 96px;
+  height: 56px;
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 5px;
+  gap: 3px;
   align-items: end;
 }
 
@@ -75,14 +143,12 @@
 
 /* A day with no bar keeps its place, drawn as an outline. */
 .slot[data-kind="empty"] {
-  border: 1px dashed var(--fs-color-surface-border);
-  border-radius: 5px 5px 3px 3px;
+  border: 1px dashed var(--fs-color-border);
   box-sizing: border-box;
 }
 
 .bar {
   width: 100%;
-  border-radius: 5px 5px 3px 3px;
   background: var(--fs-bar-closed);
 }
 
@@ -99,14 +165,19 @@
   left: -2px;
   right: -2px;
   height: 2px;
-  background: var(--fs-color-tangerine);
+  background: var(--fs-color-red);
 }
 
 .axis {
   display: flex;
   justify-content: space-between;
+  font-size: 12px;
+  color: var(--fs-color-label);
+}
+
+.small {
   font-size: var(--fs-text-label);
-  color: var(--fs-color-text-muted);
+  color: var(--fs-color-text);
 }
 
 .muted {
@@ -115,7 +186,8 @@
 
 /* Cynic's remark on yesterday: quiet, under the facts. */
 .cynic {
-  color: var(--fs-color-text-muted);
+  font-size: var(--fs-text-label);
+  color: var(--fs-color-quote);
   font-style: italic;
 }
 
@@ -123,5 +195,7 @@
   min-height: 48px;
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
+  font-size: var(--fs-text-small);
   font-weight: 700;
 }
