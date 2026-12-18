@@ -1,60 +1,91 @@
 /*
- * v3 noir design tokens (docs/UI_GUIDELINES.md v3). The colours mirror PALETTE in
+ * v4 blackout-red poster tokens (docs/UI_GUIDELINES.md v4). The colours mirror PALETTE in
  * src/lib/theme/palette.ts; a unit test keeps them identical and checks text contrast.
- * The roles keep their v2 names: "mint" is the brass accent, "tangerine" the oxblood one.
  * Components use these variables and never hard-code colours.
  */
 :root {
   color-scheme: dark;
 
   /* Colour */
-  --fs-color-ground-top: #1C1C21;
-  --fs-color-ground-bottom: #131316;
-  --fs-color-ground-deep: #0B0B0D;
+  --fs-color-ground: #0C0C0C;
   --fs-color-surface: rgba(255,255,255,0.05);
   --fs-color-surface-strong: rgba(255,255,255,0.09);
   --fs-color-surface-border: rgba(255,255,255,0.14);
-  --fs-color-mint: #D4B46C;
-  --fs-color-mint-light: #E8CF95;
-  --fs-color-mint-dark: #B8974F;
-  --fs-color-on-mint: #16130C;
-  --fs-color-tangerine: #C85A4A;
-  --fs-color-tangerine-light: #E08876;
-  --fs-color-on-tangerine: #120706;
-  --fs-color-text: #F8F6F2;
-  --fs-color-text-muted: #A8A39A;
+  --fs-color-panel: rgba(0,0,0,0.35);
+  --fs-color-cream: #EDE6D6;
+  --fs-color-cream-light: #FFF8EA;
+  --fs-color-cream-dark: #CFC6B2;
+  --fs-color-text: #D9D2C3;
+  --fs-color-text-muted: #9A9387;
+  --fs-color-label: #8A8378;
+  --fs-color-quote: #B5AE9F;
+  --fs-color-border: #2A2A2A;
+  --fs-color-border-header: #222222;
+  --fs-color-border-soft: #1E1E1E;
+  --fs-color-pip: #6E6860;
+  --fs-color-track: #141414;
+  --fs-color-red: #E5322B;
+  --fs-color-red-light: #FF6B63;
+  --fs-color-red-pale: #F49A94;
+  --fs-color-on-red: #050505;
+  --fs-color-monocle: #FFC800;
   --fs-color-error: #F0A69A;
-  --fs-color-error-surface: rgba(200,90,74,0.16);
-  --fs-color-meter-surface: #1F1F25;
-  --fs-color-tangerine-pale: #E9A598;
-  /* Ink's inks (T250), set apart by lightness as well as hue. */
+  --fs-color-error-surface: rgba(229,50,43,0.16);
+  /* Ink's inks (T250), set apart by lightness as well as hue, with the game's own board and outline. */
   --fs-color-ink-red: #D42A2A;
   --fs-color-ink-blue: #5AA9FF;
   --fs-color-ink-yellow: #FFD21F;
   --fs-color-ink-black: #141414;
+  --fs-color-ink-board: #1F1F25;
+  --fs-color-ink-outline: #F8F6F2;
+  --fs-color-ink-on-light: #16130C;
   /* The empty ad slot's placeholder: a neutral grey that reads on any ground. */
   --fs-color-ad-placeholder: rgba(127,127,127,0.2);
 
-  /* The gauge meter's state tints (T104): brass at or above the line, oxblood below it. */
-  --fs-tint-mint: rgba(212,180,108,0.14);
-  --fs-tint-tangerine: rgba(219,124,107,0.16);
-  --fs-glow-mint: rgba(212,180,108,0.16);
-  --fs-glow-tangerine: rgba(200,90,74,0.22);
-  --fs-glow-tick: rgba(200,90,74,0.8);
+  /*
+   * The v2 role names, kept as aliases until each page is restyled (T308 DECISIONS):
+   * "mint" is now cream (the "good" colour) and "tangerine" is the blackout red (action, warning).
+   */
+  --fs-color-ground-deep: var(--fs-color-ground);
+  --fs-color-meter-surface: var(--fs-color-track);
+  --fs-color-mint: var(--fs-color-cream);
+  --fs-color-mint-light: var(--fs-color-cream-light);
+  --fs-color-mint-dark: var(--fs-color-cream-dark);
+  --fs-color-on-mint: var(--fs-color-ground);
+  --fs-color-tangerine: var(--fs-color-red);
+  --fs-color-tangerine-light: var(--fs-color-red-light);
+  --fs-color-tangerine-pale: var(--fs-color-red-pale);
+  --fs-color-on-tangerine: var(--fs-color-on-red);
+
+  /* Glows: the red glows round the keyhole and the threshold line, the haze under the red button. */
+  --fs-glow-red: rgba(229,50,43,0.67);
+  --fs-haze-red: rgba(229,50,43,0.25);
+  --fs-glow-cream: rgba(237,230,214,0.6);
+  --fs-glow-white: rgba(255,255,255,0.8);
+
+  /* The gauge meter's state tints (T104): cream at or above the line, red below it. */
+  --fs-tint-mint: rgba(237,230,214,0.08);
+  --fs-tint-tangerine: rgba(229,50,43,0.16);
+  --fs-glow-mint: rgba(237,230,214,0.08);
+  --fs-glow-tangerine: rgba(229,50,43,0.22);
+  --fs-glow-tick: rgba(229,50,43,0.8);
 
   /* The streak card (T105): the glowing streak number and the bars that are not in the run. */
-  --fs-glow-streak: rgba(212,180,108,0.35);
-  --fs-bar-broke: rgba(219,124,107,0.55);
+  --fs-glow-streak: rgba(237,230,214,0.35);
+  --fs-bar-broke: rgba(229,50,43,0.55);
   --fs-bar-closed: rgba(255,255,255,0.18);
 
-  /* Gradients and shadows: kept low and soft, no glow brighter than the text. */
-  --fs-gradient-ground: linear-gradient(170deg, var(--fs-color-ground-top) 0%, var(--fs-color-ground-bottom) 55%, var(--fs-color-ground-deep) 100%);
-  --fs-gradient-action: linear-gradient(160deg, var(--fs-color-tangerine-light), var(--fs-color-tangerine));
-  --fs-gradient-mint: linear-gradient(160deg, var(--fs-color-mint-light), var(--fs-color-mint-dark));
-  --fs-gradient-highlight: linear-gradient(150deg, rgba(212,180,108,0.14), rgba(212,180,108,0.04));
-  --fs-shadow-action: 0 10px 24px rgba(200,90,74,0.25);
-  --fs-shadow-mint: 0 8px 20px rgba(212,180,108,0.18);
-  --fs-focus-ring: 0 0 0 3px var(--fs-color-ground-deep), 0 0 0 5px var(--fs-color-mint);
+  /* The poster ground: a 3 px dot grain over a vignette. */
+  --fs-grain: radial-gradient(rgba(237,230,214,0.04) 1px, transparent 1px);
+  --fs-vignette: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(0,0,0,0.7) 100%);
+
+  /* Gradients and shadows */
+  --fs-gradient-action: linear-gradient(160deg, var(--fs-color-red-light), var(--fs-color-red));
+  --fs-gradient-mint: linear-gradient(160deg, var(--fs-color-cream-light), var(--fs-color-cream-dark));
+  --fs-gradient-highlight: linear-gradient(150deg, rgba(229,50,43,0.10), rgba(229,50,43,0.03));
+  --fs-shadow-action: 0 0 30px var(--fs-haze-red);
+  --fs-shadow-mint: 0 0 20px rgba(237,230,214,0.12);
+  --fs-focus-ring: 0 0 0 3px var(--fs-color-ground), 0 0 0 5px var(--fs-color-cream);
 
   /* Shape */
   --fs-radius-pill: 999px;
@@ -62,7 +93,11 @@
   --fs-radius-field: 16px;
   --fs-radius-cell: 8px;
 
-  /* Type: Oswald for display, Manrope for everything else (fonts set in layout.tsx). */
+  /*
+   * Type (fonts set in layout.tsx): Alfa Slab One for poster headlines, money, list numerals and
+   * buttons; Big Shoulders for the wordmark, big stats and the timer; Work Sans for everything else.
+   */
+  --fs-font-poster: var(--fs-typeface-poster), Georgia, serif;
   --fs-font-display: var(--fs-typeface-display), system-ui, sans-serif;
   --fs-font-body: var(--fs-typeface-body), system-ui, sans-serif;
   --fs-text-hero: 128px;

@@ -11,7 +11,7 @@ vi.mock("next/font/google", () => {
     fontCalls.push({ family, variable: options.variable });
     return { variable: `${family}-class` };
   };
-  return { Oswald: font("oswald"), Manrope: font("manrope") };
+  return { Alfa_Slab_One: font("alfa-slab"), Big_Shoulders: font("big-shoulders"), Work_Sans: font("work-sans") };
 });
 
 afterEach(() => {
@@ -20,16 +20,17 @@ afterEach(() => {
 });
 
 describe("root layout fonts", () => {
-  it("loads Oswald as the display face and Manrope as the body face, both on <html>", async () => {
+  it("loads Alfa Slab One for posters, Big Shoulders for display and Work Sans for body, all on <html>", async () => {
     vi.resetModules();
     fontCalls.length = 0;
     const { default: RootLayout } = await import("./layout");
     expect(fontCalls).toEqual([
-      { family: "oswald", variable: "--fs-typeface-display" },
-      { family: "manrope", variable: "--fs-typeface-body" },
+      { family: "alfa-slab", variable: "--fs-typeface-poster" },
+      { family: "big-shoulders", variable: "--fs-typeface-display" },
+      { family: "work-sans", variable: "--fs-typeface-body" },
     ]);
     const html = RootLayout({ children: null } as never) as { props: { className: string } };
-    expect(html.props.className.split(" ").sort()).toEqual(["manrope-class", "oswald-class"]);
+    expect(html.props.className.split(" ").sort()).toEqual(["alfa-slab-class", "big-shoulders-class", "work-sans-class"]);
   });
 });
 
