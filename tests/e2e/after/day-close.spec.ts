@@ -37,7 +37,7 @@ test("a day survives: 7 of 10 pass, the close adds a day to the streak and the h
   expect(await closeDay(day)).toBe("survived");
 
   await gotoReady(page, "/");
-  await expect(streakCard(page).getByText(/^1 day$/)).toBeVisible();
+  await expect(streakCard(page).getByText(/^1 night$/i)).toBeVisible();
   await gotoReady(page, "/history");
   const first = page.getByRole("row").nth(1);
   await expect(first).toContainText(dayLabel(day));
@@ -54,7 +54,7 @@ test("a day breaks: half pass, under the 60% threshold, so the streak is 0 days"
   expect(await closeDay(day)).toBe("broken");
 
   await gotoReady(page, "/");
-  await expect(streakCard(page).getByText(/^0 days$/)).toBeVisible();
+  await expect(streakCard(page).getByText(/^0 nights$/i)).toBeVisible();
   await gotoReady(page, "/history");
   await expect(page.getByRole("row").nth(1)).toContainText("Broke");
 });

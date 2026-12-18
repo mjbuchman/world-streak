@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Surface } from "@/components/ui/Surface";
+import type { ReactNode } from "react";
 import { CYNIC_LINES } from "@/config/cynic";
+import { pipsFor } from "@/lib/streak/pips";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   RECENT_DAYS,
@@ -55,37 +56,73 @@ function RecentBars({ days }: { days: RecentDay[] }) {
   );
 }
 
-/** The world streak, the best run, the last two weeks as bars, and yesterday's result once it has closed. */
+/** The row of nights: held ones, the latest glowing, tonight's dashed. A picture; the count says it in words. */
+function Pips({ current }: { current: number }) {
+  return (
+    <div className={styles.pips} aria-hidden="true">
+      {pipsFor(current).map((pip, index) => (
+        <span key={index} className={styles.pip} data-pip={pip}>
+          {pip === "+" ? "+" : null}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The poster card's frame, kept for the unavailable state too. */
+function Card({ children }: { children: ReactNode }) {
+  return (
+    <section aria-label="World streak" className={styles.card}>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The poster streak panel (T313): the count in nights and the pip row, then the best run, the last
+ * two weeks as bars, and yesterday's result once it has closed, in smaller type.
+ */
 export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
   if (!summary) {
     return (
-      <Surface as="section" aria-label="World streak">
+      <Card>
         <p className={styles.muted}>The world streak is unavailable right now.</p>
-      </Surface>
+      </Card>
     );
   }
+  const { current } = summary;
   return (
-    <Surface as="section" aria-label="World streak">
-      <div className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>World streak</p>
-          <p className={styles.count}>
-            <span className={styles.number}>{summary.current}</span> <span className={styles.unit}>{streakUnit(summary.current)}</span>
+    <Card>
+      <div className={styles.top}>
+        <p className={styles.count}>
+          <span className={styles.number}>{current}</span> <span className={styles.unit}>{streakUnit(current, "night")}</span>
+        </p>
+        <div className={styles.run}>
+          <p className={styles.eyebrow}>The world streak</p>
+          <Pips current={current} />
+          <p className={styles.tonight}>
+            {current === 0 ? (
+              "Tonight starts it. Or doesn't."
+            ) : (
+              <>
+                Tonight makes <strong className={styles.next}>{current + 1}</strong>. Or zero.
+              </>
+            )}
           </p>
         </div>
-        <p className={styles.best}>
-          Best <span className={styles.bestNumber}>{summary.best}</span>
-        </p>
       </div>
+      <p className={styles.best}>
+        Best <span className={styles.bestNumber}>{summary.best}</span>
+      </p>
       <RecentBars days={summary.recent} />
-      {summary.yesterday && <p>{yesterdayLine(summary.yesterday)}</p>}
+      {summary.yesterday && <p className={styles.small}>{yesterdayLine(summary.yesterday)}</p>}
       {summary.yesterday && (
         <p className={styles.cynic}>{summary.yesterday.outcome === "survived" ? CYNIC_LINES.survived : CYNIC_LINES.broken}</p>
       )}
       <Link href="/history" className={styles.link}>
         Every day so far
       </Link>
-    </Surface>
+    </Card>
   );
 }
 

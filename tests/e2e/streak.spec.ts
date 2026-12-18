@@ -54,7 +54,8 @@ test("the home page shows the world streak, and the history lists the closed day
   await page.goto("/");
   const streak = page.getByRole("region", { name: "World streak" });
   await expect(streak.getByText("0", { exact: true })).toBeVisible();
-  await expect(streak.getByText("days", { exact: true })).toBeVisible();
+  await expect(streak.getByText(/^nights$/i)).toBeVisible();
+  await expect(streak.getByText("Tonight starts it. Or doesn't.")).toBeVisible();
   await expect(streak.getByText("Best 2")).toBeVisible();
   await expect(streak.getByText("Yesterday the streak broke at 52%")).toBeVisible();
   // The 14-day chart ends with the three seeded days; screen readers get them as a list.

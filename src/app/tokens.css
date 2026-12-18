@@ -70,6 +70,13 @@
   --fs-glow-tangerine: rgba(229,50,43,0.22);
   --fs-glow-tick: rgba(229,50,43,0.8);
 
+  /* The poster meter (T312): the panel darkening to a red tint, the bar's fill, ticks and marker. */
+  --fs-meter-panel: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(229,50,43,0.06));
+  --fs-meter-fill: linear-gradient(90deg, #4A4540, var(--fs-color-cream));
+  --fs-meter-hatch: repeating-linear-gradient(135deg, var(--fs-haze-red) 0 6px, transparent 6px 12px);
+  --fs-meter-ticks: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(12,12,12,0.9) calc(10% - 1px) 10%);
+  --fs-meter-marker: #FFFFFF;
+
   /* The streak card (T105): the glowing streak number and the bars that are not in the run. */
   --fs-glow-streak: rgba(237,230,214,0.35);
   --fs-bar-broke: rgba(229,50,43,0.55);

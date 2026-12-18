@@ -1,163 +1,147 @@
-/* The gauge card: a deep surface with a soft glow in the state's colour (T104). */
+/* The poster meter panel (T312): a dark panel darkening to a red tint, the reading over the bar. */
 .meter {
-  --glow: transparent;
-  position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4) var(--space-4);
-  border-radius: var(--fs-radius-surface);
-  background: radial-gradient(120% 80% at 50% 30%, var(--glow) 0%, transparent 60%), var(--fs-color-meter-surface);
-  box-shadow: 0 20px 48px -20px var(--glow);
-  transition: box-shadow var(--fs-duration-slow) var(--fs-ease-out);
-}
-
-.meter[data-state="above"] {
-  --glow: var(--fs-glow-mint);
-}
-
-.meter[data-state="below"] {
-  --glow: var(--fs-glow-tangerine);
+  padding: var(--space-3) var(--space-4) 14px;
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-meter-panel);
 }
 
 .eyebrow {
   margin: 0;
-  font-size: var(--fs-text-label);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--fs-color-text-muted);
-}
-
-/* The arc and the reading inside it share one box; the reading sits in the bowl of the arc. */
-.gauge {
-  position: relative;
-  width: min(300px, 100%);
-  /* The three-digit reading is sized from the gauge's width (T177). */
-  container-type: inline-size;
-}
-
-/* A little smaller on a phone, so the Play button below stays on the first screen at 390 x 844. */
-@media (max-width: 480px) {
-  .gauge {
-    width: min(260px, 100%);
-  }
-}
-
-.arc {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* The threshold tick reaches past the ends of the arc. */
-  overflow: visible;
-}
-
-.track,
-.fill {
-  fill: none;
-  stroke-width: 30;
-}
-
-.track {
-  stroke: var(--fs-color-surface-strong);
-}
-
-/* It slides to each new reading; reduced motion sets the duration to 0, so it simply jumps. */
-.fill {
-  stroke: var(--fs-color-text-muted);
-  transition:
-    stroke-dasharray var(--fs-duration-slow) var(--fs-ease-out),
-    stroke var(--fs-duration-slow) var(--fs-ease-out);
-}
-
-.meter[data-state="above"] .fill {
-  stroke: var(--fs-color-mint);
-}
-
-.meter[data-state="below"] .fill {
-  stroke: var(--fs-color-tangerine-light);
-}
-
-.tick {
-  stroke: var(--fs-color-tangerine);
-  stroke-width: 5;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 6px var(--fs-glow-tick));
+  color: var(--fs-color-label);
 }
 
 .reading {
-  position: absolute;
-  /* Low enough in the bowl that the reading's top corners clear the arc (T177). */
-  inset: 47% 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
+  gap: var(--space-3);
 }
 
-.rate {
+.rate p {
   margin: 0;
   font-family: var(--fs-font-display);
-  font-weight: 800;
-  font-size: var(--fs-text-display);
-  line-height: 1;
-  color: var(--fs-color-text);
+  font-weight: 900;
+  font-size: 74px;
+  line-height: 0.95;
+  color: var(--fs-color-cream);
   font-variant-numeric: tabular-nums;
 }
 
-/* "100%" at the display size reaches the arc; this keeps it inside the inner circle (T177). */
-.rate[data-digits="3"] {
-  font-size: min(calc(var(--fs-text-display) * 0.7), 15cqi);
-}
-
-.meter[data-state="above"] .rate {
-  color: var(--fs-color-mint);
-}
-
-.meter[data-state="below"] .rate {
-  color: var(--fs-color-tangerine-light);
-}
-
-.caption {
-  margin: var(--space-1) 0 0;
-  font-size: var(--fs-text-body);
-  font-weight: 600;
-  color: var(--fs-color-text-muted);
-}
-
-.empty {
-  margin: var(--space-4) 0 0;
-  font-family: var(--fs-font-display);
-  font-weight: 600;
+.rate .empty {
+  padding: var(--space-2) 0;
   font-size: var(--fs-text-title);
-  color: var(--fs-color-text);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .verdict {
   margin: 0;
-  padding: 10px 18px;
-  border-radius: var(--fs-radius-pill);
+  padding-bottom: var(--space-2);
+  font-size: var(--fs-text-label);
+  line-height: 1.35;
+  color: var(--fs-color-text-muted);
+}
+
+/* Small text, so the light red: blackout red passes only as large text. */
+.points {
+  color: var(--fs-color-red-light);
+}
+
+.bar {
+  position: relative;
+  height: 28px;
+  margin-top: 10px;
+  background: var(--fs-color-track);
+  box-shadow: inset 0 0 0 1px var(--fs-color-border);
+}
+
+.zone,
+.fill,
+.ticks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+
+.zone {
+  background: var(--fs-meter-hatch);
+}
+
+/* It slides to each new reading; reduced motion sets the duration to 0, so it simply jumps. */
+.fill {
+  top: 6px;
+  bottom: 6px;
+  background: var(--fs-meter-fill);
+  transition: width var(--fs-duration-slow) var(--fs-ease-out);
+}
+
+.ticks {
+  right: 0;
+  background: var(--fs-meter-ticks);
+}
+
+.marker,
+.line {
+  position: absolute;
+  width: 3px;
+  transition: left var(--fs-duration-slow) var(--fs-ease-out);
+}
+
+.marker {
+  top: -6px;
+  bottom: -6px;
+  background: var(--fs-meter-marker);
+  box-shadow: 0 0 10px var(--fs-glow-white);
+}
+
+.line {
+  top: -10px;
+  bottom: -10px;
+  background: var(--fs-color-red);
+  box-shadow: 0 0 12px var(--fs-glow-red);
+}
+
+.scale {
+  position: relative;
+  height: 16px;
+  margin-top: var(--space-3);
+  font-size: 12px;
   font-weight: 700;
-  font-size: var(--fs-text-body);
+  letter-spacing: 2px;
+  color: var(--fs-color-label);
 }
 
-.meter[data-state="above"] .verdict {
-  background: var(--fs-tint-mint);
-  color: var(--fs-color-mint-light);
+.scaleStart,
+.scaleLine,
+.scaleEnd {
+  position: absolute;
+  white-space: nowrap;
 }
 
-.meter[data-state="below"] .verdict {
-  background: var(--fs-tint-tangerine);
-  color: var(--fs-color-tangerine-pale);
+.scaleStart {
+  left: 0;
+}
+
+.scaleEnd {
+  right: 0;
+}
+
+.scaleLine {
+  color: var(--fs-color-red-light);
 }
 
 .counts {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2) var(--space-6);
-  font-size: var(--fs-text-small);
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--fs-text-label);
   color: var(--fs-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -166,28 +150,13 @@
   margin: 0;
 }
 
-.needed {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.swatch {
-  display: inline-block;
-  width: 12px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--fs-color-tangerine);
-}
-
 .hidden {
-  margin: 0;
-  text-align: center;
+  margin: var(--space-2) 0 0;
   color: var(--fs-color-text);
 }
 
 .status {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--fs-text-small);
   color: var(--fs-color-text-muted);
 }

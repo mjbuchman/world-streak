@@ -52,6 +52,9 @@ export const METER_TINTS = {
   "glow-tangerine": "rgba(229,50,43,0.22)",
 } as const;
 
+/** The red tint at the bottom of the poster meter panel's gradient (`--fs-meter-panel`), its lightest point. */
+export const METER_PANEL_TINT = "rgba(229,50,43,0.06)";
+
 type Rgba = { r: number; g: number; b: number; a: number };
 
 function parse(color: string): Rgba {
@@ -104,6 +107,7 @@ const creamGlowOnTrack = composite(T["glow-mint"], P.track);
 const redGlowOnTrack = composite(T["glow-tangerine"], P.track);
 const creamPill = composite(T["tint-mint"], creamGlowOnTrack);
 const redPill = composite(T["tint-tangerine"], redGlowOnTrack);
+const meterPanel = composite(METER_PANEL_TINT, P.ground);
 
 /**
  * Every text-on-background pair the UI uses, with the WCAG minimum it must meet. Pairs at 3:1 are
@@ -142,4 +146,9 @@ export const TEXT_PAIRS = [
   { name: "body text on the gauge", text: P.text, background: P.track, min: 4.5 },
   { name: "pill text above the line", text: P.creamLight, background: creamPill, min: 4.5 },
   { name: "pill text below the line", text: P.redPale, background: redPill, min: 4.5 },
+  // The poster meter panel (T312), at the lightest point of its gradient.
+  { name: "label text on the meter panel", text: P.label, background: meterPanel, min: 4.5 },
+  { name: "muted text on the meter panel", text: P.textMuted, background: meterPanel, min: 4.5 },
+  { name: "light red text on the meter panel", text: P.redLight, background: meterPanel, min: 4.5 },
+  { name: "cream text on the meter panel", text: P.cream, background: meterPanel, min: 4.5 },
 ] as const;
