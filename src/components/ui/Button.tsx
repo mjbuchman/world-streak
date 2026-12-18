@@ -5,7 +5,8 @@ import { SpinnerRing } from "./Spinner";
 import styles from "./ui.module.css";
 import { usePrefersReducedMotion } from "./useReducedMotion";
 
-export type ButtonVariant = "primary" | "secondary";
+/** "duty" is the poster's full-width red slab button (T314). */
+export type ButtonVariant = "primary" | "secondary" | "duty";
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
   variant?: ButtonVariant;

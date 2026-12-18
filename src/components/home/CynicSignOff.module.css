@@ -1,0 +1,25 @@
+.signOff {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 0 var(--space-2);
+}
+
+.face {
+  flex: none;
+}
+
+.line {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fs-color-quote);
+}
+
+/* 24 px rather than the mockup's 18 px: blackout red is large-text-only on the ground (palette.ts). */
+.signature {
+  margin-top: 6px;
+  font-family: var(--fs-font-poster);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--fs-color-red);
+}

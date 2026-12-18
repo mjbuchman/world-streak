@@ -15,18 +15,25 @@ test("home page uses the v4 poster tokens and fonts", async ({ page }) => {
   await page.goto("/");
   const look = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
+    // A probe in the display face (big stats), since the page's first panels may still be loading.
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.fontFamily = "var(--fs-font-display)";
+    const displayFont = getComputedStyle(probe).fontFamily;
+    probe.remove();
     return {
       cream: root.getPropertyValue("--fs-color-cream").trim(),
       red: root.getPropertyValue("--fs-color-red").trim(),
       bodyFont: getComputedStyle(document.body).fontFamily,
-      // Today's games is the first h2 (the h1 is the hero's poster type).
-      headingFont: getComputedStyle(document.querySelector("h2")!).fontFamily,
+      // The hero's h1, now the page's first heading (T314), is poster type.
+      posterFont: getComputedStyle(document.querySelector("h1")!).fontFamily,
+      headingFont: displayFont,
       background: getComputedStyle(document.body).backgroundImage,
     };
   });
   expect(look.cream.toLowerCase()).toBe("#ede6d6");
   expect(look.red.toLowerCase()).toBe("#e5322b");
   expect(look.bodyFont).toMatch(/Work Sans/i);
+  expect(look.posterFont).toMatch(/Alfa Slab One/i);
   expect(look.headingFont).toMatch(/Big Shoulders/i);
   // The grain and the vignette (T308).
   expect(look.background).toMatch(/radial-gradient.*radial-gradient/);

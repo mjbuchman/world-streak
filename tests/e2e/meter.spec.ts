@@ -41,18 +41,33 @@ test("the home page shows the live meter, or the hidden message in the final hou
   expect((await timer.boundingBox())!.y).toBeLessThan((await meter.boundingBox())!.y);
 });
 
-test.describe("on a 390 x 844 phone", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+test.describe("on a 360 x 780 phone", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
 
-  test("the meter comes first and the Play button is visible without scrolling", async ({ page }) => {
+  test("Report for duty is within two screens, after the meter, with no horizontal scroll (T314)", async ({ page }) => {
     await page.goto("/");
     // Wait for the reading, so the check runs against the meter's full height.
     await expect(page.getByRole("meter", { name: "Today's pass rate" })).toBeVisible();
-    const card = page.getByRole("region", { name: "Today's three games" });
-    await expect(card.getByRole("link", { name: "Play", exact: true })).toBeInViewport({ ratio: 1 });
-    const meterBox = await page.getByRole("region", { name: "Today's meter" }).boundingBox();
-    const cardBox = await card.boundingBox();
-    expect(meterBox!.y).toBeLessThan(cardBox!.y);
+    const card = page.getByRole("region", { name: "Tonight's orders" });
+    const button = (await card.getByRole("link", { name: "Report for duty" }).boundingBox())!;
+    expect(button.y + button.height, "the button's bottom edge").toBeLessThanOrEqual(2 * 780);
+    const meterBox = (await page.getByRole("region", { name: "Today's meter" }).boundingBox())!;
+    expect(meterBox.y).toBeLessThan(button.y);
+    const width = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(width[0], "no horizontal scroll").toBeLessThanOrEqual(width[1]);
+  });
+});
+
+test.describe("on a 1280 x 720 screen", () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  test("the home page is a centred column at most 480 px wide, with the grain on both sides (T314)", async ({ page }) => {
+    await page.goto("/");
+    const main = (await page.getByRole("main").boundingBox())!;
+    expect(main.width).toBeLessThanOrEqual(480);
+    expect(Math.abs(main.x - (1280 - main.x - main.width)), "equal margins").toBeLessThanOrEqual(1);
+    const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+    expect(ground, "the grain covers the whole page behind the column").toContain("radial-gradient");
   });
 });
 
