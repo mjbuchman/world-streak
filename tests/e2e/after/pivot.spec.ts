@@ -77,13 +77,11 @@ async function expectPublicPage(page: Page) {
   await expectNoContestWords(page);
 }
 
-/** With today's games scrolled to the top of the screen, the Vault panel starts on screen too. */
-async function expectVaultPanelBelowLineup(page: Page) {
-  const lineup = page.getByRole("region", { name: "Today's three games" });
-  await lineup.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
-  const panel = (await page.getByRole("region", { name: "The Vault" }).boundingBox())!;
-  expect(panel.y, "the Vault panel's top edge on screen").toBeLessThan(page.viewportSize()!.height);
+/** The Vault panel sits under the hero, so it starts on the first screen (T314). */
+async function expectVaultPanelOnFirstScreen(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
+  const panel = (await page.getByRole("region", { name: "The Vault" }).boundingBox())!;
+  expect(panel.y, "the Vault panel's top edge on the first screen").toBeLessThan(page.viewportSize()!.height);
 }
 
 test("a visitor with no account plays the day on a phone, and a closed survived day shows in the Vault (T305)", async ({ page }) => {
@@ -96,7 +94,7 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   await gotoReady(page, "/");
   await expect(page.getByRole("region", { name: "The Vault" }).getByRole("link", { name: "How the Vault works" })).toBeVisible();
   await expectPublicPage(page);
-  await expectVaultPanelBelowLineup(page);
+  await expectVaultPanelOnFirstScreen(page);
 
   await gotoReady(page, "/play");
   await expect(heading(page, "Game 1 of 3: Swift Sum")).toBeVisible();

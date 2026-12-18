@@ -1,55 +1,96 @@
-.eyebrow {
-  font-size: var(--fs-text-label);
+/* Tonight's orders (T314): a label, numbered rows with dividers, then the red button. */
+.orders {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Set in capitals by the stylesheet; the heading text stays as written. */
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--fs-color-label);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--fs-color-border);
+}
+
+.pitch {
+  margin-top: var(--space-2);
+  font-size: var(--fs-text-small);
+  color: var(--fs-color-text-muted);
+}
+
+.games {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 14px;
+  counter-reset: order;
+}
+
+/*
+ * The numeral is 24 px rather than the mockup's 20 px: blackout red is large-text-only on the
+ * ground (palette.ts), so it needs the large-text size.
+ */
+.game {
+  counter-increment: order;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--fs-color-border-soft);
+}
+
+.game::before {
+  content: counter(order);
+  width: 22px;
+  font-family: var(--fs-font-poster);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--fs-color-red);
+}
+
+.name {
+  font-weight: 500;
+  font-size: 17px;
+}
+
+.status {
+  margin-left: auto;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fs-color-text-muted);
 }
 
-.title {
-  font-family: var(--fs-font-display);
-  font-weight: 800;
-  font-size: var(--fs-text-title);
-  line-height: 1.05;
-}
-
-/* One compact line per game, so Play stays on a phone's first screen (T160). */
-.games {
-  list-style: decimal inside;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-1);
-}
-
-.game {
-  font-weight: 700;
-}
-
-.status {
-  float: right;
-  font-weight: 400;
-  color: var(--fs-color-text-muted);
-}
-
 .game[data-status="won"] .status {
-  color: var(--fs-color-mint);
+  color: var(--fs-color-cream);
 }
 
-.practice {
-  align-self: center;
+.game[data-status="lost"] .status {
+  color: var(--fs-color-red-light);
+}
+
+.practiceLinks {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.practice,
+.practiceAll {
   min-height: 48px;
   display: inline-flex;
   align-items: center;
+  font-size: var(--fs-text-small);
+}
+
+.practice {
   font-weight: 700;
 }
 
 /* Quieter than "Practice first": for when you want a different game. */
 .practiceAll {
-  align-self: center;
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--fs-text-small);
   color: var(--fs-color-text-muted);
 }

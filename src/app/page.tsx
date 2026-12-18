@@ -1,18 +1,17 @@
 import { cookies } from "next/headers";
 import { isChallengeType } from "@/challenges/registry";
 import { AdSlot } from "@/components/AdSlot";
+import { CynicSignOff } from "@/components/home/CynicSignOff";
 import { Hero } from "@/components/home/Hero";
 import { Meter } from "@/components/Meter";
 import { TodaysGames, type HomeGame } from "@/components/TodaysGames";
 import { VaultPanel } from "@/components/VaultPanel";
 import { WorldStreak } from "@/components/WorldStreak";
 import { PageShell } from "@/components/ui/PageShell";
-import { CYNIC_LINES } from "@/config/cynic";
 import { DEFAULT_CHALLENGE, todaysDay, todaysLineup, type GameStatus } from "@/lib/attempts/today";
 import { readPlayerId } from "@/lib/player";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import styles from "./page.module.css";
 
 type Db = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
@@ -41,9 +40,9 @@ async function homeGames(db: Db, playerId: string | null, now: Date): Promise<Ho
 }
 
 /**
- * Home: the live meter (T104), today's games, Cynic's red banner with the page's h1 (T311), the
- * Vault and the world streak. The countdown is in the header bar (T310). The prize panel
- * (PrizeCycle) is hidden since the sweepstakes was dropped (T281).
+ * Home, the poster (T314): Cynic's red banner with the page's h1, the Vault, the live meter, the
+ * world streak, tonight's orders and Cynic's sign-off. The countdown is in the header bar (T310).
+ * The prize panel (PrizeCycle) is hidden since the sweepstakes was dropped (T281).
  */
 export default async function Home() {
   // Outside the try: reading the request cookies is how Next.js learns the page is dynamic.
@@ -57,15 +56,13 @@ export default async function Home() {
     console.error(error);
   }
   return (
-    <PageShell>
-      <Meter />
-      <TodaysGames games={games} />
-      {/* Under the games, so the Play button stays above the fold on a phone. */}
-      <p className={styles.cynic}>{CYNIC_LINES.firstVisit}</p>
-      <VaultPanel />
-      {/* Here until the poster order (T314) brings the hero, the Vault and the meter above the games. */}
+    <PageShell narrow>
       <Hero />
+      <VaultPanel />
+      <Meter />
       <WorldStreak />
+      <TodaysGames games={games} />
+      <CynicSignOff />
       <AdSlot name="home" />
     </PageShell>
   );

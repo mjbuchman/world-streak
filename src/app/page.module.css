@@ -1,6 +1,0 @@
-/* Cynic speaks quietly: muted italic, no quote marks or portrait. */
-.cynic {
-  color: var(--fs-color-text-muted);
-  font-style: italic;
-  text-align: center;
-}

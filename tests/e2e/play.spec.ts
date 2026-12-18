@@ -7,15 +7,14 @@ import { playTaps, skipCountdown, tapsForAMiss } from "./support/tower";
 import { adminClient } from "./support/supabase";
 import { CYNIC_LINES } from "../../src/config/cynic";
 
-test("the home page lists today's three games and offers Play", async ({ page }) => {
+test("the home page lists tonight's orders and offers Report for duty", async ({ page }) => {
   await gotoReady(page, "/");
-  const card = page.getByRole("region", { name: "Today's three games" });
-  await expect(card.getByText("Your part today")).toBeVisible();
+  const card = page.getByRole("region", { name: "Tonight's orders" });
   const games = card.getByRole("listitem");
   await expect(games).toHaveCount(3);
   for (const game of await games.all()) await expect(game).toHaveText(/^.+To play$/);
   await expect(games.first()).toHaveText("Teetering TowerTo play");
-  await card.getByRole("link", { name: "Play", exact: true }).click();
+  await card.getByRole("link", { name: "Report for duty" }).click();
   await expect(page).toHaveURL("/play");
 });
 
@@ -82,7 +81,7 @@ test("a visitor with no account plays the day's three games to a result and sees
   // The home page shows the same player's three games and the Vault panel.
   await gotoReady(page, "/");
   await expect(page.getByRole("region", { name: "The Vault" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Today's three games" }).getByRole("listitem")).toHaveText([/Lost$/, /Lost$/, /Lost$/]);
+  await expect(page.getByRole("region", { name: "Tonight's orders" }).getByRole("listitem")).toHaveText([/Lost$/, /Lost$/, /Lost$/]);
 });
 
 test("a player loses game 1 on purpose, sees the server's result, and after a reload is offered game 2", async ({ page }) => {

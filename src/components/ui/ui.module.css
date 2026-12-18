@@ -54,6 +54,28 @@
   color: var(--fs-color-text);
 }
 
+/* The poster's "Report for duty" slab: square, full width, near-black on red, in a red haze. */
+.duty {
+  width: 100%;
+  border-radius: 0;
+  background: var(--fs-color-red);
+  color: var(--fs-color-on-red);
+  font-family: var(--fs-font-poster);
+  font-size: 20px;
+  font-weight: 400;
+  text-transform: uppercase;
+  box-shadow: var(--fs-shadow-action);
+}
+
+.duty:hover:not(:disabled, [aria-disabled="true"]) {
+  filter: brightness(1.08);
+  color: var(--fs-color-on-red);
+}
+
+.duty:focus-visible {
+  box-shadow: var(--fs-focus-ring), var(--fs-shadow-action);
+}
+
 .button:disabled:not([aria-busy]) {
   opacity: 0.45;
   box-shadow: none;
@@ -198,6 +220,10 @@
   flex-direction: column;
   gap: var(--space-6);
   animation: enter var(--fs-duration-slow) var(--fs-ease-out);
+}
+
+.narrow {
+  max-width: 480px;
 }
 
 .shellHeader {

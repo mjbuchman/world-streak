@@ -189,7 +189,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T312 Meter panel (THE WORLD IS PASSING)
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T308
 - Acceptance criteria:
   - [ ] `Meter` is restyled as the poster panel from the notes (label, big Big Shoulders pass rate, "N points above the line. For now." with N in red bold; "N points below the line." variant; thick bar with red hatched zone from 0 to the threshold, cream gradient fill to the current rate, 10% ticks, white glowing current-rate marker, red glowing threshold line; scale labels `0`, `<threshold>% · THE LINE`, `100`). The half-circle gauge SVG is removed. All of the existing data logic (polling, loading, error, no-data, `standing()`, singular "1 point") is unchanged.
@@ -201,7 +201,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T313 Streak panel
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T308
 - Acceptance criteria:
   - [ ] `StreakPanel` is restyled as in the notes: big streak count with NIGHTS (singular NIGHT for 1 via the existing `streakUnit`), label THE WORLD STREAK, the pip row, "Tonight makes **N+1**. Or zero."
@@ -213,7 +213,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T314 Home page assembly: orders, sign-off and layout
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T310, T311, T312, T313
 - Acceptance criteria:
   - [ ] `TodaysGames` renders TONIGHT'S ORDERS: label, numbered rows (red Alfa Slab numeral, game name, small status word for won, lost or to-play), dividers, and the red glowing "Report for duty" button (a `LinkButton` variant, Alfa Slab 20px uppercase, near-black text on red, `box-shadow` glow). The button still links to `/play` and keeps the existing all-played behaviour and label. Existing `TodaysGames` tests pass with text updates only (list them in the PR).

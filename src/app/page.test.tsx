@@ -33,7 +33,7 @@ const game = (position: number, status: string, score?: number) => ({
 
 /** Each listed game's name and status, in order. */
 const listed = () =>
-  within(screen.getByRole("region", { name: "Today's three games" }))
+  within(screen.getByRole("region", { name: "Tonight's orders" }))
     .getAllByRole("listitem")
     .map((item) => item.textContent);
 
@@ -56,19 +56,18 @@ describe("Home", () => {
     expect(screen.queryByRole("timer")).toBeNull();
   });
 
-  it("greets the visitor in Cynic's voice and explains the game in one sentence (T283)", async () => {
-    const { container } = render(await Home());
-    // Under today's games, so the Play button stays above the fold on a phone.
-    const greeting = screen.getByText(CYNIC_LINES.firstVisit);
-    const games = container.querySelector('[aria-labelledby="todays-games"]');
-    expect(games?.compareDocumentPosition(greeting)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  it("explains the game in one sentence and signs off in Cynic's voice after the orders (T283, T314)", async () => {
+    render(await Home());
+    const signOff = screen.getByRole("region", { name: "A word from Cynic" });
+    expect(within(signOff).getByText(CYNIC_LINES.firstVisit)).toBeTruthy();
     expect(screen.getByText(GAME_PITCH)).toBeTruthy();
   });
 
-  it("puts the meter first, then today's games, the Vault (T288) and the world streak, with no prize panel (T281)", async () => {
-    render(await Home());
-    const order = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.textContent);
-    expect(order).toEqual(["Today's meter", expect.stringContaining("Today's three games"), "The Vault", "World streak"]);
+  it("stacks the poster: hero, Vault, meter, streak, orders, sign-off, with no prize panel (T281, T314)", async () => {
+    const { container } = render(await Home());
+    expect(container.querySelector("main")?.firstElementChild?.querySelector("h1")).toBeTruthy();
+    const order = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.querySelector("h2")?.textContent);
+    expect(order).toEqual(["The Vault", "Today's meter", "World streak", "Tonight's orders", "A word from Cynic"]);
   });
 
   it("lists today's three games in order, all to play, for a visitor with no player cookie", async () => {
