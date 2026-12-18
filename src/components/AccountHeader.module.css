@@ -1,11 +1,15 @@
-/* Top bar on the teal ground: the wordmark, and the account on the right. */
+/* The slim top bar (T310): a hairline under it across the page, its content in the page's column. */
+.header {
+  border-bottom: 1px solid var(--fs-color-border-header);
+}
+
 .bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   max-width: 960px;
-  min-height: 72px;
+  min-height: 52px;
   margin: 0 auto;
   padding: 0 var(--space-4);
 }
@@ -15,19 +19,23 @@
  * mid-run loses the day's attempt, so no link sits one stray tap away. It keeps its space, so
  * the board does not jump, and returns with the result. See DECISIONS (T81).
  */
-:global(body):has([data-game-running]) .bar {
+:global(body):has([data-game-running]) .header {
   visibility: hidden;
 }
 
+/* The wordmark: grey Big Shoulders capitals after the red keyhole, on one line. */
 .name {
   display: inline-flex;
   align-items: center;
+  gap: 9px;
   min-height: 48px;
   font-family: var(--fs-font-display);
   font-weight: 800;
   font-size: 18px;
-  letter-spacing: 0.02em;
-  color: var(--fs-color-text);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fs-color-text-muted);
   text-decoration: none;
   border-radius: var(--fs-radius-cell);
 }
@@ -36,8 +44,11 @@
   color: var(--fs-color-text);
 }
 
-.accent {
-  color: var(--fs-color-mint);
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .account {
@@ -95,7 +106,7 @@
   border: none;
   border-radius: var(--fs-radius-pill);
   background: transparent;
-  color: var(--fs-color-mint);
+  color: var(--fs-color-cream);
   font: inherit;
   font-size: var(--fs-text-small);
   font-weight: 700;
@@ -107,5 +118,5 @@
 
 .textButton:hover {
   background: var(--fs-color-surface);
-  color: var(--fs-color-mint-light);
+  color: var(--fs-color-cream-light);
 }

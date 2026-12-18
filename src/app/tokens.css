@@ -79,6 +79,11 @@
   --fs-grain: radial-gradient(rgba(237,230,214,0.04) 1px, transparent 1px);
   --fs-vignette: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(0,0,0,0.7) 100%);
 
+  /* The Vault card's round door (T311): lit from the top left, a rim and a dashed inner ring. */
+  --fs-vault-door: radial-gradient(circle at 40% 35%, #2A2626, #0A0A0A);
+  --fs-vault-rim: #333333;
+  --fs-vault-ring: #3A3A3A;
+
   /* Gradients and shadows */
   --fs-gradient-action: linear-gradient(160deg, var(--fs-color-red-light), var(--fs-color-red));
   --fs-gradient-mint: linear-gradient(160deg, var(--fs-color-cream-light), var(--fs-color-cream-dark));

@@ -35,9 +35,9 @@ test("the home page shows the live meter, or the hidden message in the final hou
   const meter = page.getByRole("region", { name: "Today's meter" });
   const reading = ALWAYS_OPEN ? /% needed|No one has finished yet/ : /% needed|No one has finished yet|The meter is hidden for the final/;
   await expect(meter.getByText(reading).first()).toBeVisible();
-  // The countdown sits in the page header, above the meter (T104).
-  const timer = page.getByRole("main").getByRole("timer");
-  await expect(timer).toHaveText(/^Closes in \d+:\d{2}:\d{2}$/);
+  // The countdown sits in the header bar, above the meter (T104, T310).
+  const timer = page.getByRole("banner").getByRole("timer");
+  await expect(timer).toHaveText(/^Closes in \d{2}:\d{2}:\d{2}$/);
   expect((await timer.boundingBox())!.y).toBeLessThan((await meter.boundingBox())!.y);
 });
 

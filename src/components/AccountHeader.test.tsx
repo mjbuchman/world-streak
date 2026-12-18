@@ -16,17 +16,26 @@ vi.mock("@/config/accounts", () => ({
 vi.mock("./AccountStatus", () => ({
   AccountStatus: ({ signInLink }: { signInLink?: boolean }) => <span data-testid="account" data-sign-in-link={String(signInLink)} />,
 }));
+vi.mock("./HomeCountdown", () => ({ HomeCountdown: () => <p data-testid="countdown" /> }));
 
 import { AccountHeader } from "./AccountHeader";
 
 describe("AccountHeader", () => {
-  it("links the game name home, as a wordmark with the last word picked out", () => {
+  it("is a named banner whose wordmark, after the red keyhole, links home (T310)", () => {
     const html = renderToStaticMarkup(<AccountHeader />);
-    const home = /<a ([^>]*)>/.exec(html)![1];
-    expect(home).toContain('href="/"');
-    expect(home).toContain('aria-label="Cynic&#x27;s World Streak"');
-    // The possessive keeps its space; the rest runs together, as in the v2 wordmark.
-    expect(html).toMatch(/cynic&#x27;s world<span class="[^"]*">streak<\/span>/);
+    expect(html).toMatch(/^<header [^>]*aria-label="Cynic&#x27;s World Streak"/);
+    const home = /<a ([^>]*)>(.*?)<\/a>/.exec(html)!;
+    expect(home[1]).toContain('href="/"');
+    // The keyhole is decorative, so the link's name is the game name as written (capitals by CSS).
+    const keyhole = /^<svg ([^>]*)>.*<\/svg>Cynic&#x27;s World Streak$/.exec(home[2])!;
+    expect(keyhole[1]).toContain('aria-hidden="true"');
+    expect(keyhole[1]).toContain('fill="var(--fs-color-red)"');
+  });
+
+  it("puts the home page's countdown before the account state on the right", () => {
+    const html = renderToStaticMarkup(<AccountHeader />);
+    expect(html.indexOf('data-testid="countdown"')).toBeGreaterThan(html.indexOf("</a>"));
+    expect(html.indexOf('data-testid="countdown"')).toBeLessThan(html.indexOf('data-testid="account"'));
   });
 
   it("leaves the account state to the browser island", () => {

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { CYNIC_LINES } from "../../src/config/cynic";
-import { GAME_PITCH } from "../../src/config/game";
+import { GAME_NAME, GAME_PITCH } from "../../src/config/game";
 
-test("home page loads with the game name, the one-sentence explanation and Cynic's greeting", async ({ page }) => {
+test("home page loads with the game name, Cynic's dare, the one-sentence explanation and his greeting", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Cynic's World Streak" })).toBeAttached();
+  await expect(page.getByRole("banner", { name: GAME_NAME }).getByRole("link", { name: GAME_NAME })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Humanity will fail. Prove me wrong." })).toBeVisible();
   await expect(page).toHaveTitle("Cynic's World Streak");
   await expect(page.getByText(GAME_PITCH)).toBeVisible();
   await expect(page.getByText(CYNIC_LINES.firstVisit)).toBeVisible();
@@ -18,7 +19,7 @@ test("home page uses the v4 poster tokens and fonts", async ({ page }) => {
       cream: root.getPropertyValue("--fs-color-cream").trim(),
       red: root.getPropertyValue("--fs-color-red").trim(),
       bodyFont: getComputedStyle(document.body).fontFamily,
-      // The h1 is for screen readers only (T104); today's challenge is the first visible heading.
+      // Today's games is the first h2 (the h1 is the hero's poster type).
       headingFont: getComputedStyle(document.querySelector("h2")!).fontFamily,
       background: getComputedStyle(document.body).backgroundImage,
     };
@@ -55,4 +56,18 @@ test.describe("at 360 px wide", () => {
       await page.screenshot({ path: `test-results/v4-360-${name}.png`, fullPage: true });
     });
   }
+
+  test("the header keeps the wordmark and the countdown on one line (T310)", async ({ page }) => {
+    await page.goto("/");
+    const banner = page.getByRole("banner");
+    const wordmark = banner.getByRole("link", { name: GAME_NAME });
+    const timer = banner.getByRole("timer");
+    await expect(timer).toHaveText(/^Closes in \d{2}:\d{2}:\d{2}$/);
+    const [mark, time] = [(await wordmark.boundingBox())!, (await timer.boundingBox())!];
+    // One line each, side by side: no wrapped wordmark, the countdown level with it on the right.
+    expect(mark.height).toBeLessThan(50);
+    expect(time.height).toBeLessThan(30);
+    expect(time.x).toBeGreaterThanOrEqual(mark.x + mark.width);
+    expect(Math.abs(time.y + time.height / 2 - (mark.y + mark.height / 2))).toBeLessThan(4);
+  });
 });

@@ -1,9 +1,3 @@
-/* The countdown sits in the page header, right-aligned above the meter. */
-.top {
-  display: flex;
-  justify-content: flex-end;
-}
-
 /* Cynic speaks quietly: muted italic, no quote marks or portrait. */
 .cynic {
   color: var(--fs-color-text-muted);

@@ -142,7 +142,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T308 UI guidelines v4, tokens, fonts and grain background
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: none
 - Acceptance criteria:
   - [ ] `docs/UI_GUIDELINES.md` gets a version 4 section that supersedes the v3 look: the palette, fonts, grain, header, banner, panel, button and list-numeral rules from the M12 planning notes, and the loosened tone ("not designed for kids; bright, bold colour is fine"). It lists which v2 and v3 rules still apply (CSS Modules, tokens, no Tailwind, back buttons, spinners, no emojis outside the share text, no em dashes in UI text, contrast AA) and marks the v3 gold and terracotta look as replaced.
@@ -155,7 +155,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T309 Keyhole and Cynic face components
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T308
 - Acceptance criteria:
   - [ ] `src/components/brand/Keyhole.tsx` renders the SVG (`viewBox="0 0 26 38"`, circle `cx=13 cy=11 r=9`, path `M8 17 L18 17 L21 37 L5 37 Z`) with props for size, fill colour (default red token) and an optional glow; it is `aria-hidden` and has a component test that checks those geometry values.
@@ -167,7 +167,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T310 Site header bar and countdown
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T309
 - Acceptance criteria:
   - [ ] The site header (`AccountHeader` or its replacement in `layout.tsx`) renders a slim bar with a 1px `#222` bottom border (token), the small red `Keyhole`, and the wordmark `GAME_NAME` in grey Big Shoulders caps; the wordmark links to `/`. The sign-in controls stay hidden while `ACCOUNTS_ENABLED` is off, and the admin-only sign-out still shows for admins. Existing `AccountHeader` tests pass, updated only for markup changes.
@@ -178,7 +178,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T311 Hero banner and Vault card
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T309
 - Acceptance criteria:
   - [ ] A `Hero` component (`src/components/home/Hero.tsx`) renders the red banner with the torn bottom edge `clip-path` from the notes, the faded cream keyhole at the right, "HUMANITY WILL FAIL." in near-black and "PROVE ME WRONG." in cream (Alfa Slab 46px, shrinking with `clamp` below 360 px so neither line wraps mid-word at 320 px), and the subtitle. The text is in the DOM as written (the uppercase is CSS), and the home page's single `h1` is the two headline lines, replacing the visually hidden `h1`. Component test checks the text and the single `h1`.

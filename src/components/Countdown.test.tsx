@@ -20,16 +20,23 @@ describe("Countdown", () => {
     vi.setSystemTime(new Date("2026-11-08T18:00:00Z"));
     render(<Countdown />);
     await advance(0);
-    expect(screen.getByRole("timer").textContent).toBe("Closes in 6:00:00");
+    expect(screen.getByRole("timer").textContent).toBe("Closes in 06:00:00");
     await advance(1_000);
-    expect(screen.getByRole("timer").textContent).toBe("Closes in 5:59:59");
+    expect(screen.getByRole("timer").textContent).toBe("Closes in 05:59:59");
+  });
+
+  it("shows only the time; \"Closes in\" is for screen readers (T310)", async () => {
+    vi.setSystemTime(new Date("2026-11-08T18:00:00Z"));
+    render(<Countdown />);
+    await advance(0);
+    expect(screen.getByText("Closes in").className).toBe("visually-hidden");
   });
 
   it("rolls over to the next day's deadline at midnight UTC", async () => {
     vi.setSystemTime(new Date("2026-11-08T23:59:59Z"));
     render(<Countdown />);
     await advance(0);
-    expect(screen.getByRole("timer").textContent).toBe("Closes in 0:00:01");
+    expect(screen.getByRole("timer").textContent).toBe("Closes in 00:00:01");
     await advance(1_000);
     expect(screen.getByRole("timer").textContent).toBe("Closes in 24:00:00");
   });
@@ -41,10 +48,10 @@ describe("Countdown", () => {
 
 describe("formatCountdown", () => {
   it.each([
-    [0, "0:00:00"],
-    [-5_000, "0:00:00"],
-    [999, "0:00:00"],
-    [61_000, "0:01:01"],
+    [0, "00:00:00"],
+    [-5_000, "00:00:00"],
+    [999, "00:00:00"],
+    [61_000, "00:01:01"],
     [36_000_000, "10:00:00"],
   ])("formats %i ms as %s", (ms, text) => {
     expect(formatCountdown(ms)).toBe(text);

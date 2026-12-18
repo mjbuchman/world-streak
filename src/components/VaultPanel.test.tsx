@@ -46,7 +46,7 @@ describe("VaultPanel (T288)", () => {
     expect(fetchSpy).toHaveBeenCalledWith("/api/vault");
     expect(panel().textContent).toContain("Cycle 1");
     expect(screen.getByText("$6")).toBeTruthy();
-    expect(screen.getByText("Tonight, if the world survives: $2")).toBeTruthy();
+    expect(screen.getByText("+$2 tonight, if you survive.")).toBeTruthy();
     expect(screen.getByText("7 more days until Cynic pays $3")).toBeTruthy();
     expect(screen.getByText(CYNIC_LINES.stake)).toBeTruthy();
     expect(screen.getByRole("link", { name: "How the Vault works" }).getAttribute("href")).toBe("/vault");
@@ -58,7 +58,7 @@ describe("VaultPanel (T288)", () => {
     await flush();
     expect(screen.getByText("$0")).toBeTruthy();
     expect(screen.getByText("Nothing in the Vault yet this cycle.")).toBeTruthy();
-    expect(screen.getByText("Tonight, if the world survives: $2")).toBeTruthy();
+    expect(screen.getByText("+$2 tonight, if you survive.")).toBeTruthy();
   });
 
   it("at the top step, says the top rate instead of a next step", async () => {
@@ -66,7 +66,7 @@ describe("VaultPanel (T288)", () => {
     render(<VaultPanel />);
     await flush();
     expect(screen.getByText("$150")).toBeTruthy();
-    expect(screen.getByText("Tonight, if the world survives: $5")).toBeTruthy();
+    expect(screen.getByText("+$5 tonight, if you survive.")).toBeTruthy();
     expect(screen.getByText("Top rate. Cynic pays $5 for every night the world survives.")).toBeTruthy();
     expect(screen.queryByText(/more days? until/)).toBeNull();
   });
@@ -76,7 +76,17 @@ describe("VaultPanel (T288)", () => {
     render(<VaultPanel />);
     await flush();
     expect(screen.getByText("The Vault opens on January 1, 2027. Nothing is deposited before then.")).toBeTruthy();
-    expect(screen.queryByText(/Tonight, if the world survives/)).toBeNull();
+    expect(screen.queryByText(/tonight, if you survive/)).toBeNull();
+  });
+
+  it("draws the vault door with a glowing keyhole in every state, the loading and failed ones too (T311)", async () => {
+    fetchSpy.mockImplementationOnce(async () => json({ error: "unavailable" }, 503));
+    const { container } = render(<VaultPanel />);
+    const door = () => container.querySelector("section > div > svg[aria-hidden='true']");
+    expect(door()).toBeTruthy();
+    await flush();
+    expect(screen.getByText("The Vault is unavailable right now.")).toBeTruthy();
+    expect(door()?.getAttribute("class")).toMatch(/glow/);
   });
 
   it("shows a spinner while loading", () => {

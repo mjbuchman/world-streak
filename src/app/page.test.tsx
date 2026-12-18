@@ -49,12 +49,11 @@ afterEach(() => {
 });
 
 describe("Home", () => {
-  it("has the game name as its heading and the countdown in its header, before the meter", async () => {
+  it("has Cynic's dare as its one h1, and leaves the countdown to the header bar (T310, T311)", async () => {
     const { container } = render(await Home());
-    expect(screen.getByRole("heading", { level: 1, name: "Cynic's World Streak" })).toBeTruthy();
-    const header = container.querySelector("main > header");
-    expect(header?.querySelector('[role="timer"]')).toBeTruthy();
-    expect(header?.nextElementSibling?.getAttribute("aria-label")).toBe("Today's meter");
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Humanity will fail. Prove me wrong."]);
+    expect(container.querySelector("main > header")).toBeNull();
+    expect(screen.queryByRole("timer")).toBeNull();
   });
 
   it("greets the visitor in Cynic's voice and explains the game in one sentence (T283)", async () => {
