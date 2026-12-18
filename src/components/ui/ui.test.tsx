@@ -45,7 +45,7 @@ describe("the v4 poster look (T315)", () => {
   });
 
   it("gives panels the dark border and translucent fill, and page titles poster type", () => {
-    expect(rule(".surface")).toContain("border: 1px solid var(--fs-color-border)");
+    expect(rule(".surface")).toContain("inset 0 0 0 1px var(--fs-color-border)");
     expect(rule(".surface")).toContain("background: var(--fs-color-panel)");
     expect(rule(".shellTitle")).toContain("var(--fs-font-poster)");
   });
