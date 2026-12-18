@@ -1,0 +1,31 @@
+/* A legal page reads like a letter: one column about 65 characters wide, poster headings, dividers. */
+.legal {
+  max-width: 65ch;
+}
+
+.legal p {
+  margin: 0 0 var(--space-3);
+  line-height: 1.6;
+  color: var(--fs-color-text);
+}
+
+/* The draft banner stands out with a red rule (text stays in the text colour). */
+.draft {
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--fs-color-red);
+  font-weight: 700;
+}
+
+.section {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--fs-color-border-soft);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--fs-font-poster);
+  font-weight: 400;
+  font-size: var(--fs-text-title);
+  color: var(--fs-color-cream);
+}

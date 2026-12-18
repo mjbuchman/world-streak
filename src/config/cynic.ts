@@ -22,6 +22,10 @@ export const CYNIC_LINES = {
   playerPassed: "You passed. One of you had to.",
   /** Under a player's failed day. */
   playerFailed: "Two losses. The world will have to manage without you today.",
+  /** On a page that does not exist (T319). */
+  notFound: "Nothing here. You went looking anyway, which tells me everything.",
+  /** When a page fails to load (T319). */
+  pageError: "Something broke, and for once it wasn't the streak. Try again.",
 } as const;
 
 /** The home page's red banner (T311): the two headline lines, the page's h1, and the line under them. */

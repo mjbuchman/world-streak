@@ -249,7 +249,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T317 Practice hub and game colours
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T315
 - Acceptance criteria:
   - [ ] `/practice`, `PracticeShell` and each practice page (stacking, inner-clock, flash-count, fair-split, echo-path, ink) use v4 styling: poster headings, numbered game list like the orders list, red primary buttons.
@@ -272,7 +272,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T319 Legal, error and not-found pages, admin tokens check
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T315
 - Acceptance criteria:
   - [ ] `/privacy`, `/terms`, `LegalContent` and `SiteFooter` use v4 styling: Work Sans body, poster headings, readable line length (max about 65 characters), cream on dark with AA contrast.

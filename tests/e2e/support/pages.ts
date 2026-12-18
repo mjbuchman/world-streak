@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { AUTH_COOKIE } from "./session";
 
 export const E2E_PASSWORD = "e2e-password-123";
@@ -50,6 +50,17 @@ export async function signInAsAdmin(page: Page): Promise<void> {
   await page.getByLabel("Password").fill(ADMIN.password);
   await submitAndWait(page, page.getByRole("main").getByRole("button", { name: "Sign in" }));
   await page.waitForURL((url) => url.pathname === "/admin");
+}
+
+/** Opens `path` and checks that its main content shows and nothing scrolls sideways (T319). */
+export async function expectMainFitsWidth(page: Page, path: string): Promise<void> {
+  await gotoReady(page, path);
+  await expect(page.getByRole("main"), `main content on ${path}`).toBeVisible();
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth, `no horizontal scroll on ${path}`).toBeLessThanOrEqual(clientWidth);
 }
 
 /** True when the browser holds a Supabase session cookie. */

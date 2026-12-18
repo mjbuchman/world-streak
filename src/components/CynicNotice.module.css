@@ -1,0 +1,38 @@
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-12) 0;
+}
+
+/* Blackout red at headline size (large text only on the ground, palette.ts). */
+.headline {
+  margin: 0;
+  font-family: var(--fs-font-poster);
+  font-weight: 400;
+  font-size: var(--fs-text-headline);
+  line-height: 1.1;
+  color: var(--fs-color-red);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--fs-text-body);
+  line-height: 1.5;
+  color: var(--fs-color-quote);
+}
+
+.signature {
+  margin: 0;
+  font-family: var(--fs-font-poster);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--fs-color-red);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
