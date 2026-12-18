@@ -12,39 +12,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Please confirm: accounts, prize and rules are hidden, not deleted (M11; blocks nothing)
-- What is needed: confirm that sign-up, profiles, the prize, draw, entries and `/rules` stay in the code and database, switched off (`ACCOUNTS_ENABLED` in `src/config/accounts.ts`, the prize switch from T301), unlinked and `noindex`, rather than removed.
-- Where to put it: reply in chat.
-- Why: the M11 plan chose hiding so they can come back; removing them later is a separate cleanup.
-- Agent's recommendation: keep them hidden until the Vault has run a full cycle.
-
-### Add the player secrets to .env.example (M11, T293, T294; blocks nothing)
-- What is needed: if your pending `.env.example` edit does not have them yet, add:
-  `# Signs the anonymous player cookie (T293). Production: a long random string. Unset locally uses a fixed development value.`
-  `PLAYER_COOKIE_SECRET=`
-  `# Salts the per-day IP hashes (T294). Production: another long random string.`
-  `IP_HASH_SALT=`
-- Where to put it: `.env.example` (agents cannot edit it).
-- Why: every variable the app reads should be listed there; `docs/DEPLOYMENT.md` §5 already lists both.
-- Agent's recommendation: add them with the other pending lines.
-
-### Confirm: pages read the player cookie directly (M11-f, T296)
-- What is needed: a yes, or a change. See docs/DECISIONS.md "Play without sign-in: how pages find the player": pages check the signed cookie on the server instead of calling a route handler; no cookie shows a fresh day with Cynic's new line "A fresh face. Three games, and I doubt you'll win two."
-- Where to put it: reply in chat.
-- Why: T296 suggested a route handler; this gives the same result with one fewer request.
-- Agent's recommendation: keep it.
-
-### Please confirm: per-IP limit of 20 players a day (T294; blocks nothing)
-- What is needed: confirm 20 distinct players per IP per game day, or give another number (also editable in `/admin/settings`).
-- Where to put it: reply in chat.
-- Why: DESIGN.md gives no number; see docs/DECISIONS.md "Anonymous players".
-- Agent's recommendation: keep 20.
-
-### Please confirm: Vault admin rules (T290, T291; blocks nothing)
-- What is needed: confirm or change the choices in docs/DECISIONS.md "Vault admin" (free-text charity editable until the donation; a donation recorded once, after the cycle ends, with an https receipt; ladder edits logged in `vault_ladder_changes`).
-- Where to put it: reply in chat.
-- Why: DESIGN.md leaves the charity list and vote timing open.
-- Agent's recommendation: keep them.
+### Please update DESIGN.md: tone and look (M12; blocks nothing)
+- What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
+- Where to put it: `docs/DESIGN.md` (agents never edit it).
+- Why: you approved the D5M blackout-red poster design on Dec 18 and loosened the tone rule; the M12 plan follows it.
+- Agent's recommendation: use the wording above.
 
 ### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
 - What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
@@ -135,6 +107,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
 - **Fresh streak each cycle** (Dec 16, 2026): confirmed by the owner (T286).
 - **Flagged and over-limit days do not count** (Dec 16, 2026): confirmed by the owner; over-limit is soft, play allowed but not counted (T298).
 - **Turnstile keys** (Dec 16, 2026): set up in production by the owner; Cloudflare check working. Since T297 the same keys guard the day's first scored game (setup in `docs/DEPLOYMENT.md` §5a).
