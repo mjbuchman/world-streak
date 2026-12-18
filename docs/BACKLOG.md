@@ -272,7 +272,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T319 Legal, error and not-found pages, admin tokens check
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T315
 - Acceptance criteria:
   - [ ] `/privacy`, `/terms`, `LegalContent` and `SiteFooter` use v4 styling: Work Sans body, poster headings, readable line length (max about 65 characters), cream on dark with AA contrast.
@@ -284,7 +284,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T320 Share card in the new look
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T315
 - Acceptance criteria:
   - [ ] First check `src/components/ShareCard.tsx`, its module CSS and any share-image route under `src/app`. If the card is a styled on-screen block, it takes the v4 look (dark panel, red accent, Alfa Slab heading, tonight's Vault stake, spoiler-free emoji line unchanged). If any generated image exists (an `opengraph-image` or `ImageResponse` route), it is restyled to the same palette with fonts that do not need a network fetch at request time; if none exists, say so in the PR and add nothing.
