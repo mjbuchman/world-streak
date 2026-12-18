@@ -35,7 +35,7 @@
 }
 
 .input option {
-  background: var(--fs-color-ground-deep);
+  background: var(--fs-color-ground);
   color: var(--fs-color-text);
 }
 
@@ -44,9 +44,9 @@
 }
 
 .input:focus-visible {
-  border-color: var(--fs-color-mint);
+  border-color: var(--fs-color-cream);
   background: var(--fs-color-surface-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-color-mint) 30%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-color-cream) 30%, transparent);
   outline: none;
 }
 
@@ -77,5 +77,5 @@
 .checkbox {
   width: 22px;
   height: 22px;
-  accent-color: var(--fs-color-mint);
+  accent-color: var(--fs-color-cream);
 }

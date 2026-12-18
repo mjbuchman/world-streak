@@ -13,7 +13,7 @@ Version 4 replaces the v3 noir look (gold and terracotta) with the owner-approve
 - **Buttons.** The primary button is red with near-black Alfa Slab caps and a red haze; the secondary button is a cream outline.
 - **Lists.** Numbered rows with red Alfa Slab numerals and `#1E1E1E` dividers.
 - **The keyhole** is the brand mark and Cynic's mouth. One shared component (`src/components/brand/Keyhole.tsx`) draws it everywhere. Cynic's face mark (`CynicFace`) never puts an eye behind the keyhole.
-- **Token names.** The v4 colours have their own tokens (`--fs-color-cream*`, `--fs-color-red*`, ...). The v2 names `--fs-color-mint*` and `--fs-color-tangerine*` remain as aliases of cream and red until each page is restyled; new code uses the v4 names.
+- **Token names.** The v4 colours have their own tokens (`--fs-color-cream*`, `--fs-color-red*`, ...). The v2 aliases (`--fs-color-mint*`, `--fs-color-tangerine*` and the like) were removed in T323; use the v4 names.
 - **Game pieces** keep their own colours (Confusing Colors' inks, board and outline have their own tokens and do not follow the accent).
 - **Still in force from versions 2 and 3:** plain CSS Modules and the one token stylesheet (no hard-coded colours, enforced by a test); contrast at least 4.5:1, or 3:1 for large text only (tested, and the test names the large-text pairs); 48 px touch targets; back buttons on every screen below home; spinners on every button that waits; short motion that respects reduced motion; no emojis outside the share text; no em dashes in UI text; sentence case in body copy; no Tailwind, shadcn or MUI.
 

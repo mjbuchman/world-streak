@@ -72,16 +72,8 @@ describe("poster palette", () => {
     expect(luminance(PALETTE.ground)).toBeLessThan(0.01);
   });
 
-  it("keeps the v2 role names only as aliases of cream and red", () => {
-    const aliases = {
-      "--fs-color-mint": "--fs-color-cream",
-      "--fs-color-mint-light": "--fs-color-cream-light",
-      "--fs-color-mint-dark": "--fs-color-cream-dark",
-      "--fs-color-tangerine": "--fs-color-red",
-      "--fs-color-tangerine-light": "--fs-color-red-light",
-      "--fs-color-on-tangerine": "--fs-color-on-red",
-    };
-    for (const [alias, target] of Object.entries(aliases)) expect(tokensCss).toContain(`${alias}: var(${target});`);
+  it("no longer declares the v2 colour aliases (T323)", () => {
+    expect(tokensCss).not.toMatch(/--fs-color-(mint|tangerine|on-mint|on-tangerine|ground-deep|meter-surface)\b/);
   });
 
   it("names which pairs are large-text pairs: only they may drop to 3:1", () => {
