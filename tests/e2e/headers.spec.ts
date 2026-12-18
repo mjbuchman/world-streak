@@ -33,7 +33,7 @@ test("every page is served with the security headers (T271)", async ({ page }) =
 test("the home, admin sign-in, play and a canvas practice page load with no CSP violation (T271)", async ({ page }) => {
   const violations = await watchCspViolations(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Cynic's World Streak" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Humanity will fail. Prove me wrong." })).toBeVisible();
   await page.goto("/admin/signin");
   await expect(page.getByRole("button", { name: /google/i })).toBeVisible();
   await page.goto("/play");

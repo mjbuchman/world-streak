@@ -15,7 +15,7 @@ for (const path of ACCOUNT_PAGES) {
   test(`${path} lands on the home page (T300)`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Cynic's World Streak" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Humanity will fail. Prove me wrong." })).toBeVisible();
   });
 }
 

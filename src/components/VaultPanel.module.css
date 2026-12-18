@@ -1,43 +1,82 @@
-/* The Vault panel (T288): the total in brass display type, the stake and the step under it. */
-.eyebrow {
+/* The vault-door card (T311): the door on the left, the total in poster type beside it. */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-color-panel);
+}
+
+.door {
+  flex: none;
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--fs-vault-door);
+  box-shadow: inset 0 0 0 2px var(--fs-vault-rim);
+}
+
+.ring {
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed var(--fs-vault-ring);
+  border-radius: 50%;
+}
+
+.facts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.facts p {
   margin: 0;
-  font-size: var(--fs-text-label);
+}
+
+.eyebrow {
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--fs-color-text-muted);
+  color: var(--fs-color-label);
 }
 
 .total {
-  margin: 0;
-  font-family: var(--fs-font-display);
-  font-weight: 800;
-  font-size: var(--fs-text-display);
-  line-height: 1;
-  color: var(--fs-color-mint);
+  font-family: var(--fs-font-poster);
+  font-size: 42px;
+  line-height: 1.05;
+  color: var(--fs-color-cream);
   font-variant-numeric: tabular-nums;
 }
 
 .stake {
-  margin: 0;
-  font-weight: 700;
+  font-size: 13px;
+  color: var(--fs-color-text-muted);
 }
 
 .muted {
-  margin: 0;
+  font-size: 13px;
   color: var(--fs-color-text-muted);
 }
 
 /* Cynic's remark: quiet, under the facts, as on the streak panel. */
 .cynic {
-  margin: 0;
-  color: var(--fs-color-text-muted);
+  font-size: 13px;
+  color: var(--fs-color-quote);
   font-style: italic;
 }
 
 .link {
+  align-self: flex-start;
   min-height: 48px;
   display: inline-flex;
   align-items: center;
+  font-size: var(--fs-text-small);
   font-weight: 700;
 }

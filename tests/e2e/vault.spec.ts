@@ -4,7 +4,7 @@ import { adminClient } from "./support/supabase";
 
 // Before Jan 1, 2027 no cycle has started; after it (or while another test moves cycle 1) one
 // has. These checks accept either, since the seeded data depends on today's date.
-const PANEL_READING = /The Vault opens on|Tonight, if the world survives: \$\d/;
+const PANEL_READING = /The Vault opens on|\+\$\d+ tonight, if you survive\./;
 const NO_DONATION = { charity_name: null, donated_on: null, donation_cents: null, receipt_url: null, charity_note: null };
 
 test("the Vault answers anyone with this cycle's Vault, cached publicly (T287)", async ({ request }) => {

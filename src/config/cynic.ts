@@ -23,3 +23,10 @@ export const CYNIC_LINES = {
   /** Under a player's failed day. */
   playerFailed: "Two losses. The world will have to manage without you today.",
 } as const;
+
+/** The home page's red banner (T311): the two headline lines, the page's h1, and the line under them. */
+export const HERO = {
+  fail: "Humanity will fail.",
+  dare: "Prove me wrong.",
+  subtitle: "Every day the world holds its streak, Cynic pays into the Vault.",
+} as const;

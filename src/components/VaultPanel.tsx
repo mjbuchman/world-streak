@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Keyhole } from "@/components/brand/Keyhole";
 import { Spinner } from "@/components/ui/Spinner";
-import { Surface } from "@/components/ui/Surface";
 import { CYNIC_LINES } from "@/config/cynic";
 import { FIRST_CYCLE_START } from "@/config/cycle";
 import { longDayLabel } from "@/lib/dates";
@@ -19,14 +19,21 @@ function stepLine({ stakeCents, nextStep }: VaultBody): string {
   return `${days} until Cynic pays ${dollars(nextStep.amountCents)}`;
 }
 
+/** The vault-door card (T311): the round door with its glowing keyhole, the facts beside it. */
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <Surface as="section" aria-label="The Vault">
-      {children}
-      <Link href="/vault" className={styles.link}>
-        How the Vault works
-      </Link>
-    </Surface>
+    <section aria-label="The Vault" className={styles.card}>
+      <div className={styles.door}>
+        <span className={styles.ring} />
+        <Keyhole size={24} glow />
+      </div>
+      <div className={styles.facts}>
+        {children}
+        <Link href="/vault" className={styles.link}>
+          How the Vault works
+        </Link>
+      </div>
+    </section>
   );
 }
 
@@ -53,7 +60,7 @@ export function VaultPanel() {
       <p className={styles.eyebrow}>The Vault · Cycle {body.cycle.number}</p>
       <p className={styles.total}>{dollars(body.totalCents)}</p>
       {body.totalCents === 0 && <p className={styles.muted}>Nothing in the Vault yet this cycle.</p>}
-      <p className={styles.stake}>Tonight, if the world survives: {dollars(body.stakeCents)}</p>
+      <p className={styles.stake}>+{dollars(body.stakeCents)} tonight, if you survive.</p>
       <p className={styles.muted}>{stepLine(body)}</p>
       <p className={styles.cynic}>{CYNIC_LINES.stake}</p>
       {body.cycle.charityName && <p className={styles.muted}>This cycle&apos;s Vault goes to {body.cycle.charityName}.</p>}

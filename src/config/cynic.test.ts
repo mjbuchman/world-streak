@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CYNIC_LINES } from "./cynic";
+import { CYNIC_LINES, HERO } from "./cynic";
 import { GAME_PITCH } from "./game";
 
 // Emoji and pictographs, the way the share-text test finds them.
@@ -12,7 +12,7 @@ describe("Cynic's lines (T283)", () => {
     );
   });
 
-  it.each(Object.entries(CYNIC_LINES))("%s is short, plain text: no em dash, no emoji, under 140 characters", (_, line) => {
+  it.each([...Object.entries(CYNIC_LINES), ...Object.entries(HERO)])("%s is short, plain text: no em dash, no emoji, under 140 characters", (_, line) => {
     expect(line.trim()).not.toBe("");
     expect(line).not.toContain(String.fromCharCode(0x2014));
     expect(line).not.toMatch(EMOJI);
