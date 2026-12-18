@@ -1,6 +1,6 @@
 # Backlog
 
-Status: Approved (2026-12-16)
+Status: Draft (2026-12-18), M12 awaiting approval
 
 Planning notes for the builder:
 
@@ -20,6 +20,16 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 ## Batches
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
+
+M12 Visual redesign: blackout-red propaganda poster (planned Dec 18, 2026; owner approved the direction after a mockup round; the plan itself awaits approval). UI only, no migrations, so no `db push` is needed. Every batch is light review unless it says otherwise:
+
+- M12-a. Guidelines v4, tokens, fonts, grain, Keyhole and Cynic face components: T308, T309 (light)
+- M12-b. Home page pieces: T310, T311, T312, T313 (light; T312 and T313 touch the meter and streak displays, so run `spec-reviewer` too: full review)
+- M12-c. Home assembly and sign-off: T314 (light)
+- M12-d. Play flow, results, practice and games: T315, T316, T317 (light)
+- M12-e. History, Vault page, legal, error pages, admin tokens, share card: T318, T319, T320 (light)
+- M12-f. End-to-end, 360 px checks and docs: T321, T322 (light)
+- STOP: owner play-test of the new look (home, play, results, practice, vault, history, legal pages) at desktop and phone width.
 
 M11 Cynic pivot (owner approved the pivot 2026-12-15; planned Dec 15; plan approved Dec 16, PR #234). Every batch that adds a migration needs the owner to run `npx supabase db push --remote` before its code merges:
 
@@ -105,6 +115,206 @@ Maintenance after M8: T228 then T229 (light), after the M8 play-test.
 - needs-human: An approved Google AdSense account for the site's domain, its publisher ID (`ca-pub-...`) for `NEXT_PUBLIC_ADSENSE_CLIENT`, ad unit slot IDs if using manual units, and the decision to switch to Vercel Pro before ads go live.
 
 T52 (sign-up abuse protection) moved to M10 (batch M10-c).
+
+## M12 Visual redesign: blackout-red propaganda poster
+
+Goal: the owner opens the site and sees the approved poster look on every player-facing page (home matches `docs/mockups-m12-home.dc.html`), with real Vault, meter and streak data, and plays a full day on a phone with every game readable on the dark grainy background. Behaviour, data and rules do not change.
+
+Planning notes for M12 (written so builders do not need the mockup to understand the look; the mockup is still the reference for exact sizes):
+
+- **UI only.** No migrations, no route-handler or scoring changes, no new environment variables. Components keep their data props; restyle them and change markup only where the new layout needs it. Existing component tests keep passing (update selectors and text only where copy changes, and say so in the PR).
+- **Tone change.** The owner loosens "adult, dry, understated" to "not designed for kids". Bright, bold colour is fine. Agents cannot edit `docs/DESIGN.md`, so nothing here depends on a DESIGN.md change: T322 adds a NEEDS_HUMAN entry proposing the new wording for DESIGN.md "Cynic and the brand" and UI guidelines v4 states the loosened rule itself.
+- **Palette.** Near-black grainy ground `#0C0C0C` (3px dot grain: `radial-gradient(rgba(237,230,214,0.04) 1px, transparent 1px)` at `3px 3px`, plus a vignette `radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(0,0,0,0.7) 100%)`). Cream text `#EDE6D6` (headline cream) and `#D9D2C3` (body). Muted greys `#9A9387` (secondary text) and `#7A746A` (labels); `#5E5850` for scale labels only if it passes the contrast test, otherwise use `#7A746A`. Borders `#222`, `#2A2A2A`, `#1E1E1E`. One loud accent: blackout red `#E5322B`, with a glow token (red at `AA` alpha) and a haze token (red at `40` alpha). **No gold anywhere except Cynic's monocle** (`#FFC800`). The v3 gold ("mint") and terracotta ("tangerine") tokens go away; keep token names only if renaming would exceed the size limit, and then record it in DECISIONS.
+- **Fonts, via `next/font/google` in `src/app/layout.tsx`** (replacing Oswald and Manrope): Alfa Slab One (poster headlines, money like `$42`, list numerals, buttons), Big Shoulders Display 800 and 900 (wordmark, big stats like `78%` and `14`, timer), Work Sans 400, 500 and 700 (body). Expose them as CSS variables.
+- **Header.** Slim dark bar, 1px `#222` bottom border; small red keyhole icon plus "Cynic's World Streak" wordmark in Big Shoulders 800, 18px, letter-spacing 3px, uppercase, grey `#9A9387`; countdown to the deadline on the right in red, Big Shoulders 800, 16px.
+- **Hero banner.** Full-width red block (`#E5322B`) with a torn bottom edge: `clip-path: polygon(0 0, 100% 0, 100% 92%, 94% 96%, 86% 91%, 74% 97%, 62% 93%, 50% 98%, 38% 92%, 26% 97%, 14% 93%, 5% 97%, 0 94%)`. A large cream keyhole at the right edge, 150 px wide, opacity 0.22, partly off-canvas. Text, Alfa Slab One 46px, line-height 0.98, uppercase: "Humanity will fail." in near-black `#121212`, "Prove me wrong." in cream `#EDE6D6`; subtitle Work Sans 14px weight 500, near-black, max width 280px: "Every day the world holds its streak, Cynic pays into the Vault."
+- **Vault card.** Bordered panel (`1px #2A2A2A`, background `rgba(0,0,0,0.35)`). Left, an 88 px round vault door: radial gradient `#2A2626` to `#0A0A0A`, inset 2px `#333` ring, an inner dashed 2px `#3A3A3A` ring inset 9px, and a red keyhole with a red glow in the middle. Right: label THE VAULT (11px, 700, letter-spacing 3px, `#7A746A`), the total in Alfa Slab One 42px cream (`$42`), and "+$3 tonight, if you survive." in 13px `#9A9387` (tonight's stake comes from the real ladder).
+- **Meter panel.** Label THE WORLD IS PASSING. The pass rate in Big Shoulders 900, 74px, cream (`78%`), beside "**N points** above the line. For now." (N in bold red; the variant below the threshold reads "N points below the line." plus a short dry second line, no exclamation marks). Below, a 28 px bar on `#141414` with an inset `#2A2A2A` outline: a red-hatched zone from 0 to the threshold (`repeating-linear-gradient(135deg, haze 0 6px, transparent 6px 12px)`), a cream gradient fill (`#4A4540` to `#EDE6D6`) from 0 to the current rate, 10% tick marks, a white 3px marker with a white glow at the current rate (extends 6px above and below the bar) and a red 3px line with red glow at the threshold (extends 10px). Scale labels: `0`, centred at the threshold "60% · THE LINE" in red (the 60 is the real setting, never hard-coded), and `100`. Values come from the real meter response and settings. The existing rule that hides the live meter in the final `METER_HIDE_HOURS` and when the day is not open stays: the hidden state gets the same panel styling with the existing hidden message.
+- **Streak panel.** Left: the streak count in Big Shoulders 900, 54px, with NIGHTS (10px, letter-spacing 3px) beneath. Right: label THE WORLD STREAK; a row of pips 18 px high with 3 px gaps: past nights `#6E6860`, the latest night `#EDE6D6` with a soft cream glow, and the next night a red dashed 1px outline; then "Tonight makes **N+1**. Or zero." (12px `#9A9387`, N+1 bold cream). **Pip cap rule (judgment call, record in DECISIONS):** show at most 15 pips: the last 14 past nights (or fewer if the streak is shorter), the latest glowing, and the dashed "tonight" pip is part of the 15. For streaks longer than 14, the left-most pip is replaced by a narrow "+" marker (aria-label "N earlier nights") so the row never wraps or scrolls. A streak of 0 shows only the dashed pip and "Tonight makes 1. Or zero." is replaced by a dry line such as "Tonight starts it. Or doesn't." (no em dashes). The row is `aria-hidden`; the number carries the meaning.
+- **Orders.** Label TONIGHT'S ORDERS with a `1px #2A2A2A` underline; each row has a red Alfa Slab One numeral (20px, width 22px), the game name (Work Sans 500, 17px) and a `1px #1E1E1E` divider; played games keep their existing won, lost or to-play status, shown as a small right-aligned word. Below, a full-width red button "Report for duty": Alfa Slab One 20px, uppercase, near-black text `#0C0C0C`, red background, `box-shadow: 0 0 30px haze`. When all games are played, the button label and target keep today's existing behaviour (for example "See your results").
+- **Sign-off.** Cynic's face mark (64 x 54 px, aria-hidden): an oval left eye (13 x 9 px, red, red glow), a round right eye (10 px, red, red glow) wearing a gold monocle ring (18 px, 2px `#FFC800` border) with a dotted gold chain curving outward and down towards the ear (SVG path `M45 16 C49 24 55 30 54 46`, stroke 1.2, dasharray `1.6 1.2`), and the keyhole (14 x 20 px, red glow) as the mouth, below and between the eyes. **Never draw an eye behind the keyhole; the keyhole is Cynic's mouth.** Next to it Cynic's line (Work Sans 15px, `#B5AE9F`; reuse the existing `CYNIC_LINES.firstVisit` copy unless the owner changes it) and a red Alfa Slab signature.
+- **The keyhole** is the brand mark: SVG `viewBox="0 0 26 38"`, `<circle cx="13" cy="11" r="9"/>` plus `<path d="M8 17 L18 17 L21 37 L5 37 Z"/>`. One shared component draws it everywhere; nothing else re-draws it.
+- **Judgment call for the owner (em dash).** The mockup sign-off is "— C." but UI guidelines ban em dashes in UI text. The plan builds the sign-off as a plain "C." with the keyhole-red typographic styling and no dash (recommended: it keeps the rule and a lint-style test simple). If the owner wants the dash, they say so and a one-line change plus an allowed-list entry in the em-dash test does it. Record in DECISIONS and add a "please confirm" entry in NEEDS_HUMAN (T322).
+- **Game colours.** Canvas games and CSS Module game styles must stay readable on `#0C0C0C`. Confusing Colors keeps its four ink colours distinguishable from each other and from the ground; if the loud red accent is too close to the "red" ink, the ink tokens (`--fs-color-ink-*`) stay independent of the accent and are not retuned unless a contrast check forces it (record any change).
+- **Leaderboards (T304) stay on hold.** M12 does not touch it.
+- **Admin pages** get no redesign. They only need to keep working with the new tokens (readable, no broken layout).
+- **Motion and accessibility.** The red glows are static; no new animation is required. `prefers-reduced-motion` handling in `globals.css` stays. Focus ring uses the red accent or cream, whichever passes AA on the ground. Decorative SVG is `aria-hidden`.
+
+### T308 UI guidelines v4, tokens, fonts and grain background
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `docs/UI_GUIDELINES.md` gets a version 4 section that supersedes the v3 look: the palette, fonts, grain, header, banner, panel, button and list-numeral rules from the M12 planning notes, and the loosened tone ("not designed for kids; bright, bold colour is fine"). It lists which v2 and v3 rules still apply (CSS Modules, tokens, no Tailwind, back buttons, spinners, no emojis outside the share text, no em dashes in UI text, contrast AA) and marks the v3 gold and terracotta look as replaced.
+  - [ ] `src/app/tokens.css` defines the v4 tokens (ground, cream, body, grey, label grey, border greys, red, red glow, red haze, monocle gold, display, stat and body font variables) and removes the v3 gold and terracotta tokens, or maps them to v4 values if renaming would exceed the size limit (recorded in DECISIONS). No component CSS hard-codes a colour that has a token.
+  - [ ] `src/app/layout.tsx` loads Alfa Slab One, Big Shoulders Display (weights 800 and 900) and Work Sans (400, 500, 700) with `next/font/google` and no longer loads Oswald or Manrope; `src/app/layout.test.ts` is updated to check the new variables.
+  - [ ] `globals.css` paints the body with the grain and vignette on `#0C0C0C` (not a gradient that scrolls with a fixed attachment on mobile), link colour is cream with a red hover, and the focus ring passes AA on the ground.
+  - [ ] The existing contrast unit test covers the v4 token pairs: cream and body text on ground at least 4.5:1, label grey on ground at least 4.5:1 (use `#9A9387` or lighter if `#7A746A` fails for small text and record it), near-black on red button at least 4.5:1, red on ground at least 3:1 for large or bold text only (the test names which pairs are large-text pairs).
+  - [ ] `npm run verify` passes; pages still render without layout breakage at 360 px (existing Playwright screenshot check still passes).
+- Notes: Light review. This task changes the look of every page by token alone; the page-specific work follows in later tasks. Do not edit `docs/DESIGN.md`. The tone wording change for DESIGN.md is proposed in T322.
+
+### T309 Keyhole and Cynic face components
+- Type: feature
+- Status: todo
+- Depends on: T308
+- Acceptance criteria:
+  - [ ] `src/components/brand/Keyhole.tsx` renders the SVG (`viewBox="0 0 26 38"`, circle `cx=13 cy=11 r=9`, path `M8 17 L18 17 L21 37 L5 37 Z`) with props for size, fill colour (default red token) and an optional glow; it is `aria-hidden` and has a component test that checks those geometry values.
+  - [ ] `src/components/brand/CynicFace.tsx` renders the 64 x 54 face from the notes: an oval left eye, a round right eye with a monocle ring and chain path, and the shared `Keyhole` as the mouth. A test asserts exactly two eye elements, one monocle ring, one chain path, one keyhole, that the keyhole sits below both eyes (no eye element overlaps its bounding box in the layout data or class contract), and that the root is `aria-hidden`.
+  - [ ] The monocle gold token is used only by `CynicFace`; a unit test greps `src/**/*.css` and `*.tsx` and fails if the monocle token appears anywhere else.
+  - [ ] Both components have CSS Module styling using tokens only.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. No page uses them yet except what T310 and T314 add; keep the components small. Accessibility: neither carries text.
+
+### T310 Site header bar and countdown
+- Type: feature
+- Status: todo
+- Depends on: T309
+- Acceptance criteria:
+  - [ ] The site header (`AccountHeader` or its replacement in `layout.tsx`) renders a slim bar with a 1px `#222` bottom border (token), the small red `Keyhole`, and the wordmark `GAME_NAME` in grey Big Shoulders caps; the wordmark links to `/`. The sign-in controls stay hidden while `ACCOUNTS_ENABLED` is off, and the admin-only sign-out still shows for admins. Existing `AccountHeader` tests pass, updated only for markup changes.
+  - [ ] The home page shows the deadline countdown in the header's right side in red Big Shoulders (`Countdown` restyled; it shows the existing "closes in" hours, minutes, seconds format `HH:MM:SS`, and the existing countdown behaviour (ticking, reload at deadline, hydration marker) is unchanged). On other pages the header shows the wordmark only, unless `Countdown` is already shown there today.
+  - [ ] At 360 px the wordmark and countdown fit on one line without wrapping (Playwright check) and the header has an accessible name (`banner` landmark).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Check `src/components/Countdown.tsx` and `src/app/page.module.css` before moving the countdown; the home page currently renders it inside its own `header`, which becomes the global header's concern. If moving it needs a client-side context, prefer keeping `Countdown` in the home page's markup and positioning it with CSS in the header row.
+
+### T311 Hero banner and Vault card
+- Type: feature
+- Status: todo
+- Depends on: T309
+- Acceptance criteria:
+  - [ ] A `Hero` component (`src/components/home/Hero.tsx`) renders the red banner with the torn bottom edge `clip-path` from the notes, the faded cream keyhole at the right, "HUMANITY WILL FAIL." in near-black and "PROVE ME WRONG." in cream (Alfa Slab 46px, shrinking with `clamp` below 360 px so neither line wraps mid-word at 320 px), and the subtitle. The text is in the DOM as written (the uppercase is CSS), and the home page's single `h1` is the two headline lines, replacing the visually hidden `h1`. Component test checks the text and the single `h1`.
+  - [ ] `VaultPanel` renders the vault-door card from the notes (88 px round door, dashed inner ring, glowing red keyhole via `Keyhole`), THE VAULT label, the real total in Alfa Slab 42px and "+$N tonight, if you survive." with N from the real ladder. Existing `VaultPanel` tests pass with only markup updates; the empty-Vault and failed-read states are still handled and styled in the same card.
+  - [ ] Money is formatted as before (no new formatter); no em dashes appear in the new copy (existing em-dash test passes).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. The subtitle copy comes from the owner's mockup; if `CYNIC_LINES` already holds hero copy, add the new lines to `src/config/cynic.ts` rather than inlining them in the component.
+
+### T312 Meter panel (THE WORLD IS PASSING)
+- Type: feature
+- Status: todo
+- Depends on: T308
+- Acceptance criteria:
+  - [ ] `Meter` is restyled as the poster panel from the notes (label, big Big Shoulders pass rate, "N points above the line. For now." with N in red bold; "N points below the line." variant; thick bar with red hatched zone from 0 to the threshold, cream gradient fill to the current rate, 10% ticks, white glowing current-rate marker, red glowing threshold line; scale labels `0`, `<threshold>% · THE LINE`, `100`). The half-circle gauge SVG is removed. All of the existing data logic (polling, loading, error, no-data, `standing()`, singular "1 point") is unchanged.
+  - [ ] Component tests with fixed meter bodies: passRate 0.78 and threshold 0.6 renders "78%", "18 points" and "above the line", marker at `left: 78%` and line at `left: 60%`; passRate 0.55 and threshold 0.6 renders "5 points" and "below the line"; passRate exactly equal to the threshold counts as above; threshold 0.7 renders "70% · THE LINE" and the line at `left: 70%` (nothing hard-coded to 60); null threshold hides the line and label without crashing; passRate 1.0 and 0 keep the marker inside the bar.
+  - [ ] When the day is not open or inside the `METER_HIDE_HOURS` window (use fake timers), only the hidden message is shown, in the same panel styling, and the pass rate, bar, marker and threshold line are absent from the DOM (a test asserts this; no number leaks).
+  - [ ] The bar has `role="img"` with an `aria-label` that states the pass rate and the threshold (for example "Pass rate 78%, line at 60%"); the decorative zones are `aria-hidden`. Text contrast on the panel passes AA (extends the T308 test with the panel's pairs if they are new).
+  - [ ] `npm run verify` passes.
+- Notes: Full review (the meter). Use the real meter fetch and settings only; do not change the endpoint, polling interval or cache headers. Check `src/components/Meter.test.tsx` and its module CSS for the current structure.
+
+### T313 Streak panel
+- Type: feature
+- Status: todo
+- Depends on: T308
+- Acceptance criteria:
+  - [ ] `StreakPanel` is restyled as in the notes: big streak count with NIGHTS (singular NIGHT for 1 via the existing `streakUnit`), label THE WORLD STREAK, the pip row, "Tonight makes **N+1**. Or zero."
+  - [ ] A pure helper `pipsFor(current)` returns the pip list under the cap rule in the notes. Unit tests: 0 gives only ["tonight"]; 1 gives ["latest", "tonight"]; 14 gives 13 "past", "latest", "tonight" (15 pips, no "+" marker); 15, 100 and 365 give a "+" marker first, then 12 "past", "latest", "tonight" (15 entries: the "+" replaces the left-most past pip). Property check: for any `current` from 0 to 1000 the list has `min(current, 14) + 1` entries (15 at most), the last is always "tonight", the second-to-last is "latest" when `current > 0`, and a "+" marker is present exactly when `current > 14`.
+  - [ ] The pip row is `aria-hidden`; at 360 px it does not wrap or overflow (Playwright check in T321). The best run, the two-week bars and yesterday's result that the panel shows today are kept (restyled), unless they do not fit, in which case they move under the pip row in smaller text; nothing is deleted. The unavailable state keeps its message in the same card styling.
+  - [ ] Existing `WorldStreak` tests pass with markup updates only.
+  - [ ] `npm run verify` passes.
+- Notes: Full review (the streak display). Judgment call: the 15-pip cap is recorded in DECISIONS in T322 with "please confirm". Do not change the streak calculation in `src/lib/streak`. For `current = 14` there are 13 past pips, the glowing latest and tonight; above 14 the left-most past pip becomes "+".
+
+### T314 Home page assembly: orders, sign-off and layout
+- Type: feature
+- Status: todo
+- Depends on: T310, T311, T312, T313
+- Acceptance criteria:
+  - [ ] `TodaysGames` renders TONIGHT'S ORDERS: label, numbered rows (red Alfa Slab numeral, game name, small status word for won, lost or to-play), dividers, and the red glowing "Report for duty" button (a `LinkButton` variant, Alfa Slab 20px uppercase, near-black text on red, `box-shadow` glow). The button still links to `/play` and keeps the existing all-played behaviour and label. Existing `TodaysGames` tests pass with text updates only (list them in the PR).
+  - [ ] A `CynicSignOff` component renders `CynicFace`, the Cynic line and the signature from the notes, using the plain "C." signature (no em dash); it has a test.
+  - [ ] `src/app/page.tsx` stacks, in order: header (from T310), `Hero`, Vault card, `Meter`, streak panel, orders, sign-off, then `AdSlot name="home"` as before. The page keeps its `try/catch` fallback and single `h1`.
+  - [ ] Playwright check: a fresh visitor at 360 px sees the "Report for duty" button within two scrolls (no more than twice the viewport height from the top) and there is no horizontal scroll; at 1280 px the content is a centred column no wider than 480 px, with the grain visible on both sides.
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Light review. This is the home page described by `docs/mockups-m12-home.dc.html`; compare against it by eye. Show the owner-facing difference list in the PR body. Ads remain outside the challenge as before.
+
+### T315 Play flow and game shell
+- Type: feature
+- Status: todo
+- Depends on: T308, T309
+- Acceptance criteria:
+  - [ ] `/play`, `DayGames`, `PageShell`, `Surface`, `Button`, `LinkButton`, `BackButton`, `Spinner`, `DataTable` and the round/countdown components (`CountdownNumber`, `RoundCountdown`, `BankGauge`) use v4 tokens and fonts: poster headings in Alfa Slab, primary button in the red "Report for duty" style, secondary button as a cream outline, panels with the `#2A2A2A` border and dark translucent fill. Back buttons and spinners keep working.
+  - [ ] Pre-game, in-game and game-over screens of `/play` show the same header bar and grain background, with no layout shift of the canvas (the canvas container size is unchanged; Playwright check that the canvas bounding box does not change when the new styles load).
+  - [ ] The error boundary `src/app/play/error.tsx` uses the new styles and keeps its retry button and test.
+  - [ ] At 360 px width no page in the play flow scrolls horizontally (Playwright check on `/play` before and after starting a game).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Do not change game logic, input handling or timing. Keep each game's own CSS Module for T317.
+
+### T316 Results page
+- Type: feature
+- Status: todo
+- Depends on: T315
+- Acceptance criteria:
+  - [ ] `/play/results` is restyled: a poster heading for the verdict, the day's three results as numbered rows like the orders list, the result hero (`ResultHero`) in the red-accent look with Big Shoulders for the big number, the Vault and streak panels reused from T311 and T313 where the page shows them today, and the share section (card restyle in T320).
+  - [ ] Win and loss states differ clearly without relying on colour alone (text label plus the red or cream treatment); `Confetti` stays but its colours come from tokens (no gold except none: use cream and red).
+  - [ ] Existing results tests pass with markup updates only; the no-score-leak rules for bank games stay (no scores are shown where they are hidden today).
+  - [ ] No horizontal scroll at 360 px (Playwright check in T321).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Copy and logic unchanged.
+
+### T317 Practice hub and game colours
+- Type: feature
+- Status: todo
+- Depends on: T315
+- Acceptance criteria:
+  - [ ] `/practice`, `PracticeShell` and each practice page (stacking, inner-clock, flash-count, fair-split, echo-path, ink) use v4 styling: poster headings, numbered game list like the orders list, red primary buttons.
+  - [ ] Every game's CSS Module and canvas renderer draw readable text and shapes on `#0C0C0C` (checked by a unit test per renderer where colours are constants: foreground colours in each renderer's palette have at least 3:1 contrast against the ground, or the test lists a documented exception). Any colour that fails is changed in the renderer constants only, with the game's existing engine tests untouched.
+  - [ ] Confusing Colors: the four ink colours (`--fs-color-ink-red`, `-blue`, `-yellow`, `-black`) stay pairwise distinguishable (a unit test computes pairwise contrast or colour distance and requires every pair at least a set minimum, for example CIE76 delta E of 25) and each is visible against the ground and against its answer button background; the black ink gets the existing thin outline so it shows on `#0C0C0C`. If the red ink is too close to the accent red for the page, the ink stays as is and the answer buttons use a neutral cream outline rather than the accent.
+  - [ ] Playwright smoke: each practice page loads and its canvas or main control is visible at 360 px.
+  - [ ] `npm run verify` passes.
+- Notes: Light review (renderers have no scoring effect). Do not change engine files, seeds or scoring. If changing a renderer constant touches more than a handful of files, split the work by game and note it in the PR.
+
+### T318 History and Vault pages
+- Type: feature
+- Status: todo
+- Depends on: T311, T313
+- Acceptance criteria:
+  - [ ] `/history` and `HistoryTable` use v4 styling (dark table, cream numerals in Big Shoulders, red used only for failed days or accents, hatch pattern optional), keeping the existing columns and tests.
+  - [ ] `/vault`, `VaultExplainer` and the Vault history list reuse the Vault card from T311 at the top, then the ladder and deposit history as poster-styled lists; the "ad revenue is not linked to the Vault" sentence and the charity and donation display stay.
+  - [ ] Both pages show the header bar and grain and have no horizontal scroll at 360 px; tables scroll inside their own container if they must.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Copy unchanged.
+
+### T319 Legal, error and not-found pages, admin tokens check
+- Type: feature
+- Status: todo
+- Depends on: T315
+- Acceptance criteria:
+  - [ ] `/privacy`, `/terms`, `LegalContent` and `SiteFooter` use v4 styling: Work Sans body, poster headings, readable line length (max about 65 characters), cream on dark with AA contrast.
+  - [ ] A `src/app/not-found.tsx` and a root `src/app/error.tsx` (if they do not exist) render a poster-style message in Cynic's voice with a back-to-home link; a unit test renders each and checks the link and the single `h1`. (`global-error.tsx` is added only if Next requires it for the root layout.)
+  - [ ] Admin pages (`/admin`, `/admin/settings`, `/admin/vault`, `/admin/flags`, `/admin/draw`, `/admin/signin`) and the hidden `/signin`, `/signup`, `/complete-profile` and `/rules` pages are not redesigned, but a Playwright check loads each as an admin (or at its public URL) and asserts that the main content is visible, no text is lower than 4.5:1 contrast by the token test, and there is no horizontal scroll at 1280 px. Anything broken by the token change is fixed with the smallest CSS edit.
+  - [ ] The T305 forbidden-words test still passes.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Form controls (`form.module.css`, `Field`, `FormParts`) take the new tokens only.
+
+### T320 Share card in the new look
+- Type: feature
+- Status: todo
+- Depends on: T315
+- Acceptance criteria:
+  - [ ] First check `src/components/ShareCard.tsx`, its module CSS and any share-image route under `src/app`. If the card is a styled on-screen block, it takes the v4 look (dark panel, red accent, Alfa Slab heading, tonight's Vault stake, spoiler-free emoji line unchanged). If any generated image exists (an `opengraph-image` or `ImageResponse` route), it is restyled to the same palette with fonts that do not need a network fetch at request time; if none exists, say so in the PR and add nothing.
+  - [ ] The share text itself (what is copied or shared), including the call for help near the threshold and the permitted emojis, is byte-for-byte unchanged (existing share text tests pass without edits).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Emojis stay allowed in the share text only.
+
+### T321 M12 end-to-end and 360 px checks
+- Type: feature
+- Status: todo
+- Depends on: T314, T316, T317, T318, T319, T320
+- Acceptance criteria:
+  - [ ] The existing M11 Playwright flow (fresh visitor, plays three games, results, Vault, share, admin close job, Vault history) passes unchanged except for selectors or text the redesign moved; list every changed selector in the PR.
+  - [ ] A Playwright check at 360 px on home, play, results, practice hub, `/vault`, `/history`, `/privacy` and `/terms`: no horizontal scroll (`scrollWidth <= clientWidth`), the header fits on one line, and the "Report for duty" button is reachable within two screens on home.
+  - [ ] A Playwright check at 360 px on home: the meter panel, the streak pip row and the Vault card each have a bounding box inside the viewport width, and the hero headline lines do not overflow.
+  - [ ] A test fails if the monocle gold token or hex appears outside `CynicFace`, and if any em dash appears in rendered public pages (the signature is "C.").
+  - [ ] `npm run verify` and `npm run test:e2e` pass; coverage thresholds unchanged or higher.
+- Notes: Light review. Screenshot checks are not pixel-diffed.
+
+### T322 Docs for the redesign
+- Type: docs
+- Status: todo
+- Depends on: T321
+- Acceptance criteria:
+  - [ ] `docs/DECISIONS.md` records each M12 judgment call: the 15-pip cap and "+" marker rule; the plain "C." signature instead of "— C."; any token renaming or mapping chosen in T308; the contrast exceptions or colour changes in T317; the header and countdown placement in T310.
+  - [ ] `docs/NEEDS_HUMAN.md` gets "please confirm" entries for those calls and a proposal (not an edit) for new wording of DESIGN.md "Cynic and the brand": replace "adult, dry, understated" with "not designed for kids; bright, bold colour is fine", and update the palette line to blackout red on near-black with gold reserved for Cynic's monocle.
+  - [ ] `README.md` is updated only if setup steps changed (they should not); the UI guidelines pointer in `CLAUDE.md`-adjacent docs is left alone (agents cannot edit `CLAUDE.md`).
+  - [ ] The planning-note line in this file that says "every task follows `docs/UI_GUIDELINES.md` version 2" is not edited by the builder; instead NEEDS_HUMAN notes that the current version is 4.
+  - [ ] No code changes. Then STOP and report to the owner for the M12 play-test with the instructions: run `npm run dev`, open `/`, compare with the mockup, play a day on a phone-width window, open `/practice`, `/vault`, `/history`, `/privacy`.
+- Notes: Light review (docs only). Leaderboards (T304) remain on hold and are not mentioned as part of M12.
 
 ## M11 Cynic pivot
 
