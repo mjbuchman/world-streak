@@ -12,15 +12,16 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--fs-color-text-muted);
+  color: var(--fs-color-label);
 }
 
+/* Square, like the home meter's bar (T315). */
 .bar {
   position: relative;
   height: 20px;
   overflow: hidden;
-  border-radius: var(--fs-radius-pill);
-  background: var(--fs-color-surface-strong);
+  border: 1px solid var(--fs-color-border);
+  background: var(--fs-color-track);
 }
 
 .fill,
@@ -32,17 +33,17 @@
 
 .fill {
   left: 0;
-  background: var(--fs-color-mint);
+  background: var(--fs-color-cream);
   transition: width var(--fs-duration-slow) var(--fs-ease-out);
 }
 
 .cost {
-  background: var(--fs-color-tangerine);
+  background: var(--fs-color-red);
   opacity: 0.55;
-  border-left: 1px solid var(--fs-color-meter-surface);
+  border-left: 1px solid var(--fs-color-track);
 }
 
-/* The newest cost starts as part of the fill and drains to tangerine, about 600 ms; reduced
+/* The newest cost starts as part of the fill and drains to red, about 600 ms; reduced
    motion sets the duration to 0, so it just appears. */
 .cost[data-latest] {
   opacity: 1;
@@ -51,10 +52,10 @@
 
 @keyframes drain {
   from {
-    background: var(--fs-color-mint);
+    background: var(--fs-color-cream);
   }
   to {
-    background: var(--fs-color-tangerine);
+    background: var(--fs-color-red);
   }
 }
 
@@ -76,7 +77,7 @@
 
 .latest {
   font-weight: 700;
-  color: var(--fs-color-tangerine-light);
+  color: var(--fs-color-red-light);
 }
 
 /* For screen readers only. */

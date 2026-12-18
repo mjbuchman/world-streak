@@ -35,7 +35,7 @@ type BankGaugeProps = {
 
 /**
  * A bank as a horizontal bar (T179): the fill is what is left, and every round's cost is its own
- * tangerine segment, the latest one draining out of the fill with a "-2.4 s" caption.
+ * red segment, the latest one draining out of the fill with a "-2.4 s" caption.
  */
 export function BankGauge({ total, spent, format, label, perRound = true }: BankGaugeProps) {
   const used = spent.reduce((sum, cost) => sum + cost, 0);

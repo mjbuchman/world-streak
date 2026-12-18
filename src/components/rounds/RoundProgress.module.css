@@ -28,22 +28,23 @@
     box-shadow var(--fs-duration-medium) var(--fs-ease-out);
 }
 
+/* v4 (T315): a pass is cream, a fail red, the round in play ringed in red. */
 .step[data-step="done"] {
-  background: var(--fs-color-mint);
-  border-color: var(--fs-color-mint);
-  color: var(--fs-color-meter-surface);
+  background: var(--fs-color-cream);
+  border-color: var(--fs-color-cream);
+  color: var(--fs-color-on-red);
 }
 
 .step[data-step="failed"] {
-  background: var(--fs-color-tangerine-light);
-  border-color: var(--fs-color-tangerine-light);
-  color: var(--fs-color-meter-surface);
+  background: var(--fs-color-red-light);
+  border-color: var(--fs-color-red-light);
+  color: var(--fs-color-on-red);
 }
 
 .step[data-step="current"] {
-  border-color: var(--fs-color-tangerine);
+  border-color: var(--fs-color-red);
   box-shadow: 0 0 0 3px var(--fs-tint-tangerine);
-  color: var(--fs-color-text);
+  color: var(--fs-color-cream);
 }
 
 .bar {
@@ -57,5 +58,5 @@
 }
 
 .bar[data-bar="lit"] {
-  background: var(--fs-color-mint);
+  background: var(--fs-color-cream);
 }
