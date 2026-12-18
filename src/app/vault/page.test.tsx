@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VAULT_FUNDING_STATEMENT } from "@/config/vault";
@@ -96,6 +98,25 @@ describe("/vault (T289)", () => {
     reads.readVault.mockResolvedValue(vault({ cycle: null, gameDate: "2026-12-20" }));
     render(await VaultPage());
     expect(within(section("This cycle")).getByText("The first cycle starts on January 1, 2027. Nothing is deposited before then.")).toBeTruthy();
+  });
+
+  it("opens with the home page's Vault card, with no link back to this page (T318)", async () => {
+    reads.readVault.mockResolvedValue(vault({ totalCents: 400 }));
+    const { container } = render(await VaultPage());
+    const card = screen.getByRole("region", { name: "The Vault" });
+    expect(container.querySelector("section")).toBe(card);
+    expect(within(card).getByText("$4")).toBeTruthy();
+    expect(within(card).getByText("+$2 tonight, if you survive.")).toBeTruthy();
+    expect(within(card).queryByRole("link", { name: "How the Vault works" })).toBeNull();
+  });
+
+  it("sets the ladder, deposits, donations and funding as bordered poster panels (T318)", async () => {
+    const css = readFileSync(path.join(process.cwd(), "src/components/VaultExplainer.module.css"), "utf8");
+    const rule = (selector: string) => css.match(new RegExp(`^${selector.replace(/\./g, "\\.")} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
+    render(await VaultPage());
+    for (const name of ["The ladder", "This cycle: $0", "Where it goes", "Who pays"]) expect(section(name).className).toMatch(/section/);
+    expect(rule(".section")).toContain("var(--fs-color-border)");
+    expect(rule(".section h2")).toContain("var(--fs-font-poster)");
   });
 
   it("never mentions a sweepstakes, a prize, an entry or winning money", async () => {

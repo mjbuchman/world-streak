@@ -8,9 +8,14 @@ const OUTCOME_LABELS = { survived: "Survived", broken: "Broke" } as const;
 /** Closed game days, newest first, with links to the newer and older pages. */
 export function HistoryTable({ history }: { history: HistoryPage }) {
   const { days, page, pageCount } = history;
-  if (days.length === 0) return <p className={styles.empty}>No game day has closed yet.</p>;
+  if (days.length === 0)
+    return (
+      <div className={styles.panel}>
+        <p className={styles.empty}>No game day has closed yet.</p>
+      </div>
+    );
   return (
-    <>
+    <div className={styles.panel}>
       <div className={table.scroll}>
         <table className={table.table}>
           <thead>
@@ -27,8 +32,8 @@ export function HistoryTable({ history }: { history: HistoryPage }) {
               <tr key={day.gameDate}>
                 <th scope="row">{dayLabel(day.gameDate)}</th>
                 <td>{day.games.map(challengeName).join(", ")}</td>
-                <td>{passRateLabel(day.finalPassRate)}</td>
-                <td>{passRateLabel(day.threshold)}</td>
+                <td className={styles.num}>{passRateLabel(day.finalPassRate)}</td>
+                <td className={styles.num}>{passRateLabel(day.threshold)}</td>
                 <td className={styles[day.outcome]}>{OUTCOME_LABELS[day.outcome]}</td>
               </tr>
             ))}
@@ -44,6 +49,6 @@ export function HistoryTable({ history }: { history: HistoryPage }) {
           {page < pageCount && <Link href={`/history?page=${page + 1}`}>Older days</Link>}
         </nav>
       )}
-    </>
+    </div>
   );
 }

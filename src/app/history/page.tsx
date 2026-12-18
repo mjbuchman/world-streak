@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { HistoryTable } from "@/components/HistoryTable";
 import { PageShell } from "@/components/ui/PageShell";
-import { Surface } from "@/components/ui/Surface";
 import { historyPageParam, readHistory } from "@/lib/streak/streak";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -16,9 +15,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   if (!history || page > history.pageCount) notFound();
   return (
     <PageShell title="Every day" backHref="/">
-      <Surface>
-        <HistoryTable history={history} />
-      </Surface>
+      <HistoryTable history={history} />
       <AdSlot name="history" />
     </PageShell>
   );
