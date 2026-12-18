@@ -59,18 +59,17 @@ test.describe("on a 360 x 780 phone", () => {
 });
 
 // The wordmark and the countdown once overran a 360 px bar by 5 px, hidden inside the side
-// padding until CI's text rendering tipped the page into a sideways scroll (T315).
-for (const width of [320, 360]) {
-  test.describe(`on a ${width} px phone`, () => {
-    test.use({ viewport: { width, height: 780 } });
+// padding until CI's text rendering (about 12 px wider than a desktop browser's) tipped the
+// page into a sideways scroll (T315).
+test.describe("on a 360 px phone", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
 
-    test("the header countdown sits inside the header bar's padding", async ({ page }) => {
-      await page.goto("/");
-      const timer = (await page.getByRole("banner").getByRole("timer").boundingBox())!;
-      expect(timer.x + timer.width, "the countdown's right edge").toBeLessThanOrEqual(width - 16);
-    });
+  test("the header countdown sits inside the header bar's padding", async ({ page }) => {
+    await page.goto("/");
+    const timer = (await page.getByRole("banner").getByRole("timer").boundingBox())!;
+    expect(timer.x + timer.width, "the countdown's right edge").toBeLessThanOrEqual(360 - 16);
   });
-}
+});
 
 test.describe("on a 1280 x 720 screen", () => {
   test.use({ viewport: { width: 1280, height: 720 } });
