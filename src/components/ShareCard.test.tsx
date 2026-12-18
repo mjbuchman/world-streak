@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,13 +75,29 @@ async function sharedText(props: { passed: boolean; siteUrl?: string; now?: Date
 }
 
 describe("ShareCard", () => {
-  it("is just a Share button: the text is not shown on the page", async () => {
+  it("shows a slab heading, tonight's stake and the Share button, never the text it shares (T320)", async () => {
     render(<ShareCard passed games={games} siteUrl="http://localhost:3000" />);
     const card = await screen.findByRole("region", { name: "Share your day" });
     expect(card.querySelector("pre")).toBeNull();
-    expect(card.textContent).toBe("Share");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Tell the others.");
+    expect(card.textContent).toBe("Tell the others.Tonight's stake: $5.Share");
     expect(fetch).toHaveBeenCalledWith("/api/meter");
     expect(fetch).toHaveBeenCalledWith("/api/vault");
+  });
+
+  it("leaves the stake line out when the Vault cannot be read (T320)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => (url === "/api/vault" ? json({ error: "down" }, 500) : answer(url))));
+    render(<ShareCard passed games={games} siteUrl="http://localhost:3000" />);
+    const card = await screen.findByRole("region", { name: "Share your day" });
+    expect(card.textContent).toBe("Tell the others.Share");
+  });
+
+  it("is a dark panel with a red accent and an Alfa Slab heading (T320)", () => {
+    const css = readFileSync(path.join(__dirname, "ShareCard.module.css"), "utf8");
+    const rule = (selector: string) => css.match(new RegExp(`^${selector.replace(/\./g, "\\.")} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
+    expect(rule(".card")).toContain("border-left: 4px solid var(--fs-color-red)");
+    expect(rule(".heading")).toContain("font-family: var(--fs-font-poster)");
+    expect(rule(".stake")).toContain("color: var(--fs-color-cream)");
   });
 
   it("carries the Vault's total from /api/vault (T302)", async () => {

@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: M12 poster redesign (plan #253, approved Dec 18), batch M12-h (T319). T304 (leaderboards placeholder) waits on the owner.
+- Active task: M12 poster redesign (plan #253, approved Dec 18), batch M12-i (T320). T304 (leaderboards placeholder) waits on the owner.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-18 M12-h (T319), PR #263: legal pages and footer in Work Sans with slab headings (65ch), Cynic `not-found` and root `error` pages (`CynicNotice`), untouched admin and hidden pages checked at 1280 px for visibility, contrast and no scroll.
 - 2026-12-18 M12-g (T317), PR #262: practice hub numbered like tonight's orders (no cards), game colours on v4 token names (same colours), contrast test per renderer, Ink inks at least ΔE 25 apart with a neutral cream focus ring, 360 px smoke per practice page.
 - 2026-12-18 M12-f (T316), PR #261: results verdict as a 24 px slab heading (cream pass, red fail, words unchanged), day rows numbered like tonight's orders ("Game N:" kept for screen readers), result hero heading in slab with cream tones and a red pass glow, confetti cream and red from tokens. No Vault or streak panels added: the page never showed them.
 - 2026-12-18 M12-d (T315), PR #258: shared buttons (red slab primary, cream-outline secondary, square), bordered panels, slab page titles (no forced capitals: they wrapped "Confusing Colors" and pushed its buttons off a 390 x 664 screen; owner OK), `/play` rows, round counter, bank gauge and countdown in cream and red, poster table labels. The home header's wordmark is tighter up to 400 px: wordmark + countdown overran a 360 px bar by 5 px, and CI renders about 12 px wider, so the page scrolled. CI attempt 5 (owner allowed going past 3).

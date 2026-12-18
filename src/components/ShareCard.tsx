@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Surface } from "@/components/ui/Surface";
 import { gameDateAt } from "@/lib/gameDay";
 import { isMeterBody, type MeterBody } from "@/lib/meter";
+import { dollars } from "@/lib/prize";
 import { buildShareText, type ShareGame } from "@/lib/share";
 import { isVaultBody, type VaultBody } from "@/lib/vault";
 import styles from "./ShareCard.module.css";
@@ -88,7 +88,9 @@ export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
   }
 
   return (
-    <Surface as="section" aria-label="Share your day">
+    <section aria-label="Share your day" className={styles.card}>
+      <h2 className={styles.heading}>Tell the others.</h2>
+      {vault && <p className={styles.stake}>Tonight&apos;s stake: {dollars(vault.stakeCents)}.</p>}
       <Button variant="secondary" onClick={share}>
         Share
       </Button>
@@ -98,6 +100,6 @@ export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
         </p>
       )}
       {showText && <pre className={styles.text}>{text}</pre>}
-    </Surface>
+    </section>
   );
 }

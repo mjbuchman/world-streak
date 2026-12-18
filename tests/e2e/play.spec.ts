@@ -223,10 +223,11 @@ test("a decided day's results, with no account: the verdict, three rows and the 
   await expect(rows.nth(1)).toContainText("Lost");
   await expect(rows.nth(2)).toContainText("Not played");
   await expect(rows.nth(2)).toContainText("Today's target was");
-  // The share card (T32, T115): just the button; the text it shares has the outcome, never a
-  // score or a target.
+  // The share card (T32, T115, T320): a heading, tonight's stake and the button, never the text
+  // it shares, which has the outcome but never a score or a target.
   const share = page.getByRole("region", { name: "Share your day" });
-  await expect(share).toHaveText("Share");
+  await expect(share.getByRole("heading", { name: "Tell the others." })).toBeVisible();
+  await expect(share.locator("pre")).toHaveCount(0);
   await share.getByRole("button", { name: "Share" }).click();
   const sharedText = () => page.evaluate(() => (window as unknown as { sharedText?: string }).sharedText ?? "");
   await expect.poll(sharedText).toContain("I didn't make it today.\n❌❌⬜");
