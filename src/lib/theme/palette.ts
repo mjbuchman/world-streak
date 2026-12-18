@@ -1,8 +1,6 @@
 /**
  * The v4 blackout-red poster palette (docs/UI_GUIDELINES.md v4). `src/app/tokens.css` declares each
  * of these as `--fs-color-<kebab-name>`; a test keeps the two identical and checks text contrast.
- * The v2 role names (`--fs-color-mint*`, `--fs-color-tangerine*`) live on in tokens.css only as
- * aliases of cream and red until each page is restyled (see DECISIONS, T308).
  */
 export const PALETTE = {
   ground: "#0C0C0C",

@@ -294,7 +294,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T321 M12 end-to-end and 360 px checks
 - Type: feature
-- Status: in-progress
+- Status: done
 - Depends on: T314, T316, T317, T318, T319, T320
 - Acceptance criteria:
   - [ ] The existing M11 Playwright flow (fresh visitor, plays three games, results, Vault, share, admin close job, Vault history) passes unchanged except for selectors or text the redesign moved; list every changed selector in the PR.
@@ -318,7 +318,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T323 Remove the v2 token aliases
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: T320
 - Acceptance criteria:
   - [ ] No CSS uses `--fs-color-mint*`, `--fs-color-tangerine*`, `--fs-color-on-mint`, `--fs-color-ground-deep` or `--fs-color-meter-surface`; each use is moved to its v4 name and the alias block in `src/app/tokens.css` is deleted, with the palette test's alias check replaced by one asserting they are gone.

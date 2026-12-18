@@ -42,21 +42,6 @@
   /* The empty ad slot's placeholder: a neutral grey that reads on any ground. */
   --fs-color-ad-placeholder: rgba(127,127,127,0.2);
 
-  /*
-   * The v2 role names, kept as aliases until each page is restyled (T308 DECISIONS):
-   * "mint" is now cream (the "good" colour) and "tangerine" is the blackout red (action, warning).
-   */
-  --fs-color-ground-deep: var(--fs-color-ground);
-  --fs-color-meter-surface: var(--fs-color-track);
-  --fs-color-mint: var(--fs-color-cream);
-  --fs-color-mint-light: var(--fs-color-cream-light);
-  --fs-color-mint-dark: var(--fs-color-cream-dark);
-  --fs-color-on-mint: var(--fs-color-ground);
-  --fs-color-tangerine: var(--fs-color-red);
-  --fs-color-tangerine-light: var(--fs-color-red-light);
-  --fs-color-tangerine-pale: var(--fs-color-red-pale);
-  --fs-color-on-tangerine: var(--fs-color-on-red);
-
   /* Glows: the red glows round the keyhole and the threshold line, the haze under the red button. */
   --fs-glow-red: rgba(229,50,43,0.67);
   --fs-haze-red: rgba(229,50,43,0.25);
