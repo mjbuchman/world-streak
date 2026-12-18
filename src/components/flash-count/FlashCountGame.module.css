@@ -13,7 +13,7 @@
   justify-content: center;
   border: 1px solid var(--fs-color-surface-border);
   border-radius: var(--fs-radius-surface);
-  background: var(--fs-color-meter-surface);
+  background: var(--fs-color-track);
 }
 
 /* "Right on" or "Off by N", in the board's place. */

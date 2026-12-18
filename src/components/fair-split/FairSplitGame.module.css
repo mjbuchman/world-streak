@@ -23,7 +23,7 @@
 }
 
 .board:focus-visible {
-  outline: 3px solid var(--fs-color-mint);
+  outline: 3px solid var(--fs-color-cream);
   outline-offset: 2px;
 }
 

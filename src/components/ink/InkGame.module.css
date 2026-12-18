@@ -22,8 +22,9 @@
   touch-action: none;
 }
 
+/* Neutral cream, not the accent: the red ink is too close to the accent red (T317). */
 .pad button:focus-visible {
-  outline: 3px solid var(--fs-color-mint);
+  outline: 3px solid var(--fs-color-cream);
   outline-offset: 2px;
 }
 
