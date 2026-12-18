@@ -316,6 +316,16 @@ Planning notes for M12 (written so builders do not need the mockup to understand
   - [ ] No code changes. Then STOP and report to the owner for the M12 play-test with the instructions: run `npm run dev`, open `/`, compare with the mockup, play a day on a phone-width window, open `/practice`, `/vault`, `/history`, `/privacy`.
 - Notes: Light review (docs only). Leaderboards (T304) remain on hold and are not mentioned as part of M12.
 
+### T323 Remove the v2 token aliases
+- Type: maintenance
+- Status: todo
+- Depends on: T320
+- Acceptance criteria:
+  - [ ] No CSS uses `--fs-color-mint*`, `--fs-color-tangerine*`, `--fs-color-on-mint`, `--fs-color-ground-deep` or `--fs-color-meter-surface`; each use is moved to its v4 name and the alias block in `src/app/tokens.css` is deleted, with the palette test's alias check replaced by one asserting they are gone.
+  - [ ] No component CSS hard-codes a colour that has a token (the page tasks leave some, for example Meter, BankGauge and RoundProgress).
+  - [ ] `npm run verify` passes.
+- Notes: Light review. From the T308 review.
+
 ## M11 Cynic pivot
 
 Goal: the owner opens the site, sees Cynic's dark, understated voice and the Vault (total, tonight's stake, ladder, history), plays the day's three games with no sign-in, and sees a survived day add to the Vault after the close job. Admin can still sign in at an unlinked URL, edit the ladder and record a charity and donation.

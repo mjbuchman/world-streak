@@ -62,6 +62,11 @@ describe("CynicFace", () => {
       expect(overlaps(eye, mouth)).toBe(false);
       expect(mouth.y).toBeGreaterThanOrEqual(eye.y + eye.h);
     }
+    // The monocle ring frames the right eye.
+    expect(monocle.x).toBeLessThanOrEqual(rightEye.x);
+    expect(monocle.y).toBeLessThanOrEqual(rightEye.y);
+    expect(monocle.x + monocle.w).toBeGreaterThanOrEqual(rightEye.x + rightEye.w);
+    expect(monocle.y + monocle.h).toBeGreaterThanOrEqual(rightEye.y + rightEye.h);
     // The mouth sits between the eyes horizontally.
     expect(mouth.x + mouth.w / 2).toBeGreaterThan(leftEye.x);
     expect(mouth.x + mouth.w / 2).toBeLessThan(rightEye.x + rightEye.w);
@@ -81,6 +86,7 @@ describe("the monocle gold", () => {
   it("is used by CynicFace and nowhere else", () => {
     const src = path.resolve(import.meta.dirname, "../..");
     const thisFile = path.resolve(import.meta.filename);
+    // tokens.css defines the token; palette.ts (the token source, a .ts file) is not scanned.
     const allowed = new Set([path.join("app", "tokens.css"), path.join("components", "brand", "CynicFace.module.css")]);
     const users = readdirSync(src, { recursive: true, encoding: "utf8" })
       .filter((file) => /\.(css|tsx)$/.test(file))
