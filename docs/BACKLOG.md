@@ -21,6 +21,14 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
 
+M13 Crowd stats (planned Dec 19, 2026 after the owner's decision: no ranked leaderboards; plan awaits approval). Only M13-a adds a migration, so only it needs the owner to run `npx supabase db push --remote` before its code merges:
+
+- M13-a. Percentile against tonight's crowd: T326, T327, T328 (full: migration, scoring data, RLS)
+- M13-b. Shared records on `/history`: T329, T330 (light; the quality reviewer also checks the streak and Vault reads against `streak_runs` and `vault_deposits` semantics)
+- M13-c. Personal stats at `/me`: T331, T332 (light)
+- M13-d. End-to-end, phone checks and docs: T333, T334 (light)
+- STOP: owner play-test (finish a scored day and read the percentile lines; open `/history` records and `/me`; try a private window).
+
 M12 Visual redesign: blackout-red propaganda poster (planned Dec 18, 2026; owner approved the direction after a mockup round; the plan itself awaits approval). UI only, no migrations, so no `db push` is needed. Every batch is light review unless it says otherwise:
 
 - M12-a. Guidelines v4, tokens, fonts, grain, Keyhole and Cynic face components: T308, T309 (light)
@@ -115,6 +123,128 @@ Maintenance after M8: T228 then T229 (light), after the M8 play-test.
 - needs-human: An approved Google AdSense account for the site's domain, its publisher ID (`ca-pub-...`) for `NEXT_PUBLIC_ADSENSE_CLIENT`, ad unit slot IDs if using manual units, and the decision to switch to Vercel Pro before ads go live.
 
 T52 (sign-up abuse protection) moved to M10 (batch M10-c).
+
+## M13 Crowd stats
+
+Goal: the owner finishes a scored day and sees, per game, how they did against tonight's crowd ("You beat 72% of tonight's players at Swift Sum"); `/history` opens with shared records of the whole crowd (best world streak, biggest Vault, busiest night, hardest night survived); and `/me` shows their own days, pass rate, streaks and best score per game, clearly marked as living in this browser. No names, no ranks, no lists of other players anywhere.
+
+Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supersedes T304):
+
+- **Why no ranked leaderboard.** A player is a signed cookie and a private window is a fresh player, so ranks are meaningless and gameable, and they pull against the shared "everyone vs Cynic" theme. All crowd numbers are aggregates over many players.
+- **Percentile rules (judgment calls, record each in DECISIONS):** (1) only scored, submitted attempts of players whose day is `counted` in `day_results` (so flagged and over-limit days are out, as for the meter) go into the distribution; (2) "beat" means a strictly lower score among the other counted players that game that day; ties beat nobody; the figure is rounded down to a whole percent; (3) nothing shows until the sample (counted players, the player included) reaches `MIN_PERCENTILE_SAMPLE`, placeholder 20, a named constant in `src/config`; (4) it is live, not a snapshot: computed at page view from the day's data so far (it can move until the day closes; say "tonight so far" in the copy when the day is still open); (5) the server looks up the player's own score from their own attempt, never from a client-sent value; (6) the percentile goes through a `security definer` function that returns only counts (sample, below, equal), executable by `service_role` only, so no other player's row is ever readable.
+- **Records** need no migration: `game_days`, `streak_runs`, `vault_deposits` are public, and `game_day_counters` is read with the server's admin client in a server component. They live on `/history` (it is about the whole crowd's days; `/vault` stays about money and Cynic).
+- **Personal stats** need no migration: read server side with the admin client for the cookie's player ID (`readPlayerId`, never creating a player), only that player's rows. Location is a new `/me` page, linked from the footer and from the results page. It is `noindex`.
+- Score numbers: games whose score is hidden from players (bank games) keep it hidden everywhere in M13; percentile lines are fine for them (they reveal a rank band, not the score), but `/me` shows days won and played for those games instead of a best score. Follow the existing results-page rule for which games show scores.
+- Tone: dry Cynic voice, no em dashes, no emojis, UI guidelines v4. The Open DESIGN item "Results page after the run (percentile, score distribution, history)" is covered here for percentile and history; a score distribution chart is not built.
+
+### T326 Crowd percentile function and index
+- Type: infra
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A migration adds `public.crowd_percentile(p_user uuid, p_date date, p_challenge text)` returning one row `(sample integer, below integer, equal integer)` or no row: `sample` counts submitted attempts with a non-null score for that date and game whose player's `day_results.counted` is true; `below` and `equal` count the other counted players' scores strictly lower than and equal to the caller's own stored score (taken from `attempts`, never passed in). No row when the player has no submitted, counted attempt for that game and day.
+  - [ ] `security definer`, `set search_path = ''`, revoked from `public`, `anon`, `authenticated`; granted to `service_role` only. An index on `attempts (game_date, challenge_type)` supports it (skip if one exists, say which).
+  - [ ] pgTAP: with scores 10, 20, 20, 30, 40 for one game and day, the player with 20 gets sample 5, below 1, equal 1; the top player gets below 4; a player with an over-limit or flagged (uncounted) day gets no row and does not change the others' `sample`; an unsubmitted attempt is ignored; another game or date is ignored; `anon` and `authenticated` cannot execute it.
+  - [ ] `npm run test:db` passes; the `table_grants` pin test passes (no new tables, so no grant changes expected; confirm).
+  - [ ] Generated database types (`database.types.ts`) are updated if the repo generates them.
+- Notes: Full review (migration, RLS, scoring data). The owner runs `npx supabase db push --remote` before merge; the function is only called by later tasks, so a push first is safe. Judgment calls 1, 2, 5, 6 in the M13 planning notes.
+- needs-human: Run `npx supabase db push --remote` before this PR merges (CLAUDE.md, deployment).
+
+### T327 Percentile library and wording
+- Type: feature
+- Status: todo
+- Depends on: T326
+- Acceptance criteria:
+  - [ ] `MIN_PERCENTILE_SAMPLE` (placeholder 20) lives in `src/config` as a named constant with a comment saying it is a placeholder.
+  - [ ] A pure function `percentileOf({ sample, below })` returns `floor(100 * below / (sample - 1))`, or `null` when `sample < MIN_PERCENTILE_SAMPLE`. Table tests: sample 21, below 15 gives 75; below 0 gives 0; below 20 gives 100; sample 19 gives null; ties (equal) do not change the result.
+  - [ ] A wording function turns `(percentile, gameName, dayOpen)` into a line such as "You beat 72% of tonight's players at Swift Sum." (day still open: "...tonight so far"); percentile 0 reads dry and non-shaming ("Everyone else did better at Confusing Colors. Cynic notes it."); no em dashes, no exclamation marks. Exact text pinned for 72, 100, 0 and the open-day variant.
+  - [ ] `readCrowdPercentiles(db, playerId, gameDate, games)` calls the function once per game of the day with the service-role client, returns `{ challenge, percentile }[]`, skips games with no row, and throws with a clear message on a database error (never returns a partial silent success). Unit tests with a stub client cover rows, no row and error.
+  - [ ] `npm run verify` passes; coverage thresholds unchanged or higher.
+- Notes: Light review (no migration of its own), but it reads scoring data: ask the quality reviewer to check the call arguments against T326. Percentile rounds down so "100%" only appears when every other counted player scored strictly lower.
+
+### T328 Show the crowd percentile on the results page
+- Type: feature
+- Status: todo
+- Depends on: T327
+- Acceptance criteria:
+  - [ ] After a decided day, `/play/results` shows a "Against tonight's crowd" block with one line per game that has a percentile, in the game's lineup order, styled per UI guidelines v4 (poster look); games with no percentile (sample below the minimum) show nothing, and if no game has one the block is absent.
+  - [ ] The values come only from the server (`readCrowdPercentiles` in the page); no client code receives a score or any other player's data. Component test: given `[{ challenge: "flash-count", percentile: 72 }]` the block renders the pinned line from T327; given an empty list it renders nothing.
+  - [ ] The existing results page tests pass unchanged except for added coverage; the share card text is unchanged (percentile never enters the share text).
+  - [ ] Playwright: a local run seeded with 20 or more counted players (use `seed:dev` or a test helper that refuses non-local URLs) shows the line for the player's game; with fewer players the block is absent.
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Full review is already required by batch M13-a (the batch includes T326), so run all three reviewers once. Update the results page doc comment that says percentiles are left out (DECISIONS T157). The Playwright seeding needs counted players with submitted scores for the day; reuse the existing seed helpers rather than adding a script if one fits.
+
+### T329 Shared records library
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A pure function `computeRecords({ runs, deposits, days })` returns: best world streak ever (longest `streak_runs.length`, open run included, with its start date and whether it is still running); biggest single-cycle Vault (the largest sum of `vault_deposits.amount_cents` per `cycle_number`, with the cycle number) and total ever deposited; busiest night (the closed day with the most counted completed players, from `game_day_counters.completed_days`, with its date); hardest night survived (the survived day with the lowest `final_pass_rate`, with the rate, its survival threshold and the date). Each record is `null` when there is no data for it.
+  - [ ] Table tests with fixed fixtures pin exact values, including: two runs (the longer wins), an open run longer than all closed ones, a tie for busiest night (the earlier date wins), a broken day with a lower rate than a survived day (ignored for "hardest survived"), and empty inputs (all `null`).
+  - [ ] `readRecords(db)` reads the four tables with the server client, uses only closed days for the day records, and throws on a database error. Unit test with a stub client.
+  - [ ] No individual player appears in any record; the code reads only aggregate columns (`completed_days`, not `day_results`).
+  - [ ] `npm run verify` passes; the new file counts as streak logic for the 90% coverage rule.
+- Notes: Light review; ask the quality reviewer to check the semantics of `streak_runs` (an open run has `end_date` null) and cycles (each cycle starts a fresh streak, DECISIONS 2026-12-16). Amounts are cents; format with the existing money helper. The picks (streak, Vault, busiest, hardest) are judgment calls: record them. Pass-rate-based records read `final_pass_rate`, which already leaves out flagged and over-limit days (T298).
+
+### T330 Records section on `/history`
+- Type: feature
+- Status: todo
+- Depends on: T329
+- Acceptance criteria:
+  - [ ] `/history` page 1 opens with a "Records" panel above the table (pages 2 and up do not show it), with one row per non-null record in the poster look, each with its figure in the display face and a one-line caption (for example "Longest world streak: 14 nights, still running" and "Hardest night survived: 61% against a line of 60%"). Rows with no data are omitted; with no records at all the panel is absent.
+  - [ ] The caption copy is pinned by component tests for each record and for the "still running" and ended variants; no em dashes, no names, no player counts below the records' own figures.
+  - [ ] The panel renders at 360 px with no horizontal scroll (checked in T333).
+  - [ ] Existing history page and table tests pass unchanged.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Recommend `/history` over `/vault` (see planning notes); `/vault` already shows the total and past donations. Keep the page cache behaviour as it is today; if it is cached, say how long records can be stale in the PR.
+
+### T331 Personal stats library
+- Type: feature
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A pure function `personalStats({ days, attempts, today })` takes the player's `day_results` rows (`game_date`, `wins`, `losses`, `outcome`, `counted`) and submitted attempts (`challenge_type`, `score`), and returns: days played (days with an outcome), days passed, pass rate as a whole percent (null when no days played), current personal streak, best personal streak, and best score per game.
+  - [ ] Personal streak = consecutive game dates with outcome `passed`, over all the player's days regardless of `counted` (this is their own record, not the meter). The current streak counts back from `today`, and today having no outcome yet does not break it; a failed or missing earlier date does. Table tests: [d1 pass, d2 pass, d3 fail, d4 pass] gives best 2, current 1 with today = d4; pass on d1 and d2, nothing yet on d3 with today = d3 gives current 2; a gap day breaks it; empty gives zeros and null rate.
+  - [ ] Best score per game is the highest score in the game's own direction (use the existing engine/score helpers to know whether higher is better) and is `null` for games whose score is hidden from players, which instead report days won and played.
+  - [ ] `readPersonalStats(db, playerId, today)` reads only rows for that player ID and throws on a database error; unit test asserts the `eq("user_id", ...)` filter is applied to both tables.
+  - [ ] `npm run verify` passes.
+- Notes: Light review. Reads attempts and results but changes nothing. The "own record regardless of counted" rule and the choice of pass-based personal streak are judgment calls: record them. Check how scores are compared in the results page and the scoring code before writing the best-score rule.
+
+### T332 `/me` page and links
+- Type: feature
+- Status: todo
+- Depends on: T331
+- Acceptance criteria:
+  - [ ] `/me` ("Your stats") shows days played, days passed with the pass rate, current and best personal streak, and best score or days won per game, in the poster look, with a visible note: "These stats live in this browser. Clear your cookies or use a private window and they start over." The page is `noindex` and never creates a player: with no valid cookie it shows a dry empty state ("Nothing yet. Play tonight's games.") with a link to `/play`.
+  - [ ] Data comes only from the cookie's own player (via `readPlayerId`); no query parameter or path selects another player. Test: a request with player A's cookie never renders player B's numbers (stub client asserts the filter).
+  - [ ] A "Your stats" link appears in the footer on every page (sitewide, per UI guidelines) and on the results page; the header is unchanged. No link in the sitemap.
+  - [ ] The existing test that bans words and links from public pages is updated only where "stats" is concerned; no banned words ("prize", "rules", "sign in" and so on) appear.
+  - [ ] Component tests pin the empty state, a normal state and the "still running" current streak; the page renders at 360 px (checked in T333).
+  - [ ] `npm run verify` and `npm run test:e2e` pass.
+- Notes: Light review. Recommend a new `/me` page over a section of `/history` because `/history` is public and shared and `/me` is private to the cookie; the cookie caveat is stated on the page. Do not read or print cookies in logs.
+
+### T333 M13 end-to-end and phone checks
+- Type: feature
+- Status: todo
+- Depends on: T328, T330, T332
+- Acceptance criteria:
+  - [ ] One Playwright flow: a fresh visitor plays the day, sees the results page (percentile block present when the seeded crowd reaches the minimum, absent when it does not), opens `/history` and sees the Records panel, and opens `/me` showing their own day; a second browser context (fresh player) sees `/me` with the empty state and none of the first player's numbers.
+  - [ ] A 360 px check on `/play/results`, `/history` page 1 and `/me`: no horizontal scroll, text readable.
+  - [ ] The public-page word test (T305) and the em dash check now include `/me`; both pass.
+  - [ ] No response of any new route or page contains another player's ID or score (assert on the page HTML for the seeded crowd's IDs).
+  - [ ] `npm run verify` and `npm run test:e2e` pass; coverage thresholds unchanged or higher.
+- Notes: Light review. Meter-under-load checks stay as they are.
+
+### T334 Docs for M13
+- Type: docs
+- Status: todo
+- Depends on: T333
+- Acceptance criteria:
+  - [ ] `docs/DECISIONS.md` has an entry (dated with the day of the work) for each M13 judgment call: percentile rules (counted only, strictly-lower ties, rounded down, minimum sample placeholder 20, live not snapshot, bank-game wording), the choice of records, records on `/history`, `/me` as a new page, own-record personal streak. The 2026-12-19 owner decision entry already exists; link to it.
+  - [ ] `docs/NEEDS_HUMAN.md` has a "please confirm" entry for the minimum sample size, the records list and the `/me` location, and the DESIGN.md wording entry (written during planning) is kept up to date.
+  - [ ] `README.md` mentions `/me`, the records and the percentile only if it lists pages today; no new environment variables are needed (say so).
+  - [ ] Docs only; `npm run verify` passes.
+- Notes: Light review (docs only). Close the batch with the maintainer run, at most two proposals.
 
 ## M12 Visual redesign: blackout-red propaganda poster
 
@@ -626,12 +756,11 @@ Planning notes for M11:
 
 ### T304 Leaderboards and personal stats (placeholder)
 - Type: feature
-- Status: todo
+- Status: done (replaced by M13, T326+)
 - Depends on: none
 - Acceptance criteria:
-  - [ ] The owner's design is recorded in DESIGN.md (by the owner) before any agent starts this task; the agent then replaces this task with concrete tasks.
-- Notes: DESIGN.md lists leaderboards as Open and lower priority. They must not reward sabotage and must work without accounts. Do not design or build anything here. Not part of any batch until the owner decides.
-- needs-human: A design decision on leaderboards and personal stats (what is shown, whether tied to the cookie player, how sabotage is kept from being rewarded).
+  - [x] Replaced by concrete tasks in M13 Crowd stats after the owner's decision of 2026-12-19 (no ranked leaderboards).
+- Notes: Nothing was built under this ID.
 
 ### T305 M11 end-to-end and phone checks
 - Type: feature

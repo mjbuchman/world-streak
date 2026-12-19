@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-19 — No ranked leaderboards; crowd percentile, shared records and personal stats instead (replaces T304, M13)
+- Choice: The owner decided in chat: no ranked leaderboards. Build three things: (1) "You vs tonight's crowd", a percentile per game on the results page; (2) shared records for the whole crowd (best world streak, biggest Vault, busiest night, hardest night survived); (3) personal stats for the cookie player, visible only to that player. No names, no ranks, no lists of players.
+- Reason: Players have no accounts: a player is a signed cookie and a private window is a fresh player, so ranks would be meaningless and easy to game. Ranks also pull against the shared "everyone vs Cynic" theme and could reward sabotage.
+- How to change it later: see the M13 section of `docs/BACKLOG.md` (T326 to T334); the details of each rule are recorded as they are built.
+- Confirmed by human: yes (chat, 2026-12-19); the details are pending
+
 ### 2026-12-18 — M12 poster calls (T310, T311, T313, T314, T317, T321, T323)
 - Choice: (1) Header: the keyhole wordmark sits left and the `hh:mm:ss` countdown sits right in one bar, on the home page only. Other pages show only the wordmark. Up to 400 px the wordmark is set tighter so both fit at 360 px (T310, T315). (2) The mockup's 10–11 px labels are 12 px, the public minimum (T311). (3) The streak pip row shows at most 15 pips: up to 14 past nights, the glowing latest night and tonight. From 15 nights on, the left-most pip becomes "+" (`pipsFor`, T313). (4) Cynic's sign-off is a plain "C." in keyhole-red slab type, with no "— C.", because the UI rules ban em dashes and an e2e test checks every public page for them (T314, T321). (5) Game colours moved to v4 token names with the same colours. Each renderer has a contrast test, Ink's inks stay at least ΔE 25 apart, and the focus ring is neutral cream. No game needed a contrast exception (T317). (6) The hero headline is `clamp(34px, 11.5vw, 46px)`, not `12.5vw`, so its longest word fits at 360 px in CI (T321). (7) The v2 colour aliases from T308 are gone (T323).
 - Reason: (1) and (6) come from the 360 px checks. (3) The streak can grow without limit, and the row must not wrap. (4) The no-em-dash rule. (2) and (5) keep the contrast and readability tests passing.
