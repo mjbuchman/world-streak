@@ -18,20 +18,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: you approved the D5M blackout-red poster design on Dec 18 and loosened the tone rule; the M12 plan follows it.
 - Agent's recommendation: use the wording above.
 
-### Please confirm the M12 poster calls (M12; blocks nothing)
-- What is needed: a yes, or changes, to the two 2026-12-18 entries in `docs/DECISIONS.md`:
-  - Tokens (T308): label grey `#8A8378`, text on red `#050505`, small red text in light red `#FF6B63`, and Confusing Colors keeps its own board colours.
-  - Countdown: on the home header only.
-  - Labels: 12 px at the smallest.
-  - Pips: at most 15, with a "+" from 15 nights.
-  - Sign-off: a plain "C." with no dash.
-  - Game colours: same colours under v4 names, with a neutral focus ring.
-  - Hero headline: 11.5vw at phone width.
-- Also note: `docs/UI_GUIDELINES.md` is now version 4 (poster). The backlog's planning note still says "version 2" and was left untouched on purpose.
-- Where to put it: reply in chat.
-- Why: these are judgment calls made while building the approved mockup.
-- Agent's recommendation: keep them all as built.
-
 ### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
 - What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
 - Where to put it: if Google instead lands you on the home page, add `https://<your domain>/auth/callback?next=admin` (or `https://<your domain>/**`) under Supabase dashboard → Authentication → URL Configuration → Redirect URLs.
@@ -121,6 +107,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
 - **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
 - **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
 - **Fresh streak each cycle** (Dec 16, 2026): confirmed by the owner (T286).

@@ -328,7 +328,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T324 Delete the dead PrizeCycle panel and its prize-line helpers
 - Type: maintenance
-- Status: todo
+- Status: done
 - Depends on: none
 - Acceptance criteria:
   - [ ] `src/components/PrizeCycle.tsx`, `.module.css` and `.test.tsx` are deleted; nothing references them.
@@ -338,7 +338,7 @@ Planning notes for M12 (written so builders do not need the mockup to understand
 
 ### T325 Refresh the README after the Cynic pivot
 - Type: maintenance
-- Status: todo
+- Status: done
 - Depends on: none
 - Acceptance criteria:
   - [ ] The "Play-testing a prize cycle and the draw" paragraph is checked against the code and rewritten for the Vault and charity flow, or removed.

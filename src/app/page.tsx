@@ -42,7 +42,6 @@ async function homeGames(db: Db, playerId: string | null, now: Date): Promise<Ho
 /**
  * Home, the poster (T314): Cynic's red banner with the page's h1, the Vault, the live meter, the
  * world streak, tonight's orders and Cynic's sign-off. The countdown is in the header bar (T310).
- * The prize panel (PrizeCycle) is hidden since the sweepstakes was dropped (T281).
  */
 export default async function Home() {
   // Outside the try: reading the request cookies is how Next.js learns the page is dynamic.
