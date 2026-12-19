@@ -1,5 +1,4 @@
-// Money as the pages show it. The prize-cycle lines and reader went with the hidden PrizeCycle
-// panel (T324); the cycle rules themselves live in the cycle migrations.
+// Money as the pages show it.
 
 /** "$200", or "$200.50" when there are cents. */
 export function dollars(cents: number): string {
