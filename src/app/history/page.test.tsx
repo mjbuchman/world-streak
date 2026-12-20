@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Records } from "@/lib/streak/records";
 import type { HistoryPage as History } from "@/lib/streak/streak";
 
 const readHistory = vi.hoisted(() => vi.fn<(db: unknown, page: number) => Promise<History | null>>());
@@ -15,6 +16,10 @@ vi.mock("@/lib/streak/streak", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/streak/streak")>()),
   readHistory,
 }));
+const readRecords = vi.hoisted(() => vi.fn<() => Promise<Records>>());
+vi.mock("@/lib/streak/records", () => ({ readRecords }));
+vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: vi.fn(() => ({})) }));
+const NO_RECORDS: Records = { longestStreak: null, biggestVault: null, totalDepositedCents: null, busiestNight: null, hardestSurvived: null };
 
 import HistoryPage from "./page";
 
@@ -32,6 +37,27 @@ const oneDay: History = {
 const visit = (search: Record<string, string | string[] | undefined>) => HistoryPage({ searchParams: Promise.resolve(search) });
 
 describe("/history", () => {
+  beforeEach(() => readRecords.mockResolvedValue(NO_RECORDS));
+
+  it("opens page 1 with the records panel above the table (T330)", async () => {
+    readHistory.mockResolvedValue(oneDay);
+    readRecords.mockResolvedValue({ ...NO_RECORDS, busiestNight: { gameDate: "2026-11-09", players: 40 } });
+    render(await visit({}));
+    const panel = screen.getByRole("region", { name: "Records" });
+    expect(panel.textContent).toContain("40 players");
+    expect(panel.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows no records panel past page 1, or with no records", async () => {
+    readHistory.mockResolvedValue({ ...oneDay, page: 2, pageCount: 2 });
+    render(await visit({ page: "2" }));
+    expect(readRecords).not.toHaveBeenCalled();
+    cleanup();
+    readHistory.mockResolvedValue(oneDay);
+    render(await visit({}));
+    expect(screen.queryByRole("region", { name: "Records" })).toBeNull();
+  });
+
   it("has an ad slot below the table (T44)", async () => {
     vi.stubEnv("NEXT_PUBLIC_ADS_PLACEHOLDER", "true");
     vi.stubEnv("NODE_ENV", "development");

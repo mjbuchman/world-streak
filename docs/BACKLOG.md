@@ -139,7 +139,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T326 Crowd percentile function and index
 - Type: infra
-- Status: in-progress
+- Status: done (#270)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `public.crowd_percentile(p_user uuid, p_date date, p_challenge text)` returning one row `(sample integer, below integer, equal integer)` or no row: `sample` counts submitted attempts with a non-null score for that date and game whose player's `day_results.counted` is true; `below` and `equal` count the other counted players' scores strictly lower than and equal to the caller's own stored score (taken from `attempts`, never passed in). No row when the player has no submitted, counted attempt for that game and day.
@@ -152,7 +152,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T327 Percentile library and wording
 - Type: feature
-- Status: in-progress
+- Status: done (#270)
 - Depends on: T326
 - Acceptance criteria:
   - [ ] `MIN_PERCENTILE_SAMPLE` (placeholder 20) lives in `src/config` as a named constant with a comment saying it is a placeholder.
@@ -164,7 +164,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T328 Show the crowd percentile on the results page
 - Type: feature
-- Status: in-progress
+- Status: done (#270)
 - Depends on: T327
 - Acceptance criteria:
   - [ ] After a decided day, `/play/results` shows a "Against tonight's crowd" block with one line per game that has a percentile, in the game's lineup order, styled per UI guidelines v4 (poster look); games with no percentile (sample below the minimum) show nothing, and if no game has one the block is absent.
@@ -176,7 +176,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T329 Shared records library
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A pure function `computeRecords({ runs, deposits, days })` returns: best world streak ever (longest `streak_runs.length`, open run included, with its start date and whether it is still running); biggest single-cycle Vault (the largest sum of `vault_deposits.amount_cents` per `cycle_number`, with the cycle number) and total ever deposited; busiest night (the closed day with the most counted completed players, from `game_day_counters.completed_days`, with its date); hardest night survived (the survived day with the lowest `final_pass_rate`, with the rate, its survival threshold and the date). Each record is `null` when there is no data for it.
@@ -188,7 +188,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T330 Records section on `/history`
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T329
 - Acceptance criteria:
   - [ ] `/history` page 1 opens with a "Records" panel above the table (pages 2 and up do not show it), with one row per non-null record in the poster look, each with its figure in the display face and a one-line caption (for example "Longest world streak: 14 nights, still running" and "Hardest night survived: 61% against a line of 60%"). Rows with no data are omitted; with no records at all the panel is absent.

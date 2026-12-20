@@ -18,6 +18,12 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 - How to change it later: see the M13 section of `docs/BACKLOG.md` (T326 to T334); the details of each rule are recorded as they are built.
 - Confirmed by human: yes (chat, 2026-12-19); the details are pending
 
+### 2026-12-20 — Shared records on /history (T329, T330)
+- Choice: Four records, on page 1 of `/history` above the table: longest world streak (open run included, "still running"; a tie keeps the earlier run), biggest single-cycle Vault (with the total ever deposited in its caption), busiest night (most counted completed players on a closed day; a tie keeps the earlier date; nights nobody played are skipped) and hardest night survived (lowest `final_pass_rate` among survived days, with its line). An ended streak reads "From <date>, until Cynic won." Records are read live on each visit (the page is not cached).
+- Reason: The M13 plan named these four; `/history` is about the crowd's days while `/vault` stays about money.
+- How to change it later: `computeRecords` in `src/lib/streak/records.ts`; the copy in `recordRows` in `src/components/RecordsPanel.tsx`.
+- Confirmed by human: pending
+
 ### 2026-12-19 — Crowd percentile details (T326, T327, T328)
 - Choice: (1) "Below" means a worse score by the game's `challenge_types.direction`, so a lower-better game would still compare the right way (every game in the pool is higher-better today). (2) A game shows its line only with at least `MIN_PERCENTILE_SAMPLE` = 20 counted players, the player included (placeholder). (3) Wording: "You beat 72% of tonight's players so far at Swift Sum.", "You beat all of tonight's players so far at ...", and for 0 "Nobody scored lower at ... Cynic notes it." (not "Everyone else did better", which is false when others tied). The results page always says "so far", since a day's results show before its deadline. (4) Only finished games (won or lost) are asked; a game started and left has no score.
 - Reason: The backlog left the exact 100 and 0 wording and the minimum to the build; ties make "everyone else did better" untrue.
