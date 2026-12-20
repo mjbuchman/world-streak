@@ -26,7 +26,7 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 
 ### 2026-12-20 — Personal stats on /me (T331, T332)
 - Choice: The player's own record over all their days, counted or not (it is not the meter). Their streak is consecutive passed nights; it counts back from tonight, and tonight with no result yet does not break it. Best score is shown only for the Tower and Trail Trace, whose scores players already see; the bank games show games won of played. A player with nothing played gets the empty state, as does a visitor with no cookie (no player is created). The page links from the footer and the results page; not in the header or the sitemap, and noindex. Which games show a score now lives in `SCORE_SHOWN` (`src/config/challenges.ts`), held equal to the challenge UI by a test.
-- Reason: The M13 plan; a cookie player has nothing but their own nights, and the hidden bank scores must stay hidden (T225).
+- Reason: The M13 plan, following the owner's decision of 2026-12-19 above; a cookie player has nothing but their own nights, and the hidden bank scores must stay hidden (T225). A page of its own rather than a section of `/history`, because `/history` is public and shared while these numbers belong to one browser.
 - How to change it later: `personalStats` in `src/lib/streak/personal.ts`; the copy in `src/components/PersonalStatsPanel.tsx` and `src/app/me/page.tsx`.
 - Confirmed by human: pending
 

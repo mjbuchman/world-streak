@@ -157,7 +157,8 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   expect(await shareFromResults(page)).toContain("I passed today.\n✅❌✅");
   await expectPublicPage(page);
 
-  for (const path of ["/practice", "/vault", "/history", "/privacy", "/terms"]) {
+  // /me (T333) now shows this player's passed day.
+  for (const path of ["/practice", "/vault", "/history", "/me", "/privacy", "/terms"]) {
     await gotoReady(page, path);
     await expectPublicPage(page);
   }
@@ -179,4 +180,15 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   await gotoReady(page, "/vault");
   await expect(heading(page, `This cycle: ${dollars(total)}`)).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: longDayLabel(yesterday) })).toContainText(dollars(deposit.amount_cents));
+
+  // With a deposit there is a Vault record, so /history page 1 opens with the Records panel (T333).
+  await gotoReady(page, "/history");
+  const records = page.getByRole("region", { name: "Records" });
+  await expect(records).toContainText("Biggest Vault");
+  // The panel's own box only: the admin is signed in now, and the admin's header is not a public page's.
+  const box = (await records.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width, "the Records panel's right edge").toBeLessThanOrEqual(page.viewportSize()!.width);
+  const [scrollWidth, clientWidth] = await records.evaluate((panel) => [panel.scrollWidth, panel.clientWidth]);
+  expect(scrollWidth, "the Records panel's content overflows").toBeLessThanOrEqual(clientWidth);
 });
