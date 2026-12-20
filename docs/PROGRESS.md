@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: M13 crowd stats (plan #269, approved Dec 19; replaces T304). M13-a to M13-d done; waiting on the owner's M13 play-test. Maintainer tasks T335, T336 are todo.
+- Active task: M13 crowd stats (plan #269, approved Dec 19; replaces T304). M13 done; play-test passed Dec 20; maintenance T335, T336 done. Only owner-blocked work left.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-20 M13 maintenance (T335, T336, #275): `dbOneOf` and `dataOrThrow` in `src/lib/db/rows.ts` used by the three M13 readers (same messages); stats edge-case tests, which found a repeated date cutting the best streak short (now de-duplicated). M13 play-test passed.
 - 2026-12-20 M13-d (T333, T334, #273): e2e checks for `/me` (own day, fresh-browser empty state, no cookie), the Records panel after a Vault deposit, and no other player's ID on the new pages; M13 decisions and please-confirms. CI attempt 2: page-wide fit fails once the admin is signed in (admin header), so that step checks the panel's box. Maintainer: T335 (shared DB guards), T336 (stats edge cases).
 - 2026-12-20 M13-c (T331, T332, #272): personal stats library and `/me` ("Your nights", "Your games", empty state, noindex, never creates a player); "Your stats" in the footer and on the results page. `SCORE_SHOWN` in `src/config/challenges.ts` lets server code know the hidden-score games.
 - 2026-12-20 M13-b (T329, T330, #271): `computeRecords`/`readRecords` (longest world streak, biggest Vault and total, busiest night, hardest night survived; aggregates only) and a "Records" poster panel on `/history` page 1. No migration.
