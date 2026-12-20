@@ -4,12 +4,13 @@ import styles from "./SiteFooter.module.css";
 
 // The official rules link (T38) is hidden since the sweepstakes was dropped (T281).
 const LINKS = [
+  { href: "/me", label: "Your stats" },
   { href: "/vault", label: "The Vault" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
 ] as const;
 
-/** On every page: how the Vault works, terms and privacy (T279, T289), and where the Vault's money comes from. */
+/** On every page: your stats (T332), how the Vault works, terms and privacy (T279, T289), and where the Vault's money comes from. */
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>

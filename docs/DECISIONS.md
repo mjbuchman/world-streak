@@ -24,6 +24,12 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 - How to change it later: `computeRecords` in `src/lib/streak/records.ts`; the copy in `recordRows` in `src/components/RecordsPanel.tsx`.
 - Confirmed by human: pending
 
+### 2026-12-20 — Personal stats on /me (T331, T332)
+- Choice: The player's own record over all their days, counted or not (it is not the meter). Their streak is consecutive passed nights; it counts back from tonight, and tonight with no result yet does not break it. Best score is shown only for the Tower and Trail Trace, whose scores players already see; the bank games show games won of played. A player with nothing played gets the empty state, as does a visitor with no cookie (no player is created). The page links from the footer and the results page; not in the header or the sitemap, and noindex. Which games show a score now lives in `SCORE_SHOWN` (`src/config/challenges.ts`), held equal to the challenge UI by a test.
+- Reason: The M13 plan; a cookie player has nothing but their own nights, and the hidden bank scores must stay hidden (T225).
+- How to change it later: `personalStats` in `src/lib/streak/personal.ts`; the copy in `src/components/PersonalStatsPanel.tsx` and `src/app/me/page.tsx`.
+- Confirmed by human: pending
+
 ### 2026-12-19 — Crowd percentile details (T326, T327, T328)
 - Choice: (1) "Below" means a worse score by the game's `challenge_types.direction`, so a lower-better game would still compare the right way (every game in the pool is higher-better today). (2) A game shows its line only with at least `MIN_PERCENTILE_SAMPLE` = 20 counted players, the player included (placeholder). (3) Wording: "You beat 72% of tonight's players so far at Swift Sum.", "You beat all of tonight's players so far at ...", and for 0 "Nobody scored lower at ... Cynic notes it." (not "Everyone else did better", which is false when others tied). The results page always says "so far", since a day's results show before its deadline. (4) Only finished games (won or lost) are asked; a game started and left has no score.
 - Reason: The backlog left the exact 100 and 0 wording and the minimum to the build; ties make "everyone else did better" untrue.

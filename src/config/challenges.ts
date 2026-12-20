@@ -24,6 +24,19 @@ export const CHALLENGE_TAGLINES: Record<ChallengeType, string> = {
   ink: "30 colour words in a row: tap the colour of the ink, not the word. Slow and wrong answers drain your time bank.",
 };
 
+/**
+ * Whether players ever see the challenge's score (T225); the bank games show only rounds and pass
+ * or fail. Server code reads it here (T331); the challenge UI states the same and a test holds them equal.
+ */
+export const SCORE_SHOWN: Record<ChallengeType, boolean> = {
+  stacking: true,
+  "inner-clock": false,
+  "flash-count": false,
+  "echo-path": true,
+  "fair-split": false,
+  ink: false,
+};
+
 /** Each challenge's practice page (the route folders are named after the types). */
 export function practicePath(type: ChallengeType): string {
   return `/practice/${type}`;
