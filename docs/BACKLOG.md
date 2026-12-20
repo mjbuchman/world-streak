@@ -246,6 +246,27 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
   - [ ] Docs only; `npm run verify` passes.
 - Notes: Light review (docs only). Close the batch with the maintainer run, at most two proposals.
 
+### T335 One helper for database enum guards and lookup errors
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `dbOutcome` (`src/lib/streak/records.ts`) and `dbDayOutcome` (`src/lib/streak/personal.ts`) become one generic guard (beside `src/lib/db/numeric.ts`), unit-tested for accepted and rejected values.
+  - [ ] The repeated `if (reply.error) throw new Error(\`X lookup failed: ...\`)` blocks in `records.ts`, `personal.ts` and `crowd.ts` use one small helper; the messages stay the same.
+  - [ ] `npm run verify` passes; no behaviour changes.
+- Notes: Maintainer proposal (M13). Light review.
+
+### T336 Pin the M13 stats edge cases
+- Type: maintenance
+- Status: todo
+- Depends on: none
+- Acceptance criteria:
+  - [ ] `personalStats`: a streak across a month and a year boundary, and duplicate dates, give the right current and best streak.
+  - [ ] A test iterates `CHALLENGE_TYPES` and checks `best` is null exactly where `SCORE_SHOWN` is false, so a new game cannot skip the flag.
+  - [ ] `percentileOf` at exactly `MIN_PERCENTILE_SAMPLE`, and `computeRecords` ties on pass rate, are pinned if not already.
+  - [ ] `npm run verify` passes; coverage thresholds not lowered.
+- Notes: Maintainer proposal (M13), trimmed: the readers' error paths are already unit-tested. Check the coverage report first and add only what is missing. Light review.
+
 ## M12 Visual redesign: blackout-red propaganda poster
 
 Goal: the owner opens the site and sees the approved poster look on every player-facing page (home matches `docs/mockups-m12-home.dc.html`), with real Vault, meter and streak data, and plays a full day on a phone with every game readable on the dark grainy background. Behaviour, data and rules do not change.
