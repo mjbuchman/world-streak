@@ -61,6 +61,11 @@ describe("computeRecords", () => {
     ];
     expect(computeRecords({ ...EMPTY, days }).hardestSurvived).toEqual({ gameDate: "2027-01-02", passRate: 0.61, threshold: 0.6 });
   });
+
+  it("keeps the earlier night when two survived at the same rate", () => {
+    const days = [day("2027-01-05", { finalPassRate: 0.65 }), day("2027-01-04", { finalPassRate: 0.65 })];
+    expect(computeRecords({ ...EMPTY, days }).hardestSurvived?.gameDate).toBe("2027-01-04");
+  });
 });
 
 const RUNS: FakeResult = { data: [{ start_date: "2027-01-01", length: 2, end_date: null }], error: null };

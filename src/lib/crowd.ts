@@ -4,6 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CHALLENGE_NAMES } from "@/config/challenges";
 import { MIN_PERCENTILE_SAMPLE } from "@/config/crowd";
+import { dataOrThrow } from "@/lib/db/rows";
 import type { ChallengeType } from "@/challenges/shared/types";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -34,9 +35,8 @@ export async function readCrowdPercentiles(
 ): Promise<CrowdPercentile[]> {
   const rows = await Promise.all(
     games.map(async (challenge) => {
-      const { data, error } = await db.rpc("crowd_percentile", { p_user: playerId, p_date: gameDate, p_challenge: challenge });
-      if (error) throw new Error(`Crowd percentile failed: ${error.message}`);
-      const row = data[0];
+      const reply = await db.rpc("crowd_percentile", { p_user: playerId, p_date: gameDate, p_challenge: challenge });
+      const row = dataOrThrow(reply, "Crowd percentile")[0];
       const percentile = row ? percentileOf(row) : null;
       return percentile === null ? null : { challenge, percentile };
     }),

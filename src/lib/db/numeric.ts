@@ -13,7 +13,7 @@ export const numericSchema = z
 const integerSchema = z.number().int();
 
 /** The value as it appears in an error message (undefined has no JSON form). */
-const shown = (value: unknown) => JSON.stringify(value) ?? String(value);
+export const shown = (value: unknown) => JSON.stringify(value) ?? String(value);
 
 /** Reads a numeric column; throws naming `field` when the value is not a finite number. */
 export function dbNumber(value: unknown, field: string): number {
