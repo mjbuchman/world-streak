@@ -12,14 +12,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Push the crowd percentile migration before PR M13-a merges (blocks T326, T327, T328)
-- What is needed: run `npx supabase db push --remote` from the M13-a branch (`task/T326-T328-crowd-percentile`) once its PR is open, then tell me. It adds one index and the `crowd_percentile` function (server only); nothing calls it until the PR merges.
-- Where to put it: your terminal; reply "pushed" in chat.
-- Why: production must have the function before the results page asks for it (deployment rule).
-- Agent's recommendation: push, then I turn on auto-merge.
-
 ### Please confirm the personal stats (M13-c; blocks nothing)
-- What is needed: a yes, or changes, to the DECISIONS entry "Personal stats on /me": every night counts toward your own streak, best scores only for the Tower and Trail Trace, and the copy ("Your nights", "Still running.", "Nothing yet. Play tonight's games.").
+- What is needed: a yes, or changes, to the DECISIONS entry "Personal stats on /me": `/me` as its own page (linked from the footer and the results page), every night counts toward your own streak, best scores only for the Tower and Trail Trace, and the copy ("Your nights", "Still running.", "Nothing yet. Play tonight's games.").
 - Where to put it: reply in chat, or after the M13 play-test.
 - Agent's recommendation: keep them.
 

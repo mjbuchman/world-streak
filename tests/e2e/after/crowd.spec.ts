@@ -70,4 +70,34 @@ test("the results page compares the player with tonight's crowd only once enough
     "Nobody scored lower at Second Sense. Cynic notes it.",
     "Nobody scored lower at Trail Trace. Cynic notes it.",
   ]);
+
+  // T333: no page shows any seeded player's ID; /me shows only this player's own day.
+  const mine = (await playerIdOf(context))!;
+  const rows = await must(db.from("day_results").select("user_id").eq("game_date", gameDateAt(new Date())).neq("user_id", mine));
+  const others = (rows as { user_id: string }[]).map((row) => row.user_id);
+  expect(others.length).toBeGreaterThanOrEqual(MIN_PERCENTILE_SAMPLE);
+  const expectNoOtherPlayer = async () => {
+    const html = await page.content();
+    for (const id of others) expect(html, "another player's ID on the page").not.toContain(id);
+  };
+  await expectNoOtherPlayer();
+
+  await page.getByRole("link", { name: "Your stats" }).first().click();
+  await expect(page).toHaveURL("/me");
+  await expect(page.getByRole("region", { name: "Your nights" })).toContainText("0 passed, 0%.");
+  await expect(page.getByRole("region", { name: "Your games" })).toContainText("Trail Trace");
+  await expectNoOtherPlayer();
+  await gotoReady(page, "/history");
+  await expectNoOtherPlayer();
+});
+
+test("a fresh visitor's /me is empty and shows none of another player's numbers, creating no player (T333)", async ({ browser }) => {
+  const fresh = await browser.newContext();
+  const page = await fresh.newPage();
+  await gotoReady(page, "/me");
+  await expect(page.getByText("Nothing yet. Play tonight's games.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Play tonight" })).toHaveAttribute("href", "/play");
+  await expect(page.getByRole("region", { name: "Your nights" })).toHaveCount(0);
+  expect(await playerIdOf(fresh)).toBeNull();
+  await fresh.close();
 });

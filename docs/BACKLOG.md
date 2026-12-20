@@ -200,7 +200,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T331 Personal stats library
 - Type: feature
-- Status: in-progress
+- Status: done (#272)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A pure function `personalStats({ days, attempts, today })` takes the player's `day_results` rows (`game_date`, `wins`, `losses`, `outcome`, `counted`) and submitted attempts (`challenge_type`, `score`), and returns: days played (days with an outcome), days passed, pass rate as a whole percent (null when no days played), current personal streak, best personal streak, and best score per game.
@@ -212,7 +212,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T332 `/me` page and links
 - Type: feature
-- Status: in-progress
+- Status: done (#272)
 - Depends on: T331
 - Acceptance criteria:
   - [ ] `/me` ("Your stats") shows days played, days passed with the pass rate, current and best personal streak, and best score or days won per game, in the poster look, with a visible note: "These stats live in this browser. Clear your cookies or use a private window and they start over." The page is `noindex` and never creates a player: with no valid cookie it shows a dry empty state ("Nothing yet. Play tonight's games.") with a link to `/play`.
@@ -225,7 +225,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T333 M13 end-to-end and phone checks
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T328, T330, T332
 - Acceptance criteria:
   - [ ] One Playwright flow: a fresh visitor plays the day, sees the results page (percentile block present when the seeded crowd reaches the minimum, absent when it does not), opens `/history` and sees the Records panel, and opens `/me` showing their own day; a second browser context (fresh player) sees `/me` with the empty state and none of the first player's numbers.
@@ -237,7 +237,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T334 Docs for M13
 - Type: docs
-- Status: todo
+- Status: in-progress
 - Depends on: T333
 - Acceptance criteria:
   - [ ] `docs/DECISIONS.md` has an entry (dated with the day of the work) for each M13 judgment call: percentile rules (counted only, strictly-lower ties, rounded down, minimum sample placeholder 20, live not snapshot, bank-game wording), the choice of records, records on `/history`, `/me` as a new page, own-record personal streak. The 2026-12-19 owner decision entry already exists; link to it.

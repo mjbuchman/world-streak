@@ -157,7 +157,8 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   expect(await shareFromResults(page)).toContain("I passed today.\n✅❌✅");
   await expectPublicPage(page);
 
-  for (const path of ["/practice", "/vault", "/history", "/privacy", "/terms"]) {
+  // /me (T333) now shows this player's passed day.
+  for (const path of ["/practice", "/vault", "/history", "/me", "/privacy", "/terms"]) {
     await gotoReady(page, path);
     await expectPublicPage(page);
   }
@@ -179,4 +180,10 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   await gotoReady(page, "/vault");
   await expect(heading(page, `This cycle: ${dollars(total)}`)).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: longDayLabel(yesterday) })).toContainText(dollars(deposit.amount_cents));
+
+  // With a deposit there is a Vault record, so /history page 1 opens with the Records panel (T333).
+  await gotoReady(page, "/history");
+  await expect(page.getByRole("region", { name: "Records" })).toContainText("Biggest Vault");
+  // Fit only: the admin is signed in now, so the public-page word check no longer applies.
+  await expectFitsPhone(page);
 });
