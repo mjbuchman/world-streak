@@ -1,0 +1,19 @@
+.heading {
+  margin: 0;
+  font-family: var(--fs-font-poster);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--fs-color-cream-light);
+}
+
+.lines {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lines li::marker {
+  color: var(--fs-color-red);
+}
