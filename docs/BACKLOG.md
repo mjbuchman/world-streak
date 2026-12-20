@@ -139,7 +139,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T326 Crowd percentile function and index
 - Type: infra
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A migration adds `public.crowd_percentile(p_user uuid, p_date date, p_challenge text)` returning one row `(sample integer, below integer, equal integer)` or no row: `sample` counts submitted attempts with a non-null score for that date and game whose player's `day_results.counted` is true; `below` and `equal` count the other counted players' scores strictly lower than and equal to the caller's own stored score (taken from `attempts`, never passed in). No row when the player has no submitted, counted attempt for that game and day.
@@ -152,7 +152,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T327 Percentile library and wording
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T326
 - Acceptance criteria:
   - [ ] `MIN_PERCENTILE_SAMPLE` (placeholder 20) lives in `src/config` as a named constant with a comment saying it is a placeholder.
@@ -164,7 +164,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T328 Show the crowd percentile on the results page
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T327
 - Acceptance criteria:
   - [ ] After a decided day, `/play/results` shows a "Against tonight's crowd" block with one line per game that has a percentile, in the game's lineup order, styled per UI guidelines v4 (poster look); games with no percentile (sample below the minimum) show nothing, and if no game has one the block is absent.

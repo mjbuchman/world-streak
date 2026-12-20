@@ -12,6 +12,18 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Push the crowd percentile migration before PR M13-a merges (blocks T326, T327, T328)
+- What is needed: run `npx supabase db push --remote` from the M13-a branch (`task/T326-T328-crowd-percentile`) once its PR is open, then tell me. It adds one index and the `crowd_percentile` function (server only); nothing calls it until the PR merges.
+- Where to put it: your terminal; reply "pushed" in chat.
+- Why: production must have the function before the results page asks for it (deployment rule).
+- Agent's recommendation: push, then I turn on auto-merge.
+
+### Please confirm the crowd percentile details (M13-a; blocks nothing)
+- What is needed: a yes, or changes, to the DECISIONS entry "Crowd percentile details": minimum 20 players per game (placeholder), the wording for 100% and 0% ("Nobody scored lower at ... Cynic notes it."), and "so far" on the results page.
+- Where to put it: reply in chat.
+- Why: the backlog left these to the build.
+- Agent's recommendation: keep them; revisit the minimum once real traffic shows.
+
 ### Please update DESIGN.md: leaderboards and personal stats (M13; blocks nothing)
 - What is needed: replace the Open paragraph "Leaderboards and personal stats (Open, lower priority)" and its item in the Open list with: "**Crowd stats (Decided)**: no ranked leaderboards; players have no accounts, so a rank would mean nothing and could reward sabotage, and it pulls against the shared fight with Cynic. Instead: (1) after a scored run the results page shows the player's percentile against tonight's counted players for each game (flagged and over-limit days excluded, ties beat nobody, hidden until a minimum number of players has played); (2) shared records for the whole crowd on the history page (best world streak, biggest Vault, busiest night, hardest night survived); (3) personal stats on the player's own cookie (days played and passed, personal streaks, best score per game), visible only to that player and stated to live in this browser. No names or other players' rows are ever shown." Also mark "Results page after the run (percentile, score distribution, history)" as partly decided (percentile and history; no score distribution yet).
 - Where to put it: `docs/DESIGN.md` (agents never edit it).

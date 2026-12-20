@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   readPlayerId: vi.fn<() => string | null>(),
   todaysDay: vi.fn(),
+  readCrowdPercentiles: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
@@ -17,6 +18,7 @@ vi.mock("@/lib/player", () => ({ readPlayerId: m.readPlayerId }));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => m.adminClient }));
 vi.mock("@/lib/attempts/today", () => ({ todaysDay: m.todaysDay }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+vi.mock("@/lib/crowd", async (actual) => ({ ...(await actual<typeof import("@/lib/crowd")>()), readCrowdPercentiles: m.readCrowdPercentiles }));
 // Stand-ins that show what they were given; the meter and share card fetch on their own.
 vi.mock("@/components/Meter", () => ({ Meter: () => <section data-meter /> }));
 vi.mock("@/components/ShareCard", () => ({
@@ -69,6 +71,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.readPlayerId.mockReturnValue("player-1");
   m.todaysDay.mockResolvedValue(passedDay);
+  m.readCrowdPercentiles.mockResolvedValue([]);
 });
 
 describe("ResultsPage", () => {
@@ -171,5 +174,24 @@ describe("ResultsPage", () => {
     const [verdict, share, meter, ad] = ["<h2", "data-share", "data-meter", 'data-ad-slot="play-result"'].map((mark) => html.indexOf(mark));
     expect(verdict).toBeGreaterThanOrEqual(0);
     expect(verdict < share && share < meter && meter < ad).toBe(true);
+  });
+
+  it("asks the crowd percentile, server side, only for the games the player finished (T328)", async () => {
+    m.todaysDay.mockResolvedValueOnce(failedDay);
+    await render();
+    expect(m.readCrowdPercentiles).toHaveBeenCalledWith(m.adminClient, "player-1", "2026-11-08", ["stacking", "inner-clock"]);
+  });
+
+  it("shows the crowd lines between the day and the share card, open-day wording (T328)", async () => {
+    m.readCrowdPercentiles.mockResolvedValueOnce([{ challenge: "flash-count", percentile: 72 }]);
+    const html = (await render()).replace(/&#x27;/g, "'");
+    expect(html).toContain("Against tonight's crowd");
+    expect(html).toContain("You beat 72% of tonight's players so far at Swift Sum.");
+    expect(html.indexOf("Against tonight's crowd")).toBeLessThan(html.indexOf("data-share"));
+    expect(html.indexOf("Against tonight's crowd")).toBeGreaterThan(html.indexOf("Game 3:"));
+  });
+
+  it("leaves the crowd block out when no game has a percentile (T328)", async () => {
+    expect(await render()).not.toContain("tonight&#x27;s crowd");
   });
 });

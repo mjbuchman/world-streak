@@ -458,6 +458,11 @@ isOneToOne: false
 "close_game_day_unchecked":
 { Args: { "d": string }; Returns: string
                            },
+"crowd_percentile":
+{ Args: { "p_challenge": string,"p_date": string,"p_user": string }; Returns: {
+              "below": number,"equal": number,"sample": number
+            }[]
+                           },
 "cycle_drawable":
 { Args: { "c": Omit<Database["public"]['Tables']["cycles"]['Row'], Database["public"]['Tables']["cycles"]['ComputedFields']> }; Returns: boolean
                            },
