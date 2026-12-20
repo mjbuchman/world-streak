@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: M12 poster redesign (plan #253, approved Dec 18), is built (T308–T323); M12 play-test and all its design calls approved Dec 19. Maintenance T324, T325 done. T304 (leaderboards placeholder) waits on the owner.
+- Active task: M13 crowd stats (plan #269, approved Dec 19; replaces T304). M13-a done; M13-b (T329, T330) in progress.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-20 M13-a (T326-T328, #270): `crowd_percentile` function (service_role only, direction-aware), percentile maths and wording, "Against tonight's crowd" block on the results page (hidden below 20 counted players per game). Migration pushed by the owner. Local e2e note: repeated runs trip the app's own sign-in rate limit; clear `rate_limits` sign-in rows locally.
 - 2026-12-19 M12 maintenance (T324, T325): dead PrizeCycle panel and the prize-cycle lines and reader deleted (only `dollars` and the config-vs-migration checks stay); README's prize-draw paragraph rewritten for the Vault, rate limits marked by what is active, player-cookie play-testing. M12 play-test passed.
 - 2026-12-18 M12-l (T322): DECISIONS and please-confirm entries for the M12 calls, DESIGN.md tone wording proposal (gold only for the monocle), UI guidelines v4 noted. Maintainer: T324 (dead PrizeCycle), T325 (stale README prize and rate-limit text).
 - 2026-12-18 M12-k (T323), PR #266: the last v2 colour aliases in CSS were renamed to the v4 tokens (same colours) and the alias block was deleted. A test now checks that it stays gone. CI passed on the first try.

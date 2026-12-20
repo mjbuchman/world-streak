@@ -18,6 +18,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: production must have the function before the results page asks for it (deployment rule).
 - Agent's recommendation: push, then I turn on auto-merge.
 
+### Please confirm the shared records (M13-b; blocks nothing)
+- What is needed: a yes, or changes, to the DECISIONS entry "Shared records on /history": the four records, their tie rules and the captions (for example "From Jan 5, 2027, until Cynic won.").
+- Where to put it: reply in chat, or after the M13 play-test.
+- Agent's recommendation: keep them.
+
 ### Please confirm the crowd percentile details (M13-a; blocks nothing)
 - What is needed: a yes, or changes, to the DECISIONS entry "Crowd percentile details": minimum 20 players per game (placeholder), the wording for 100% and 0% ("Nobody scored lower at ... Cynic notes it."), and "so far" on the results page.
 - Where to put it: reply in chat.
