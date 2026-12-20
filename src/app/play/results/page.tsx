@@ -61,6 +61,9 @@ export default async function ResultsPage() {
               Play the last game
             </LinkButton>
           )}
+          <LinkButton href="/me" variant="secondary">
+            Your stats
+          </LinkButton>
           <LinkButton href="/" variant="secondary">
             Back to home
           </LinkButton>

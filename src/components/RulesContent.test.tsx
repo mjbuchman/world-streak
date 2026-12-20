@@ -44,6 +44,7 @@ describe("SiteFooter", () => {
     expect(screen.queryByRole("link", { name: "Official rules" })).toBeNull();
     expect(screen.getByRole("link", { name: "Terms" }).getAttribute("href")).toBe("/terms");
     expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/privacy");
+    expect(screen.getByRole("link", { name: "Your stats" }).getAttribute("href")).toBe("/me");
   });
 
   it("links to how the Vault works and says on every page that ads never fund the Vault (T289)", () => {

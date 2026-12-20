@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHALLENGE_TYPES } from "@/challenges/shared/types";
+import { SCORE_SHOWN } from "@/config/challenges";
 
 // The games have their own tests; here stand-ins finish with fixed raw results.
 vi.mock("@/components/stacking/StackingGame", () => ({
@@ -85,6 +86,7 @@ describe("challengeUi", () => {
     ["ink", false],
   ] as const)("shows %s's score: %s (T225)", (type, shown) => {
     expect(challengeUi(type).showScore).toBe(shown);
+    expect(SCORE_SHOWN[type]).toBe(shown);
   });
 
   it("explains Swift Sum's five rounds and its dot bank (T186)", () => {

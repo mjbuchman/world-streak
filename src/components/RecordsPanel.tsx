@@ -37,24 +37,28 @@ export function recordRows({ longestStreak, biggestVault, totalDepositedCents, b
   return rows;
 }
 
-/** The whole crowd's records, above the history table. No names; with no record there is no panel. */
-export function RecordsPanel({ records }: { records: Records }) {
-  const rows = recordRows(records);
-  if (rows.length === 0) return null;
+/** A titled poster panel of big figures, each with its label and caption: the records and /me's stats. */
+export function FigurePanel({ id, heading, rows }: { id: string; heading: string; rows: readonly RecordRow[] }) {
   return (
-    <Surface as="section" aria-labelledby="records-heading">
-      <h2 id="records-heading" className={styles.heading}>
-        Records
+    <Surface as="section" aria-labelledby={id}>
+      <h2 id={id} className={styles.heading}>
+        {heading}
       </h2>
       <dl className={styles.list}>
         {rows.map(({ label, figure, caption }) => (
           <div key={label} className={styles.row}>
             <dt className={styles.label}>{label}</dt>
             <dd className={styles.figure}>{figure}</dd>
-            <dd className={styles.caption}>{caption}</dd>
+            {caption && <dd className={styles.caption}>{caption}</dd>}
           </div>
         ))}
       </dl>
     </Surface>
   );
+}
+
+/** The whole crowd's records, above the history table. No names; with no record there is no panel. */
+export function RecordsPanel({ records }: { records: Records }) {
+  const rows = recordRows(records);
+  return rows.length === 0 ? null : <FigurePanel id="records-heading" heading="Records" rows={rows} />;
 }

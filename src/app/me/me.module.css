@@ -1,0 +1,12 @@
+.empty {
+  margin: 0 0 var(--space-4);
+  font-family: var(--fs-font-poster);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--fs-color-cream-light);
+}
+
+.note {
+  margin: 0;
+  font-size: 0.875rem;
+}

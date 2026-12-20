@@ -191,6 +191,10 @@ describe("ResultsPage", () => {
     expect(html.indexOf("Against tonight's crowd")).toBeGreaterThan(html.indexOf("Game 3:"));
   });
 
+  it("links to the player's own stats (T332)", async () => {
+    expect(await render()).toMatch(/<a [^>]*href="\/me"[^>]*>Your stats<\/a>/);
+  });
+
   it("leaves the crowd block out when no game has a percentile (T328)", async () => {
     expect(await render()).not.toContain("tonight&#x27;s crowd");
   });

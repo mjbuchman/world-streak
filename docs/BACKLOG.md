@@ -176,7 +176,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T329 Shared records library
 - Type: feature
-- Status: in-progress
+- Status: done (#271)
 - Depends on: none
 - Acceptance criteria:
   - [ ] A pure function `computeRecords({ runs, deposits, days })` returns: best world streak ever (longest `streak_runs.length`, open run included, with its start date and whether it is still running); biggest single-cycle Vault (the largest sum of `vault_deposits.amount_cents` per `cycle_number`, with the cycle number) and total ever deposited; busiest night (the closed day with the most counted completed players, from `game_day_counters.completed_days`, with its date); hardest night survived (the survived day with the lowest `final_pass_rate`, with the rate, its survival threshold and the date). Each record is `null` when there is no data for it.
@@ -188,7 +188,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T330 Records section on `/history`
 - Type: feature
-- Status: in-progress
+- Status: done (#271)
 - Depends on: T329
 - Acceptance criteria:
   - [ ] `/history` page 1 opens with a "Records" panel above the table (pages 2 and up do not show it), with one row per non-null record in the poster look, each with its figure in the display face and a one-line caption (for example "Longest world streak: 14 nights, still running" and "Hardest night survived: 61% against a line of 60%"). Rows with no data are omitted; with no records at all the panel is absent.
@@ -200,7 +200,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T331 Personal stats library
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] A pure function `personalStats({ days, attempts, today })` takes the player's `day_results` rows (`game_date`, `wins`, `losses`, `outcome`, `counted`) and submitted attempts (`challenge_type`, `score`), and returns: days played (days with an outcome), days passed, pass rate as a whole percent (null when no days played), current personal streak, best personal streak, and best score per game.
@@ -212,7 +212,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T332 `/me` page and links
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Depends on: T331
 - Acceptance criteria:
   - [ ] `/me` ("Your stats") shows days played, days passed with the pass rate, current and best personal streak, and best score or days won per game, in the poster look, with a visible note: "These stats live in this browser. Clear your cookies or use a private window and they start over." The page is `noindex` and never creates a player: with no valid cookie it shows a dry empty state ("Nothing yet. Play tonight's games.") with a link to `/play`.
