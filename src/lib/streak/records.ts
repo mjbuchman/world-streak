@@ -2,6 +2,7 @@
 // night survived. Only aggregate columns are read; no player ever appears in a record.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dbInteger, dbNumber } from "@/lib/db/numeric";
+import { dataOrThrow, dbOneOf } from "@/lib/db/rows";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type RunRow = { startDate: string; length: number; endDate: string | null };
@@ -51,11 +52,6 @@ export function computeRecords({ runs, deposits, days }: { runs: readonly RunRow
   };
 }
 
-function dbOutcome(value: unknown): RecordDay["outcome"] {
-  if (value === "survived" || value === "broken") return value;
-  throw new Error(`Expected an outcome, got ${JSON.stringify(value)}`);
-}
-
 /** Reads the four tables (closed days only). Needs the service-role client: `game_day_counters` is not public. */
 export async function readRecords(db: Pick<SupabaseClient<Database>, "from">): Promise<Records> {
   const [runReply, depositReply, dayReply, counterReply] = await Promise.all([
@@ -64,18 +60,18 @@ export async function readRecords(db: Pick<SupabaseClient<Database>, "from">): P
     db.from("game_days").select("game_date, outcome, final_pass_rate, survival_threshold").not("closed_at", "is", null),
     db.from("game_day_counters").select("game_date, completed_days"),
   ]);
-  if (runReply.error) throw new Error(`Streak runs lookup failed: ${runReply.error.message}`);
-  if (depositReply.error) throw new Error(`Vault deposits lookup failed: ${depositReply.error.message}`);
-  if (dayReply.error) throw new Error(`Closed days lookup failed: ${dayReply.error.message}`);
-  if (counterReply.error) throw new Error(`Day counters lookup failed: ${counterReply.error.message}`);
+  const runs = dataOrThrow(runReply, "Streak runs lookup");
+  const deposits = dataOrThrow(depositReply, "Vault deposits lookup");
+  const days = dataOrThrow(dayReply, "Closed days lookup");
+  const counters = dataOrThrow(counterReply, "Day counters lookup");
 
-  const players = new Map(counterReply.data.map((row) => [row.game_date, dbInteger(row.completed_days, "completed_days")]));
+  const players = new Map(counters.map((row) => [row.game_date, dbInteger(row.completed_days, "completed_days")]));
   return computeRecords({
-    runs: runReply.data.map((row) => ({ startDate: row.start_date, length: dbInteger(row.length, "length"), endDate: row.end_date })),
-    deposits: depositReply.data.map((row) => ({ cycleNumber: dbInteger(row.cycle_number, "cycle_number"), amountCents: dbInteger(row.amount_cents, "amount_cents") })),
-    days: dayReply.data.map((row) => ({
+    runs: runs.map((row) => ({ startDate: row.start_date, length: dbInteger(row.length, "length"), endDate: row.end_date })),
+    deposits: deposits.map((row) => ({ cycleNumber: dbInteger(row.cycle_number, "cycle_number"), amountCents: dbInteger(row.amount_cents, "amount_cents") })),
+    days: days.map((row) => ({
       gameDate: row.game_date,
-      outcome: dbOutcome(row.outcome),
+      outcome: dbOneOf(row.outcome, ["survived", "broken"], "an outcome"),
       finalPassRate: row.final_pass_rate === null ? null : dbNumber(row.final_pass_rate, "final_pass_rate"),
       threshold: dbNumber(row.survival_threshold, "survival_threshold"),
       players: players.get(row.game_date) ?? 0,

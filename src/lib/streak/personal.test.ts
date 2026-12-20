@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { CHALLENGE_TYPES } from "@/challenges/shared/types";
+import { SCORE_SHOWN } from "@/config/challenges";
 import { fakeSupabase, type FakeResult } from "@/lib/testing/fakeSupabase";
 import { personalStats, readPersonalStats, type PersonalDay } from "./personal";
 
@@ -27,6 +29,22 @@ describe("personalStats", () => {
     const gap = stats([pass("2027-01-01"), pass("2027-01-03"), pass("2027-01-04")], "2027-01-05");
     expect(gap).toMatchObject({ currentStreak: 2, bestStreak: 2 });
     expect(stats([pass("2027-01-01")], "2027-01-03").currentStreak).toBe(0);
+  });
+
+  it("runs streaks across a month and a year end", () => {
+    const days = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-31", "2027-02-01"].map(pass);
+    expect(stats(days, "2027-02-01")).toMatchObject({ currentStreak: 2, bestStreak: 3 });
+  });
+
+  it("counts a date given twice once in the best streak", () => {
+    expect(stats([pass("2027-01-01"), pass("2027-01-02"), pass("2027-01-02"), pass("2027-01-03")], "2027-01-03").bestStreak).toBe(3);
+  });
+
+  it("gives a best score exactly for the games whose score players see", () => {
+    const attempts = CHALLENGE_TYPES.map((challenge) => ({ challenge, score: 3, passed: true }));
+    for (const game of personalStats({ days: [], attempts, today: "2027-01-04" }).games) {
+      expect(game.best, game.challenge).toBe(SCORE_SHOWN[game.challenge] ? 3 : null);
+    }
   });
 
   it("keeps the best score per game, and none for a game whose score is hidden", () => {

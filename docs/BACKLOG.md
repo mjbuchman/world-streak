@@ -248,7 +248,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T335 One helper for database enum guards and lookup errors
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `dbOutcome` (`src/lib/streak/records.ts`) and `dbDayOutcome` (`src/lib/streak/personal.ts`) become one generic guard (beside `src/lib/db/numeric.ts`), unit-tested for accepted and rejected values.
@@ -258,7 +258,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T336 Pin the M13 stats edge cases
 - Type: maintenance
-- Status: todo
+- Status: in-progress
 - Depends on: none
 - Acceptance criteria:
   - [ ] `personalStats`: a streak across a month and a year boundary, and duplicate dates, give the right current and best streak.

@@ -5,6 +5,7 @@ import { CHALLENGES, isChallengeType } from "@/challenges/registry";
 import { CHALLENGE_TYPES, type ChallengeType } from "@/challenges/shared/types";
 import { SCORE_SHOWN } from "@/config/challenges";
 import { dbNumber } from "@/lib/db/numeric";
+import { dataOrThrow, dbOneOf } from "@/lib/db/rows";
 import { addDays } from "@/lib/gameDay";
 import { passes } from "@/lib/scoring/pass";
 import type { Database } from "@/lib/supabase/database.types";
@@ -27,7 +28,7 @@ function bestRun(passed: readonly string[]): number {
   let best = 0;
   let run = 0;
   let previous: string | null = null;
-  for (const date of [...passed].sort()) {
+  for (const date of [...new Set(passed)].sort()) {
     run = previous !== null && addDays(previous, 1) === date ? run + 1 : 1;
     best = Math.max(best, run);
     previous = date;
@@ -77,22 +78,17 @@ export function personalStats({ days, attempts, today }: { days: readonly Person
   };
 }
 
-function dbDayOutcome(value: unknown): PersonalDay["outcome"] {
-  if (value === null || value === "passed" || value === "failed") return value;
-  throw new Error(`Expected a day outcome, got ${JSON.stringify(value)}`);
-}
-
 /** Reads only `playerId`'s own rows (service-role client), then computes their stats. */
 export async function readPersonalStats(db: Pick<SupabaseClient<Database>, "from">, playerId: string, today: string): Promise<PersonalStats> {
   const [dayReply, attemptReply] = await Promise.all([
     db.from("day_results").select("game_date, outcome").eq("user_id", playerId),
     db.from("attempts").select("challenge_type, score, passed").eq("user_id", playerId).not("submitted_at", "is", null),
   ]);
-  if (dayReply.error) throw new Error(`Your days lookup failed: ${dayReply.error.message}`);
-  if (attemptReply.error) throw new Error(`Your games lookup failed: ${attemptReply.error.message}`);
+  const days = dataOrThrow(dayReply, "Your days lookup");
+  const attempts = dataOrThrow(attemptReply, "Your games lookup");
   return personalStats({
-    days: dayReply.data.map((row) => ({ gameDate: row.game_date, outcome: dbDayOutcome(row.outcome) })),
-    attempts: attemptReply.data.flatMap((row) =>
+    days: days.map((row) => ({ gameDate: row.game_date, outcome: dbOneOf(row.outcome, ["passed", "failed", null], "a day outcome") })),
+    attempts: attempts.flatMap((row) =>
       // A submitted attempt always has its score; a game this build does not know is left out.
       isChallengeType(row.challenge_type) && row.score !== null
         ? [{ challenge: row.challenge_type, score: dbNumber(row.score, "score"), passed: row.passed === true }]
