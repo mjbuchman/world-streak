@@ -225,7 +225,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T333 M13 end-to-end and phone checks
 - Type: feature
-- Status: in-progress
+- Status: done (#273)
 - Depends on: T328, T330, T332
 - Acceptance criteria:
   - [ ] One Playwright flow: a fresh visitor plays the day, sees the results page (percentile block present when the seeded crowd reaches the minimum, absent when it does not), opens `/history` and sees the Records panel, and opens `/me` showing their own day; a second browser context (fresh player) sees `/me` with the empty state and none of the first player's numbers.
@@ -237,7 +237,7 @@ Planning notes for M13 (owner decision 2026-12-19, recorded in DECISIONS; supers
 
 ### T334 Docs for M13
 - Type: docs
-- Status: in-progress
+- Status: done (#273)
 - Depends on: T333
 - Acceptance criteria:
   - [ ] `docs/DECISIONS.md` has an entry (dated with the day of the work) for each M13 judgment call: percentile rules (counted only, strictly-lower ties, rounded down, minimum sample placeholder 20, live not snapshot, bank-game wording), the choice of records, records on `/history`, `/me` as a new page, own-record personal streak. The 2026-12-19 owner decision entry already exists; link to it.
