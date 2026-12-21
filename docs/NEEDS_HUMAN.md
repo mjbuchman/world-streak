@@ -18,29 +18,18 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: in Testing, only listed test users can use "Continue with Google".
 - Agent's recommendation: leave it in Testing (owner agreed, Dec 21, 2026).
 
-### Legal review of the draft official rules (blocks nothing; before public launch)
-- What is needed: have the text at `/rules` (T38) reviewed by someone qualified for US sweepstakes and contest rules before launch. There will be no sponsor (owner, Dec 15; T280), so the rules name none and give only the contact email from `src/config/contact.ts`. All three legal pages show a "Draft" banner until the review; remove it then.
-- Where to put it: reply in chat with changes; the wording lives in `src/lib/rules.ts`, the numbers in `src/config/`.
-- Why: a prize game needs official rules that hold up; the agents drafted them from the design doc.
-- Agent's recommendation: ask the reviewer whether running a prize draw with no named sponsor (operator) works, and in particular about the draw happening only after a cycle that reached the goal (otherwise the prize rolls over, and nobody wins that cycle).
+### Legal review of the live terms, privacy policy and Vault wording (blocks nothing; owner will come back to it)
+- What is needed: have `/terms` and `/privacy` (wording in `src/lib/legal.ts`) and the Vault and charity wording reviewed by someone qualified. Both legal pages show a "Draft" banner until the review; remove it then. The sweepstakes rules at `/rules` (`src/lib/rules.ts`) are hidden while the prize is off (T301) and need their own review only if the prize returns.
+- Where to put it: reply in chat with changes.
+- Why: the agents drafted the pages from the design doc, and they are live.
+- Agent's recommendation: ask the reviewer about the Vault going to charity, if real money moves.
 
-### Accessibility pass (blocks nothing; before launch)
-- What is needed: one session testing the app with a screen reader and keyboard only (and reduced motion on), all at once, once the main screens exist.
-- Where to put it: reply in chat with anything that is hard to use.
-- Why: you asked to batch accessibility testing for later (Nov 10, 2026); agents keep building it in meanwhile. Known question to check then: whether the live "Row N" counter is too chatty during fast play (T77 review).
-- Agent's recommendation: do it after M2 or M3, when the meter and history exist too.
+### Tower speed from real scores (blocks nothing; check after about two weeks of live play, early Jan 2027)
+- What is needed: look at the median Tower score of counted live runs (Supabase → SQL editor, scored Tower attempts). Target: a decent player reaches about row 10.
+- Where to put it: reply in chat with the median (or ask the agent for the query).
+- Why: you found it challenging but winnable (Nov 10, 2026); real scores replace recruiting testers (owner, Dec 21, 2026).
+- Agent's recommendation: speed it up if the median is well under 10, slow it down if well over; otherwise leave it.
 
-### Tower speed with more players (blocks nothing; before launch)
-- What is needed: a few other people to play the Tower, to fine-tune its speed so a decent player reaches about row 10.
-- Where to put it: reply in chat with how far people got.
-- Why: you found it challenging but winnable as an above-average player (Nov 10, 2026) and kept the speed for now.
-- Agent's recommendation: do it with a deployed preview, so testers need no setup.
-
-### Revisit: location is self-declared, no IP check (blocks nothing; before launch)
-- What is needed: after you research contest rules, say whether self-declared US residence is enough or a check is needed.
-- Where to put it: reply in chat.
-- Why: you said to leave it for now (Nov 9, 2026). Details in `docs/DECISIONS.md` (T03).
-- Agent's recommendation: keep it self-declared; verify the winner's address before payout.
 
 ## Resolved
 
@@ -49,6 +38,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - **Production Supabase auth settings** (Dec 21, 2026): owner confirmed "Confirm email" and manual identity linking are both off (T265).
 - **Asymmetric JWT keys** (Dec 21, 2026): owner confirmed the live project signs with an ECC (P-256) key (T58).
 - **Contact email** (Dec 21, 2026): owner gave the address for `/rules`, `/terms` and `/privacy`; set in `src/config/contact.ts`.
+- **Accessibility pass** (Dec 21, 2026): owner tested keyboard, screen reader and reduced motion; all work. The games themselves are visual by nature, so no game-level narration is planned.
+- **Self-declared location** (Dec 21, 2026): closed while the prize and player accounts are off (T300, T301); revisit with the `/rules` review if either returns (DECISIONS, T03).
 - **DESIGN.md crowd stats, tone and games** (Dec 21, 2026): owner allowed the agent to make these DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, the brand's tone bullet describes the M12 poster look, and the pool table now has six games with today's rules (written from the engines).
 - **M13 play-test and please-confirms** (Dec 21, 2026): play-test passed Dec 20; crowd percentile details (minimum 20, wording, "so far"), the four shared records and `/me` personal stats confirmed as built.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
