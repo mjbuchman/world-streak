@@ -104,12 +104,12 @@ Maintenance after M8: T228 then T229 (light), after the M8 play-test.
 
 ### T128 Keep .env.example in step with the code
 - Type: maintenance
-- Status: todo
+- Status: done (this PR, Dec 21, 2026)
 - Depends on: T50, and the human adding the pending `.env.example` lines (NEEDS_HUMAN: T32, T44)
 - Acceptance criteria:
-  - [ ] A unit test fails when non-test `src/` reads a `process.env.X` (other than `NODE_ENV`) that `.env.example` does not list, and names the missing variables.
-  - [ ] The README "Running the app" section uses the same variable names and commands as `.env.example`, `package.json` and `docs/DEPLOYMENT.md`; fix any mismatch.
-  - [ ] `npm run verify` passes; no product behaviour changes.
+  - [x] A unit test fails when non-test `src/` reads a `process.env.X` (other than `NODE_ENV`) that `.env.example` does not list, and names the missing variables.
+  - [x] The README "Running the app" section uses the same variable names and commands as `.env.example`, `package.json` and `docs/DEPLOYMENT.md`; fix any mismatch.
+  - [x] `npm run verify` passes; no product behaviour changes.
 - Notes: From the maintainer check after M4. Agents cannot edit `.env.example` (permission settings), so the test lands once the human has added `NEXT_PUBLIC_SITE_URL` and the three ad variables; until then it would fail.
 
 ### T45 Wire Google AdSense
