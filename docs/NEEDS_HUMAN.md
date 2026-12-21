@@ -12,21 +12,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Please confirm the personal stats (M13-c; blocks nothing)
-- What is needed: a yes, or changes, to the DECISIONS entry "Personal stats on /me": `/me` as its own page (linked from the footer and the results page), every night counts toward your own streak, best scores only for the Tower and Trail Trace, and the copy ("Your nights", "Still running.", "Nothing yet. Play tonight's games.").
-- Where to put it: reply in chat, or after the M13 play-test.
-- Agent's recommendation: keep them.
-
-### Please confirm the shared records (M13-b; blocks nothing)
-- What is needed: a yes, or changes, to the DECISIONS entry "Shared records on /history": the four records, their tie rules and the captions (for example "From Jan 5, 2027, until Cynic won.").
-- Where to put it: reply in chat, or after the M13 play-test.
-- Agent's recommendation: keep them.
-
-### Please confirm the crowd percentile details (M13-a; blocks nothing)
-- What is needed: a yes, or changes, to the DECISIONS entry "Crowd percentile details": minimum 20 players per game (placeholder), the wording for 100% and 0% ("Nobody scored lower at ... Cynic notes it."), and "so far" on the results page.
-- Where to put it: reply in chat.
-- Why: the backlog left these to the build.
-- Agent's recommendation: keep them; revisit the minimum once real traffic shows.
 
 ### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
 - What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
@@ -106,6 +91,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 ## Resolved
 
 - **DESIGN.md crowd stats, tone and games** (Dec 21, 2026): owner allowed the agent to make these DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, the brand's tone bullet describes the M12 poster look, and the pool table now has six games with today's rules (written from the engines).
+- **M13 play-test and please-confirms** (Dec 21, 2026): play-test passed Dec 20; crowd percentile details (minimum 20, wording, "so far"), the four shared records and `/me` personal stats confirmed as built.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
 - **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
 - **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
