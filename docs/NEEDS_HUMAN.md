@@ -12,84 +12,34 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Publish the Google consent screen (only if player accounts come back; blocks nothing now)
+- What is needed: nothing while player accounts stay off (T300); only the admin uses "Continue with Google", and that works in Testing for listed test users. If accounts return, publish the consent screen: it needs the home page, `/privacy` and `/terms` URLs and an authorized domain.
+- Where to put it: Google Cloud → Google Auth Platform → Branding, then Audience → Publish app.
+- Why: in Testing, only listed test users can use "Continue with Google".
+- Agent's recommendation: leave it in Testing (owner agreed, Dec 21, 2026).
 
-### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
-- What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
-- Where to put it: if Google instead lands you on the home page, add `https://<your domain>/auth/callback?next=admin` (or `https://<your domain>/**`) under Supabase dashboard → Authentication → URL Configuration → Redirect URLs.
-- Why: the admin sign-in returns to the same callback with `?next=admin`. Supabase normally allows any address on your Site URL's domain, so no change is expected.
-- Agent's recommendation: just try it once; email and password sign-in at `/admin/signin` works regardless.
+### Legal review of the live terms, privacy policy and Vault wording (blocks nothing; owner will come back to it)
+- What is needed: have `/terms` and `/privacy` (wording in `src/lib/legal.ts`) and the Vault and charity wording reviewed by someone qualified. Both legal pages show a "Draft" banner until the review; remove it then. The sweepstakes rules at `/rules` (`src/lib/rules.ts`) are hidden while the prize is off (T301) and need their own review only if the prize returns.
+- Where to put it: reply in chat with changes.
+- Why: the agents drafted the pages from the design doc, and they are live.
+- Agent's recommendation: ask the reviewer about the Vault going to charity, if real money moves.
 
-### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
-- What is needed: add these lines to `.env.example` (agents cannot edit it):
-  `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`
-  `LOCAL_TOOLS=`
-- Where to put it: `.env.example`.
-- Why: every variable the app reads should be listed there.
-- Agent's recommendation: add it with the other pending `.env.example` lines.
+### Tower speed from real scores (blocks nothing; check after about two weeks of live play, early Jan 2027)
+- What is needed: look at the median Tower score of counted live runs (Supabase → SQL editor, scored Tower attempts). Target: a decent player reaches about row 10.
+- Where to put it: reply in chat with the median (or ask the agent for the query).
+- Why: you found it challenging but winnable (Nov 10, 2026); real scores replace recruiting testers (owner, Dec 21, 2026).
+- Agent's recommendation: speed it up if the median is well under 10, slow it down if well over; otherwise leave it.
 
-### Production Supabase auth settings (M10, T265; at deployment)
-- What is needed: keep "Confirm email" off and manual identity linking off in the Supabase dashboard.
-- Where to put it: Supabase → Authentication settings, with `docs/DEPLOYMENT.md` §4.
-- Why: the Google sign-in takeover fix (T265) assumes both are off.
-- Agent's recommendation: check both when creating the cloud project.
-
-### Asymmetric JWT keys at deployment (T58; blocks nothing)
-- What is needed: locally, sign in again; if `npm run dev` then reports a bad key, replace the three lines in `.env.local` with what `npm run env:local` prints (local Supabase now signs its keys with the new ES256 key). At deployment, switch the project to an ECC (P-256) signing key (`docs/DEPLOYMENT.md` §4.4).
-- Where to put it: the Supabase dashboard.
-- Why: pages verify sessions locally instead of asking the Auth server each time. See DECISIONS (T58).
-- Agent's recommendation: do it with the rest of `docs/DEPLOYMENT.md` §4.
-
-### Publish the Google consent screen (blocks Google sign-in for players not on the test-user list; before public launch)
-- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". Draft `/privacy` and `/terms` pages now exist (T279); their wording lives in `src/lib/legal.ts`. Set a contact email (for example one on the site's domain) in `src/config/contact.ts` or tell the agent, and have the legal reviewer check both pages with the rules.
-- Where to put it: Google Cloud → Google Auth Platform → Branding (privacy policy URL `https://<domain>/privacy`, terms URL `https://<domain>/terms`), then Audience → Publish app.
-- Why: in Testing, only listed test users can use "Continue with Google"; email sign-up works for everyone.
-- Agent's recommendation: buy the domain first, then publish.
-
-### Add the ad settings to .env.example (T44; blocks nothing)
-- What is needed: add these lines to `.env.example` (my permission settings deny me that file):
-  `# Ads (T44). Off unless both are set; real values come with T45 and Vercel Pro.`
-  `NEXT_PUBLIC_ADS_ENABLED=false`
-  `NEXT_PUBLIC_ADSENSE_CLIENT=`
-  `# Development only: grey boxes where the ads will go (never shown in production).`
-  `NEXT_PUBLIC_ADS_PLACEHOLDER=false`
-- Where to put it: `.env.example` (and `.env.local` set `NEXT_PUBLIC_ADS_PLACEHOLDER=true` if you want to see the slots locally).
-- Why: the task asks for the names in `.env.example`; ads are off by default either way.
-- Agent's recommendation: add them now.
-
-### Add NEXT_PUBLIC_SITE_URL to .env.example (T32; blocks nothing)
-- What is needed: add these two lines to `.env.example` (my permission settings deny me that file):
-  `# The site's public address, used in shared result cards (T32). Production: the real domain.`
-  `NEXT_PUBLIC_SITE_URL=http://localhost:3000`
-- Where to put it: `.env.example` (and later the Vercel project settings, with the real domain).
-- Why: the share card links to the site. Until it is set, the card uses the page's own address, which is right locally.
-- Agent's recommendation: add it now; set the real value at deployment (T50). Next.js builds `NEXT_PUBLIC_` values into the page, so set it before the production build.
-
-### Legal review of the draft official rules (blocks nothing; before public launch)
-- What is needed: have the text at `/rules` (T38) reviewed by someone qualified for US sweepstakes and contest rules before launch. There will be no sponsor (owner, Dec 15; T280), so the rules name none and give only the contact email from `src/config/contact.ts`. All three legal pages show a "Draft" banner until the review; remove it then.
-- Where to put it: reply in chat with changes; the wording lives in `src/lib/rules.ts`, the numbers in `src/config/`.
-- Why: a prize game needs official rules that hold up; the agents drafted them from the design doc.
-- Agent's recommendation: ask the reviewer whether running a prize draw with no named sponsor (operator) works, and in particular about the draw happening only after a cycle that reached the goal (otherwise the prize rolls over, and nobody wins that cycle).
-
-### Accessibility pass (blocks nothing; before launch)
-- What is needed: one session testing the app with a screen reader and keyboard only (and reduced motion on), all at once, once the main screens exist.
-- Where to put it: reply in chat with anything that is hard to use.
-- Why: you asked to batch accessibility testing for later (Nov 10, 2026); agents keep building it in meanwhile. Known question to check then: whether the live "Row N" counter is too chatty during fast play (T77 review).
-- Agent's recommendation: do it after M2 or M3, when the meter and history exist too.
-
-### Tower speed with more players (blocks nothing; before launch)
-- What is needed: a few other people to play the Tower, to fine-tune its speed so a decent player reaches about row 10.
-- Where to put it: reply in chat with how far people got.
-- Why: you found it challenging but winnable as an above-average player (Nov 10, 2026) and kept the speed for now.
-- Agent's recommendation: do it with a deployed preview, so testers need no setup.
-
-### Revisit: location is self-declared, no IP check (blocks nothing; before launch)
-- What is needed: after you research contest rules, say whether self-declared US residence is enough or a check is needed.
-- Where to put it: reply in chat.
-- Why: you said to leave it for now (Nov 9, 2026). Details in `docs/DECISIONS.md` (T03).
-- Agent's recommendation: keep it self-declared; verify the winner's address before payout.
 
 ## Resolved
 
+- **Google admin sign-in** (Dec 21, 2026): owner checked "Continue with Google" at `/admin/signin` on the live site; it lands on `/admin`.
+- **`.env.example` lines** (Dec 21, 2026): owner added `LOCAL_TOOLS`, the three ad settings and `NEXT_PUBLIC_SITE_URL`.
+- **Production Supabase auth settings** (Dec 21, 2026): owner confirmed "Confirm email" and manual identity linking are both off (T265).
+- **Asymmetric JWT keys** (Dec 21, 2026): owner confirmed the live project signs with an ECC (P-256) key (T58).
+- **Contact email** (Dec 21, 2026): owner gave the address for `/rules`, `/terms` and `/privacy`; set in `src/config/contact.ts`.
+- **Accessibility pass** (Dec 21, 2026): owner tested keyboard, screen reader and reduced motion; all work. The games themselves are visual by nature, so no game-level narration is planned.
+- **Self-declared location** (Dec 21, 2026): closed while the prize and player accounts are off (T300, T301); revisit with the `/rules` review if either returns (DECISIONS, T03).
 - **DESIGN.md crowd stats, tone and games** (Dec 21, 2026): owner allowed the agent to make these DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, the brand's tone bullet describes the M12 poster look, and the pool table now has six games with today's rules (written from the engines).
 - **M13 play-test and please-confirms** (Dec 21, 2026): play-test passed Dec 20; crowd percentile details (minimum 20, wording, "so far"), the four shared records and `/me` personal stats confirmed as built.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
