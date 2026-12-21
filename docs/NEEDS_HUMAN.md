@@ -12,23 +12,11 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Production Supabase auth settings (M10, T265; at deployment)
-- What is needed: keep "Confirm email" off and manual identity linking off in the Supabase dashboard.
-- Where to put it: Supabase → Authentication settings, with `docs/DEPLOYMENT.md` §4.
-- Why: the Google sign-in takeover fix (T265) assumes both are off.
-- Agent's recommendation: check both when creating the cloud project.
-
-### Asymmetric JWT keys at deployment (T58; blocks nothing)
-- What is needed: locally, sign in again; if `npm run dev` then reports a bad key, replace the three lines in `.env.local` with what `npm run env:local` prints (local Supabase now signs its keys with the new ES256 key). At deployment, switch the project to an ECC (P-256) signing key (`docs/DEPLOYMENT.md` §4.4).
-- Where to put it: the Supabase dashboard.
-- Why: pages verify sessions locally instead of asking the Auth server each time. See DECISIONS (T58).
-- Agent's recommendation: do it with the rest of `docs/DEPLOYMENT.md` §4.
-
-### Publish the Google consent screen (blocks Google sign-in for players not on the test-user list; before public launch)
-- What is needed: Google requires a home page URL and a privacy policy URL (and an authorized domain you own) before the consent screen can leave "Testing". Draft `/privacy` and `/terms` pages now exist (T279); their wording lives in `src/lib/legal.ts`. Set a contact email (for example one on the site's domain) in `src/config/contact.ts` or tell the agent, and have the legal reviewer check both pages with the rules.
-- Where to put it: Google Cloud → Google Auth Platform → Branding (privacy policy URL `https://<domain>/privacy`, terms URL `https://<domain>/terms`), then Audience → Publish app.
-- Why: in Testing, only listed test users can use "Continue with Google"; email sign-up works for everyone.
-- Agent's recommendation: buy the domain first, then publish.
+### Publish the Google consent screen (only if player accounts come back; blocks nothing now)
+- What is needed: nothing while player accounts stay off (T300); only the admin uses "Continue with Google", and that works in Testing for listed test users. If accounts return, publish the consent screen: it needs the home page, `/privacy` and `/terms` URLs and an authorized domain.
+- Where to put it: Google Cloud → Google Auth Platform → Branding, then Audience → Publish app.
+- Why: in Testing, only listed test users can use "Continue with Google".
+- Agent's recommendation: leave it in Testing (owner agreed, Dec 21, 2026).
 
 ### Legal review of the draft official rules (blocks nothing; before public launch)
 - What is needed: have the text at `/rules` (T38) reviewed by someone qualified for US sweepstakes and contest rules before launch. There will be no sponsor (owner, Dec 15; T280), so the rules name none and give only the contact email from `src/config/contact.ts`. All three legal pages show a "Draft" banner until the review; remove it then.
@@ -58,6 +46,9 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 - **Google admin sign-in** (Dec 21, 2026): owner checked "Continue with Google" at `/admin/signin` on the live site; it lands on `/admin`.
 - **`.env.example` lines** (Dec 21, 2026): owner added `LOCAL_TOOLS`, the three ad settings and `NEXT_PUBLIC_SITE_URL`.
+- **Production Supabase auth settings** (Dec 21, 2026): owner confirmed "Confirm email" and manual identity linking are both off (T265).
+- **Asymmetric JWT keys** (Dec 21, 2026): owner confirmed the live project signs with an ECC (P-256) key (T58).
+- **Contact email** (Dec 21, 2026): owner gave the address for `/rules`, `/terms` and `/privacy`; set in `src/config/contact.ts`.
 - **DESIGN.md crowd stats, tone and games** (Dec 21, 2026): owner allowed the agent to make these DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, the brand's tone bullet describes the M12 poster look, and the pool table now has six games with today's rules (written from the engines).
 - **M13 play-test and please-confirms** (Dec 21, 2026): play-test passed Dec 20; crowd percentile details (minimum 20, wording, "so far"), the four shared records and `/me` personal stats confirmed as built.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
