@@ -130,9 +130,15 @@ For every day the world survives, Cynic adds money to the Vault; at the end of e
 
 - No official rules page (there is no contest). Instead, a short "How the Vault works" page: the ladder, the funding statement, the donation process and the past donations.
 
-**Leaderboards and personal stats (Open, lower priority)**
+**Crowd stats (Decided)**
 
-Extra incentives such as leaderboards, to be designed later. They must not reward sabotage and must work without accounts.
+No ranked leaderboards: players have no accounts, so a rank would mean nothing and could reward sabotage, and it pulls against the shared fight with Cynic. Instead:
+
+1. After a scored run, the results page shows the player's percentile against tonight's counted players for each game (flagged and over-limit days excluded, ties beat nobody, hidden until a minimum number of players has played).
+2. Shared records for the whole crowd on the history page: best world streak, biggest Vault, busiest night, hardest night survived.
+3. Personal stats on the player's own cookie (days played and passed, personal streaks, best score per game), visible only to that player and stated to live in this browser.
+
+No names or other players' rows are ever shown.
 
 ## Integrity
 
@@ -232,7 +238,7 @@ A mobile-first Next.js app in TypeScript, with Supabase for the database; the se
 - [ ] Whether flagged and over-limit attempts count toward the pass rate (recommended: they don't)
 - [ ] The IP limit per game day (placeholder in settings)
 - [ ] The vetted charity list and the vote timing
-- [ ] Leaderboards and personal stats
+- [x] Leaderboards and personal stats (decided: crowd stats, M13)
 - [ ] Which games join the pool after the first five
 - [ ] Incentive to play the remaining game once the day is decided (for example a "perfect day" on the result and share card)
-- [ ] Results page after the run (percentile, score distribution, history); planned separately
+- [ ] Results page after the run (percentile and history decided in M13; score distribution still open)

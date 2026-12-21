@@ -28,12 +28,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: the backlog left these to the build.
 - Agent's recommendation: keep them; revisit the minimum once real traffic shows.
 
-### Please update DESIGN.md: leaderboards and personal stats (M13; blocks nothing)
-- What is needed: replace the Open paragraph "Leaderboards and personal stats (Open, lower priority)" and its item in the Open list with: "**Crowd stats (Decided)**: no ranked leaderboards; players have no accounts, so a rank would mean nothing and could reward sabotage, and it pulls against the shared fight with Cynic. Instead: (1) after a scored run the results page shows the player's percentile against tonight's counted players for each game (flagged and over-limit days excluded, ties beat nobody, hidden until a minimum number of players has played); (2) shared records for the whole crowd on the history page (best world streak, biggest Vault, busiest night, hardest night survived); (3) personal stats on the player's own cookie (days played and passed, personal streaks, best score per game), visible only to that player and stated to live in this browser. No names or other players' rows are ever shown." Also mark "Results page after the run (percentile, score distribution, history)" as partly decided (percentile and history; no score distribution yet).
-- Where to put it: `docs/DESIGN.md` (agents never edit it).
-- Why: your chat decision of 2026-12-19, recorded in DECISIONS; the M13 plan follows it.
-- Agent's recommendation: use the wording above.
-
 ### Please update DESIGN.md: tone and look (M12; blocks nothing)
 - What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, gold only for Cynic's monocle, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
 - Where to put it: `docs/DESIGN.md` (agents never edit it).
@@ -129,6 +123,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **DESIGN.md crowd stats** (Dec 21, 2026): owner allowed the agent to make this one DESIGN.md edit; "Crowd stats (Decided)" replaces the leaderboards paragraph.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
 - **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
 - **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
