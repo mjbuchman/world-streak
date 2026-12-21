@@ -21,8 +21,8 @@ The game must be explainable in one sentence: *play today's three games; win two
 
 - **Name:** Cynic's World Streak.
 - **Cynic** is the antagonist and the game's voice: a supervillain who bets against humanity. His lines are dry, condescending and grudging ("Fine. Two more dollars. Don't get used to it."). Cynic is a persona of the owner.
-- **Adult tone, for legal reasons.** The look and copy are aimed at adults: a restrained, dark palette; a noir or corporate-villain style; no cartoon mascot, bright toy-like colours, or content that appeals to children. Cynic appears as a voice, a wordmark or a silhouette, not a character illustration. The site is not directed at children.
-- Keep this in mind for every user-facing change: when in doubt, choose the more understated option.
+- **Not designed for kids, for legal reasons.** The look is a villain's propaganda poster: bold blackout red on near-black, cream text, gold only for Cynic's monocle, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text, and no content that appeals to children. Cynic appears as a voice, a wordmark or a silhouette, not a character illustration. The site is not directed at children. The approved look is the mockup `docs/mockups-m12-home.dc.html`.
+- Keep this in mind for every user-facing change: when in doubt, choose the option less likely to appeal to children.
 
 ## Core daily loop
 

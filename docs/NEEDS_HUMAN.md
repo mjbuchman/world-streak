@@ -28,12 +28,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Why: the backlog left these to the build.
 - Agent's recommendation: keep them; revisit the minimum once real traffic shows.
 
-### Please update DESIGN.md: tone and look (M12; blocks nothing)
-- What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, gold only for Cynic's monocle, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
-- Where to put it: `docs/DESIGN.md` (agents never edit it).
-- Why: you approved the D5M blackout-red poster design on Dec 18 and loosened the tone rule; the M12 plan follows it.
-- Agent's recommendation: use the wording above.
-
 ### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
 - What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
 - Where to put it: if Google instead lands you on the home page, add `https://<your domain>/auth/callback?next=admin` (or `https://<your domain>/**`) under Supabase dashboard → Authentication → URL Configuration → Redirect URLs.
@@ -123,7 +117,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
-- **DESIGN.md crowd stats** (Dec 21, 2026): owner allowed the agent to make this one DESIGN.md edit; "Crowd stats (Decided)" replaces the leaderboards paragraph.
+- **DESIGN.md crowd stats and tone** (Dec 21, 2026): owner allowed the agent to make these two DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, and the brand's tone bullet now describes the M12 poster look.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
 - **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
 - **M11 play-test and please-confirms** (Dec 17, 2026): play-test passed; all open please-confirms approved as built (accounts, prize and `/rules` hidden not deleted; pages read the player cookie directly; 20 players per IP a day; Vault admin rules). The pending `.env.example` lines are added and the secrets are set in Vercel. Leaderboards (T304) stay on hold. The look is to be redesigned (M12).
