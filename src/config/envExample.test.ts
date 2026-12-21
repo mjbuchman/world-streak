@@ -8,11 +8,12 @@ function declaredNames(example: string): Set<string> {
 }
 
 /**
- * Every variable the code reads: `process.env.NAME`, and the names given to `serverSecret`, which
- * reads `process.env[name]`. NODE_ENV is set by Next.js, never by a developer.
+ * Every variable the code reads: `process.env.NAME`, `process.env["NAME"]`, and the literal names
+ * given to `serverSecret`, which reads `process.env[name]`. A read through a destructure or a
+ * variable name is not seen, so keep reads in these forms. NODE_ENV is set by Next.js.
  */
 function readNames(source: string): Set<string> {
-  const direct = [...source.matchAll(/process\.env\.([A-Z][A-Z0-9_]*)/g)].map((match) => match[1]);
+  const direct = [...source.matchAll(/process\.env(?:\.|\[")([A-Z][A-Z0-9_]*)/g)].map((match) => match[1]);
   const secrets = [...source.matchAll(/serverSecret\("([A-Z][A-Z0-9_]*)"\)/g)].map((match) => match[1]);
   return new Set([...direct, ...secrets].filter((name) => name !== "NODE_ENV"));
 }
@@ -38,8 +39,8 @@ describe(".env.example (T128)", () => {
   });
 
   it("names a variable the code reads but the example does not list", () => {
-    const sources = ['const a = process.env.LISTED; const b = process.env.MISSING_ONE;', 'serverSecret("MISSING_SECRET")'];
-    expect(missingNames(sources, "# comment\nLISTED=\n")).toEqual(["MISSING_ONE", "MISSING_SECRET"]);
+    const sources = ['const a = process.env.LISTED; const b = process.env.MISSING_ONE; const c = process.env["MISSING_BRACKET"];','serverSecret("MISSING_SECRET")'];
+    expect(missingNames(sources, "# comment\nLISTED=\n")).toEqual(["MISSING_BRACKET", "MISSING_ONE", "MISSING_SECRET"]);
   });
 
   it("ignores NODE_ENV and commented-out lines count as not listed", () => {
