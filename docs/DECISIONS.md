@@ -22,19 +22,19 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 - Choice: Four records, on page 1 of `/history` above the table: longest world streak (open run included, "still running"; a tie keeps the earlier run), biggest single-cycle Vault (with the total ever deposited in its caption), busiest night (most counted completed players on a closed day; a tie keeps the earlier date; nights nobody played are skipped) and hardest night survived (lowest `final_pass_rate` among survived days, with its line). An ended streak reads "From <date>, until Cynic won." Records are read live on each visit (the page is not cached).
 - Reason: The M13 plan named these four; `/history` is about the crowd's days while `/vault` stays about money.
 - How to change it later: `computeRecords` in `src/lib/streak/records.ts`; the copy in `recordRows` in `src/components/RecordsPanel.tsx`.
-- Confirmed by human: pending
+- Confirmed by human: yes (2026-12-21)
 
 ### 2026-12-20 — Personal stats on /me (T331, T332)
 - Choice: The player's own record over all their days, counted or not (it is not the meter). Their streak is consecutive passed nights; it counts back from tonight, and tonight with no result yet does not break it. Best score is shown only for the Tower and Trail Trace, whose scores players already see; the bank games show games won of played. A player with nothing played gets the empty state, as does a visitor with no cookie (no player is created). The page links from the footer and the results page; not in the header or the sitemap, and noindex. Which games show a score now lives in `SCORE_SHOWN` (`src/config/challenges.ts`), held equal to the challenge UI by a test.
 - Reason: The M13 plan, following the owner's decision of 2026-12-19 above; a cookie player has nothing but their own nights, and the hidden bank scores must stay hidden (T225). A page of its own rather than a section of `/history`, because `/history` is public and shared while these numbers belong to one browser.
 - How to change it later: `personalStats` in `src/lib/streak/personal.ts`; the copy in `src/components/PersonalStatsPanel.tsx` and `src/app/me/page.tsx`.
-- Confirmed by human: pending
+- Confirmed by human: yes (2026-12-21)
 
 ### 2026-12-19 — Crowd percentile details (T326, T327, T328)
 - Choice: (1) "Below" means a worse score by the game's `challenge_types.direction`, so a lower-better game would still compare the right way (every game in the pool is higher-better today). (2) A game shows its line only with at least `MIN_PERCENTILE_SAMPLE` = 20 counted players, the player included (placeholder). (3) Wording: "You beat 72% of tonight's players so far at Swift Sum.", "You beat all of tonight's players so far at ...", and for 0 "Nobody scored lower at ... Cynic notes it." (not "Everyone else did better", which is false when others tied). The results page always says "so far", since a day's results show before its deadline. (4) Only finished games (won or lost) are asked; a game started and left has no score.
 - Reason: The backlog left the exact 100 and 0 wording and the minimum to the build; ties make "everyone else did better" untrue.
 - How to change it later: `MIN_PERCENTILE_SAMPLE` in `src/config/crowd.ts`; the lines in `crowdLine` in `src/lib/crowd.ts`.
-- Confirmed by human: pending
+- Confirmed by human: yes (2026-12-21)
 
 ### 2026-12-18 — M12 poster calls (T310, T311, T313, T314, T317, T321, T323)
 - Choice: (1) Header: the keyhole wordmark sits left and the `hh:mm:ss` countdown sits right in one bar, on the home page only. Other pages show only the wordmark. Up to 400 px the wordmark is set tighter so both fit at 360 px (T310, T315). (2) The mockup's 10–11 px labels are 12 px, the public minimum (T311). (3) The streak pip row shows at most 15 pips: up to 14 past nights, the glowing latest night and tonight. From 15 nights on, the left-most pip becomes "+" (`pipsFor`, T313). (4) Cynic's sign-off is a plain "C." in keyhole-red slab type, with no "— C.", because the UI rules ban em dashes and an e2e test checks every public page for them (T314, T321). (5) Game colours moved to v4 token names with the same colours. Each renderer has a contrast test, Ink's inks stay at least ΔE 25 apart, and the focus ring is neutral cream. No game needed a contrast exception (T317). (6) The hero headline is `clamp(34px, 11.5vw, 46px)`, not `12.5vw`, so its longest word fits at 360 px in CI (T321). (7) The v2 colour aliases from T308 are gone (T323).
