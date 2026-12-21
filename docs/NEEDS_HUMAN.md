@@ -12,17 +12,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-### Please update DESIGN.md: leaderboards and personal stats (M13; blocks nothing)
-- What is needed: replace the Open paragraph "Leaderboards and personal stats (Open, lower priority)" and its item in the Open list with: "**Crowd stats (Decided)**: no ranked leaderboards; players have no accounts, so a rank would mean nothing and could reward sabotage, and it pulls against the shared fight with Cynic. Instead: (1) after a scored run the results page shows the player's percentile against tonight's counted players for each game (flagged and over-limit days excluded, ties beat nobody, hidden until a minimum number of players has played); (2) shared records for the whole crowd on the history page (best world streak, biggest Vault, busiest night, hardest night survived); (3) personal stats on the player's own cookie (days played and passed, personal streaks, best score per game), visible only to that player and stated to live in this browser. No names or other players' rows are ever shown." Also mark "Results page after the run (percentile, score distribution, history)" as partly decided (percentile and history; no score distribution yet).
-- Where to put it: `docs/DESIGN.md` (agents never edit it).
-- Why: your chat decision of 2026-12-19, recorded in DECISIONS; the M13 plan follows it.
-- Agent's recommendation: use the wording above.
-
-### Please update DESIGN.md: tone and look (M12; blocks nothing)
-- What is needed: in "Cynic and the brand", replace "adult, dry, understated" and the dark noir palette with: "Not designed for kids: a villain's propaganda poster. Bold blackout red on near-black, cream text, gold only for Cynic's monocle, a keyhole as the brand mark and Cynic's mouth. Bright colours are fine; no mascot-style cartoon characters, no emojis outside the share text." Point it at the approved mockup `docs/mockups-m12-home.dc.html`.
-- Where to put it: `docs/DESIGN.md` (agents never edit it).
-- Why: you approved the D5M blackout-red poster design on Dec 18 and loosened the tone rule; the M12 plan follows it.
-- Agent's recommendation: use the wording above.
 
 ### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
 - What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
@@ -43,18 +32,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Where to put it: Supabase → Authentication settings, with `docs/DEPLOYMENT.md` §4.
 - Why: the Google sign-in takeover fix (T265) assumes both are off.
 - Agent's recommendation: check both when creating the cloud project.
-
-### Please update DESIGN.md for Confusing Colors (M9; blocks nothing)
-- What is needed: add Confusing Colors to the games table and the pool (it lists five games), and note that a full honest run takes about 45 s (3-2-1, then 30 words at about 1.4 s each: answer, feedback and gap; worked out from the engine timings, not timed by a person), at the bottom of the doc's 45 to 90 s run length.
-- Where to put it: `docs/DESIGN.md` (agents never edit it).
-- Why: the game is now in the daily pool.
-- Agent's recommendation: copy the first entry above into the games table.
-
-### Please update DESIGN.md for the M6, M7 and M8 games (blocks nothing)
-- What is needed: update the games table and its scoring text in `docs/DESIGN.md` (agents never edit it). Second Sense: four rounds against a 2 s bank, 10 to 20 s targets, a 2 s clock and a 3-2-1 every round (was a 3.0 s budget, run until it is gone, the clock fading sooner). Swift Sum: five rounds against a 10-dot bank, a random 10 to 30 dots each round, no lives or tolerance (was 3 lives, a life per wrong count, more dots each level). Trail Trace (was Echo Path): one path per player on a 5 x 8 board, at most 12 tiles, never sharing an edge with itself except tile to next tile, a tile longer each round, a mistake replays the same length (was a new sequence after a mistake). Clean Cut (was Fair Split): five lopsided shapes against an 8-point bank, a movable line with a Cut button, 25 s a shape (was within 1 point or lose one of 3 lives). M8 then changed the Second Sense bank to 4 s, capped Swift Sum at 25 dots, gave Trail Trace 2 lives, and made Clean Cut's shapes blobs and polygons; the three bank games show no score.
-- Where to put it: `docs/DESIGN.md`, or tell the agent which wording to use.
-- Why: the doc still describes the pre-M6 rules (DECISIONS.md, "Where M6 departs from DESIGN.md" and "Where M7 departs from DESIGN.md").
-- Agent's recommendation: copy the M6 rules above into the games table.
 
 ### Asymmetric JWT keys at deployment (T58; blocks nothing)
 - What is needed: locally, sign in again; if `npm run dev` then reports a bad key, replace the three lines in `.env.local` with what `npm run env:local` prints (local Supabase now signs its keys with the new ES256 key). At deployment, switch the project to an ECC (P-256) signing key (`docs/DEPLOYMENT.md` §4.4).
@@ -113,6 +90,7 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **DESIGN.md crowd stats, tone and games** (Dec 21, 2026): owner allowed the agent to make these DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, the brand's tone bullet describes the M12 poster look, and the pool table now has six games with today's rules (written from the engines).
 - **M13 play-test and please-confirms** (Dec 21, 2026): play-test passed Dec 20; crowd percentile details (minimum 20, wording, "so far"), the four shared records and `/me` personal stats confirmed as built.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
 - **T315 blocked after 3 CI failures** (Dec 18, 2026): owner said go ahead with one more fix attempt (secondary-button outline drawn inside the button) and accepted slab page titles without forced capitals.
