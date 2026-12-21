@@ -52,7 +52,7 @@ If deliberate failures cluster right before the deadline, honest players cannot 
 
 ## Daily challenges
 
-Each day is a lineup of three games drawn from a pool; the pool starts with five.
+Each day is a lineup of three games drawn from a pool; the pool has six.
 
 **Rules for every game (Decided)**
 
@@ -66,19 +66,20 @@ Each day is a lineup of three games drawn from a pool; the pool starts with five
 
 - The daily seed picks three different games from the pool and their order.
 - Never repeat the previous day's exact lineup. The admin can override a future day's lineup.
-- While the pool has only five games, every lineup is allowed; skill-category balancing comes when the pool grows.
+- While the pool has only six games, every lineup is allowed; skill-category balancing comes when the pool grows.
 
 **The pool (Decided)**
 
 | Game | How it plays | Win condition / score | Difficulty levers |
 | --- | --- | --- | --- |
-| Teetering Tower | Unchanged: a column-grid stacker; tap to drop each row | Reach the target row; score = rows | Speed, ramp |
-| Second Sense: Time Bank | Rounds of the current hold-for-the-target game. Each round's error is subtracted from an error budget (placeholder 3.0 s); the run ends when the budget runs out | Survive N rounds; score = rounds survived + budget left as a fraction | Target length rises, clock fades sooner. No other round types |
-| Swift Sum: Flash Ladder | Rounds of the current count-the-dots game, each harder; a wrong count (outside tolerance) costs one of 3 lives | Clear N rounds; score = rounds cleared + lives left as a fraction | More dots, shorter flash. No colour or other variants |
-| Echo Path | Tiles on a grid light up in a sequence; repeat it. Each cleared round adds one step; a mistake costs one of 3 lives and gives a new sequence of the same length | Reach length N; score = longest sequence cleared + lives left as a fraction | Grid size, sequence speed |
-| Fair Split | An odd shape appears; drag one straight cut across it to split it as close to 50/50 as possible. A cut counts if both pieces are within ±1 percentage point of 50% (49/51 or better); a cut outside that costs one of 3 lives. Each cut has a time limit | Survive N shapes; score = shapes cut + lives left as a fraction | Shape oddness (concave, holes later), time limit |
+| Teetering Tower | A column-grid stacker (7 columns, 15 rows); a sliding row locks on a tap, and cells that miss the row below fall off. No time limit per row | Reach the target row; score = rows locked (shown) | Row speed, speed ramp, forced narrowing at set heights |
+| Second Sense | Four rounds: tap when a hidden interval (10 to 20 s, longer each round) has passed; the clock shows for the first 2 s, then fades. Each round's error comes out of one 4 s bank; the run ends at the first round whose error does not fit what is left | Survive the rounds; score = rounds survived + bank left as a fraction (hidden) | Interval length, how long the clock shows, bank size |
+| Swift Sum | Five rounds: count a flash of 10 to 25 dots (a random count each round), each flash shorter (1.8 s down to 1.4 s). Every dot an answer is off comes out of one 10-dot bank | Survive the rounds; score = rounds survived + bank left as a fraction (hidden) | Dot range, flash length, bank size |
+| Trail Trace | One seeded path of 8 to 12 tiles climbs a 5 x 8 board, never touching itself except tile to next tile. Each round plays the path's first tiles back; tap them in order. A cleared round adds the next tile (starting at 4); a wrong tile costs one of 2 lives and replays the same length | Clear the whole path; score = longest length cleared + lives left as a fraction (shown) | Path length, playback speed, lives |
+| Clean Cut | Five odd shapes (blobs and polygons): move a straight line across each and press Cut, as close to 50/50 as possible. A cut's distance from 50%, in points, comes out of one 8-point bank; 25 s per shape, and a late or missing cut empties the bank | Survive the shapes; score = shapes survived + bank left as a fraction (hidden) | Shape oddness, time limit, bank size |
+| Confusing Colors | 30 colour words at one steady pace, each drawn in an ink that may differ from the word (50%, then 70%, then 90% mismatched); answer the ink. Slow, wrong and missed answers drain one 3.2 s time bank. A full run takes about 45 s | Survive all 30 words; score = words survived + bank left as a fraction (hidden) | Mismatch share, pace, bank size |
 
-Placeholder values (budgets, lives, tolerances, time limits, N) live in config and are tuned at play-tests.
+Four games share the bank rule: one bank for the whole run, and the run ends at the first round whose cost does not fit what is left. Scores marked hidden are never shown to players (they see rounds won and lost). Placeholder values (banks, lives, time limits, ranges) live in the engines and are tuned at play-tests.
 
 **Later candidates (Open)**
 
@@ -239,6 +240,6 @@ A mobile-first Next.js app in TypeScript, with Supabase for the database; the se
 - [ ] The IP limit per game day (placeholder in settings)
 - [ ] The vetted charity list and the vote timing
 - [x] Leaderboards and personal stats (decided: crowd stats, M13)
-- [ ] Which games join the pool after the first five
+- [ ] Which games join the pool after the first six (Confusing Colors joined in M9)
 - [ ] Incentive to play the remaining game once the day is decided (for example a "perfect day" on the result and share card)
 - [ ] Results page after the run (percentile and history decided in M13; score distribution still open)
