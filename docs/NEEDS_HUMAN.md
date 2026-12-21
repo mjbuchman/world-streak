@@ -12,21 +12,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
-
-### Check Google admin sign-in once deployed (M11-h, T299; blocks nothing)
-- What is needed: after the T299 PR deploys, open `https://<your domain>/admin/signin` and use "Continue with Google" with your admin account; you should land on `/admin`.
-- Where to put it: if Google instead lands you on the home page, add `https://<your domain>/auth/callback?next=admin` (or `https://<your domain>/**`) under Supabase dashboard → Authentication → URL Configuration → Redirect URLs.
-- Why: the admin sign-in returns to the same callback with `?next=admin`. Supabase normally allows any address on your Site URL's domain, so no change is expected.
-- Agent's recommendation: just try it once; email and password sign-in at `/admin/signin` works regardless.
-
-### Add LOCAL_TOOLS to .env.example (M10, T274; blocks nothing)
-- What is needed: add these lines to `.env.example` (agents cannot edit it):
-  `# Set to 1 only to use the admin page's local tools in a production build (e2e does this). Leave unset in production.`
-  `LOCAL_TOOLS=`
-- Where to put it: `.env.example`.
-- Why: every variable the app reads should be listed there.
-- Agent's recommendation: add it with the other pending `.env.example` lines.
-
 ### Production Supabase auth settings (M10, T265; at deployment)
 - What is needed: keep "Confirm email" off and manual identity linking off in the Supabase dashboard.
 - Where to put it: Supabase → Authentication settings, with `docs/DEPLOYMENT.md` §4.
@@ -44,25 +29,6 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Where to put it: Google Cloud → Google Auth Platform → Branding (privacy policy URL `https://<domain>/privacy`, terms URL `https://<domain>/terms`), then Audience → Publish app.
 - Why: in Testing, only listed test users can use "Continue with Google"; email sign-up works for everyone.
 - Agent's recommendation: buy the domain first, then publish.
-
-### Add the ad settings to .env.example (T44; blocks nothing)
-- What is needed: add these lines to `.env.example` (my permission settings deny me that file):
-  `# Ads (T44). Off unless both are set; real values come with T45 and Vercel Pro.`
-  `NEXT_PUBLIC_ADS_ENABLED=false`
-  `NEXT_PUBLIC_ADSENSE_CLIENT=`
-  `# Development only: grey boxes where the ads will go (never shown in production).`
-  `NEXT_PUBLIC_ADS_PLACEHOLDER=false`
-- Where to put it: `.env.example` (and `.env.local` set `NEXT_PUBLIC_ADS_PLACEHOLDER=true` if you want to see the slots locally).
-- Why: the task asks for the names in `.env.example`; ads are off by default either way.
-- Agent's recommendation: add them now.
-
-### Add NEXT_PUBLIC_SITE_URL to .env.example (T32; blocks nothing)
-- What is needed: add these two lines to `.env.example` (my permission settings deny me that file):
-  `# The site's public address, used in shared result cards (T32). Production: the real domain.`
-  `NEXT_PUBLIC_SITE_URL=http://localhost:3000`
-- Where to put it: `.env.example` (and later the Vercel project settings, with the real domain).
-- Why: the share card links to the site. Until it is set, the card uses the page's own address, which is right locally.
-- Agent's recommendation: add it now; set the real value at deployment (T50). Next.js builds `NEXT_PUBLIC_` values into the page, so set it before the production build.
 
 ### Legal review of the draft official rules (blocks nothing; before public launch)
 - What is needed: have the text at `/rules` (T38) reviewed by someone qualified for US sweepstakes and contest rules before launch. There will be no sponsor (owner, Dec 15; T280), so the rules name none and give only the contact email from `src/config/contact.ts`. All three legal pages show a "Draft" banner until the review; remove it then.
@@ -90,6 +56,8 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 
 ## Resolved
 
+- **Google admin sign-in** (Dec 21, 2026): owner checked "Continue with Google" at `/admin/signin` on the live site; it lands on `/admin`.
+- **`.env.example` lines** (Dec 21, 2026): owner added `LOCAL_TOOLS`, the three ad settings and `NEXT_PUBLIC_SITE_URL`.
 - **DESIGN.md crowd stats, tone and games** (Dec 21, 2026): owner allowed the agent to make these DESIGN.md edits; "Crowd stats (Decided)" replaces the leaderboards paragraph, the brand's tone bullet describes the M12 poster look, and the pool table now has six games with today's rules (written from the engines).
 - **M13 play-test and please-confirms** (Dec 21, 2026): play-test passed Dec 20; crowd percentile details (minimum 20, wording, "so far"), the four shared records and `/me` personal stats confirmed as built.
 - **M12 play-test and poster calls** (Dec 19, 2026): all M12 design calls approved as built (tokens, home-only countdown, 12 px labels, 15-pip cap, plain "C.", game colours, 11.5vw hero).
