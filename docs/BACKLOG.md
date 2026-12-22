@@ -154,7 +154,7 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 - Type: feature
 - Status: in-progress
 - Acceptance criteria:
-  - [ ] The streak card shows the label, the count, best, the 14-day bars and the history link only: no pip row (the red dashed box), no "Tonight makes" line, no yesterday line, no Cynic line.
+  - [ ] The streak card shows the label, the count, best, the held-night pips, the 14-day bars and the history link only: no dashed red tonight pip (the owner's "red box"), no "Tonight makes" line, no yesterday line, no Cynic line.
   - [ ] Cynic's monocle ring is centred on the right eye (a test pins equal centres).
 
 ### T340 Your stats on the home page
