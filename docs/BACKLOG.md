@@ -240,21 +240,21 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T351 Even spacing on the Vault card
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] The Vault card's lines sit an even 8 px apart, with the same padding as the other cards; the link keeps a 48 px tap target.
+  - [x] The Vault card's lines sit an even 8 px apart, with the same padding as the other cards; the link keeps a 48 px tap target.
 
 ### T352 Streak card: title top left, nights top right
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] "The world streak" is the top-left title and the nights count sits in the top-right corner, with the pips below.
+  - [x] "The world streak" is the top-left title and the nights count sits in the top-right corner, with the pips below.
 
 ### T353 Meter card: big percent top right
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] "The world is passing" is the top-left title with the verdict under it, and the big percent sits in the top-right corner, above the bar.
+  - [x] "The world is passing" is the top-left title with the verdict under it, and the big percent sits in the top-right corner, above the bar.
 
 ## M13 Crowd stats
 
