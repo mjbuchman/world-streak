@@ -25,6 +25,7 @@ M15 (owner, Dec 22, 2026, direct instructions after the M14 play-test). No migra
 
 - M15-a. Vault card, Swift Sum rules, home order, fairer cheat flags: T347, T348, T349, T350 (full: cheat flags)
 - M15-b. Card layout: even Vault spacing, streak and meter numbers top right: T351, T352, T353 (light: layout only)
+- M15-c. Shorter streak and meter cards: T354 (light: layout only)
 
 M14 Play-test tweaks (owner's list of Dec 21, 2026, given as direct instructions, so it counts as approved; the owner asked to run it without stopping). No migrations:
 
@@ -255,6 +256,12 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 - Status: done
 - Acceptance criteria:
   - [x] "The world is passing" is the top-left title with the verdict under it, and the big percent sits in the top-right corner, above the bar.
+
+### T354 Shorter streak and meter cards
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] Less blank space in the streak and meter cards: smaller big numbers (streak 44 px, meter 56 px), tighter spacing, and the streak link's 48 px tap target no longer adds height.
 
 ## M13 Crowd stats
 

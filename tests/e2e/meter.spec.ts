@@ -78,6 +78,8 @@ test.describe("on a 360 x 780 phone", () => {
       expect(number.x, `${card.region} number right of the title`).toBeGreaterThanOrEqual(title.x + title.width);
       expect(box.x + box.width - (number.x + number.width), `${card.region} number at the right`).toBeLessThanOrEqual(20);
       expect(number.y - box.y, `${card.region} number at the top`).toBeLessThanOrEqual(20);
+      // Smaller numbers keep the cards short (T354).
+      expect(number.height, `${card.region} number's height`).toBeLessThanOrEqual(62);
     }
   });
 

@@ -2,7 +2,7 @@
 .meter {
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) var(--space-4) 14px;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--fs-color-border);
   background: var(--fs-meter-panel);
 }
@@ -40,7 +40,7 @@
   margin: 0;
   font-family: var(--fs-font-display);
   font-weight: 900;
-  font-size: 74px;
+  font-size: 56px;
   line-height: 0.95;
   color: var(--fs-color-cream);
   font-variant-numeric: tabular-nums;
@@ -155,7 +155,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   font-size: var(--fs-text-label);
   color: var(--fs-color-text-muted);
   font-variant-numeric: tabular-nums;
