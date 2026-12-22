@@ -26,6 +26,7 @@ M14 Play-test tweaks (owner's list of Dec 21, 2026, given as direct instructions
 - M14-a. Short rules and practice navigation: T337, T338, T339, T340 (light)
 - M14-b. Results page and share text: T341, T342 (light)
 - M14-c. Vault preview and the human check: T343, T344 (full: attempts start)
+- M14-d. Maintenance after M14: T345, T346 (full: streak summary)
 - STOP: owner play-test of M14.
 
 M13 Crowd stats (planned Dec 19, 2026 after the owner's decision: no ranked leaderboards; plan awaits approval). Only M13-a adds a migration, so only it needs the owner to run `npx supabase db push --remote` before its code merges:
@@ -177,19 +178,32 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T343 Show the Vault before the first cycle
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] Before cycle 1 starts, `/api/vault` answers with cycle 1 (total $0, tonight's stake at streak day 1), so the home card and `/vault` show the open Vault instead of the "opens on" text. Nothing is deposited before the cycle starts (the close job is unchanged).
 - Notes: owner, Dec 21: "No one will play before the 1st so it's ok". Recorded in DECISIONS.
 
 ### T344 Human check that recovers
 - Type: bug
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] The Turnstile widget renders explicitly into its own container on every mount (also after client navigation), resets after a refused start, and reports load errors and expiry.
   - [ ] Start waits for a token: while the check is unfinished it says so instead of sending a start that is bound to fail; when the check fails to load it says "The human check did not load." with a Reload button that does a full page reload.
   - [ ] `/play`'s error page's Reload does a full page reload, so it cannot loop on a stale client state.
 - Notes: owner saw "something went wrong" and an endless Reload loop until leaving the site.
+
+### T345 Remove unused Cynic lines
+- Type: maintenance
+- Status: todo
+- Acceptance criteria:
+  - [ ] `CYNIC_LINES` keeps only the entries the app reads (drop `playerPassed`, `playerFailed`, `closeCall`, `survived`, `broken`, and `deposit` if it has no reader); `cynic.test.ts` lists the remaining keys. No behaviour changes.
+
+### T346 Remove unused practicePath and StreakSummary.yesterday
+- Type: maintenance
+- Status: todo
+- Acceptance criteria:
+  - [ ] `practicePath()` and the `ChallengeUi.practicePath` field are gone, with their test assertions.
+  - [ ] `StreakSummary` has no `yesterday` field and the streak summary no longer reads yesterday's game day for it; `recent` and `current` are unchanged. No behaviour changes.
 
 ## M13 Crowd stats
 
