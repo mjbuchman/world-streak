@@ -28,7 +28,7 @@ export type RecentDay = {
   threshold: number | null;
   outcome: Outcome | null;
 };
-export type StreakSummary = { current: number; best: number; yesterday: DayResult | null; recent: RecentDay[] };
+export type StreakSummary = { current: number; best: number; recent: RecentDay[] };
 /** `games`: the day's lineup in order (three games; one for days before the Daily Three). */
 export type HistoryDay = DayResult & { gameDate: string; games: string[]; threshold: number };
 export type HistoryPage = { days: HistoryDay[]; page: number; pageCount: number };
@@ -90,15 +90,14 @@ function dbOutcome(value: unknown): Outcome {
 const dbRate = (value: unknown, field: string) => (value === null ? null : dbNumber(value, field));
 
 /**
- * The streak, yesterday's result once yesterday has closed (null just after midnight), and the
- * last RECENT_DAYS days for the bar chart. All public data, read with the caller's own client.
+ * The streak and the last RECENT_DAYS closed days for the bar chart. All public data, read with
+ * the caller's own client.
  */
 export async function readStreakSummary(db: Pick<SupabaseClient<Database>, "from" | "rpc">, now: Date): Promise<StreakSummary> {
   const today = gameDateAt(now);
   const yesterdayDate = addDays(today, -1);
-  const [streakReply, dayReply, recentReply] = await Promise.all([
+  const [streakReply, recentReply] = await Promise.all([
     db.rpc("world_streak").single(),
-    db.from("game_days").select("outcome, final_pass_rate").eq("game_date", yesterdayDate).not("closed_at", "is", null).maybeSingle(),
     // One day more than the chart shows: it tells whether the first day shown ended a run.
     db
       .from("game_days")
@@ -108,11 +107,9 @@ export async function readStreakSummary(db: Pick<SupabaseClient<Database>, "from
       .not("closed_at", "is", null),
   ]);
   if (streakReply.error) throw new Error(`World streak lookup failed: ${streakReply.error.message}`);
-  if (dayReply.error) throw new Error(`Yesterday lookup failed: ${dayReply.error.message}`);
   if (recentReply.error) throw new Error(`Recent days lookup failed: ${recentReply.error.message}`);
 
   const streak = streakReply.data;
-  const day = dayReply.data;
   const current = dbInteger(streak.current, "current");
   if (current < 0) throw new Error(`Expected a streak length for current, got ${current}`);
   // Widened: the generated type cannot promise a running streak's start date is there.
@@ -127,7 +124,6 @@ export async function readStreakSummary(db: Pick<SupabaseClient<Database>, "from
   return {
     current,
     best: dbInteger(streak.best, "best"),
-    yesterday: day && { outcome: dbOutcome(day.outcome), finalPassRate: dbRate(day.final_pass_rate, "final_pass_rate") },
     recent: shapeRecentDays(closed, today, currentStart),
   };
 }

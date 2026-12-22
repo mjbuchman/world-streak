@@ -31,7 +31,7 @@ const recent: RecentDay[] = [
   { gameDate: "2026-11-13", kind: "broke", passRate: 0.52, threshold: 0.6, outcome: "broken" },
   { gameDate: "2026-11-14", kind: "streak", passRate: 0.74, threshold: 0.6, outcome: "survived" },
 ];
-const summary: StreakSummary = { current: 1, best: 4, yesterday: { outcome: "survived", finalPassRate: 0.74 }, recent };
+const summary: StreakSummary = { current: 1, best: 4, recent };
 
 describe("StreakPanel", () => {
   it("shows the streak with its unit, the best run and a link to every day, and nothing else (T339)", () => {
@@ -41,7 +41,7 @@ describe("StreakPanel", () => {
     expect(within(region()).getByText("Best").textContent).toBe("Best 4");
     expect(within(region()).getByRole("link", { name: "Every day so far" }).getAttribute("href")).toBe("/history");
     expect(region().textContent).not.toMatch(/Yesterday the|Tonight/);
-    expect(region().textContent).not.toContain(CYNIC_LINES.survived);
+    for (const line of Object.values(CYNIC_LINES)) expect(region().textContent).not.toContain(line);
   });
 
   it("draws one bar slot per day, oldest first, with the pass rate as the height and the threshold as a line", () => {
@@ -84,10 +84,10 @@ describe("StreakPanel", () => {
   });
 
   it("says nights for any streak but one, and draws no pips at zero", () => {
-    const { container } = render(<StreakPanel summary={{ ...summary, current: 0, yesterday: { outcome: "broken", finalPassRate: 0.52 } }} />);
+    const { container } = render(<StreakPanel summary={{ ...summary, current: 0 }} />);
     expect(within(region()).getByText("0").parentElement?.textContent).toBe("0 nights");
     expect(pipKinds(container)).toEqual([]);
-    expect(region().textContent).not.toContain(CYNIC_LINES.broken);
+    for (const line of Object.values(CYNIC_LINES)) expect(region().textContent).not.toContain(line);
   });
 
   it("draws the pips from pipsFor in a row hidden from screen readers (T313)", () => {
@@ -121,7 +121,7 @@ describe("StreakPanel", () => {
 
 describe("WorldStreak", () => {
   it("reads the streak on the server", async () => {
-    readStreakSummary.mockResolvedValue({ ...summary, current: 0, best: 2, yesterday: { outcome: "broken", finalPassRate: 0.52 } });
+    readStreakSummary.mockResolvedValue({ ...summary, current: 0, best: 2 });
     render(await WorldStreak());
     expect(screen.getByText("Best").textContent).toBe("Best 2");
   });

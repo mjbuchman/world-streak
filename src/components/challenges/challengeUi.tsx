@@ -15,7 +15,7 @@ import { InkGame } from "@/components/ink/InkGame";
 import { InnerClockGame } from "@/components/inner-clock/InnerClockGame";
 import { reachedRow, targetRow } from "@/components/stacking/rows";
 import { StackingGame } from "@/components/stacking/StackingGame";
-import { ECHO_PATH_HOW_TO, FAIR_SPLIT_HOW_TO, FLASH_COUNT_HOW_TO, INK_HOW_TO, INNER_CLOCK_HOW_TO, practicePath, STACKING_HOW_TO } from "@/config/challenges";
+import { ECHO_PATH_HOW_TO, FAIR_SPLIT_HOW_TO, FLASH_COUNT_HOW_TO, INK_HOW_TO, INNER_CLOCK_HOW_TO, STACKING_HOW_TO } from "@/config/challenges";
 
 /**
  * A scored run of today's challenge. `params` come from the start endpoint for this challenge
@@ -26,7 +26,6 @@ export type PlayProps<Params, Inputs> = { params: Params; passTarget: number; on
 type ChallengeUi<Params, Inputs> = {
   /** How to play, before the scored attempt. */
   howTo: string;
-  practicePath: string;
   play: (props: PlayProps<Params, Inputs>) => ReactNode;
   /** A score as players read it ("You reached row 7", "0.32 s", "12%"); daily play and practice share it. */
   scoreLabel: (score: number) => string;
@@ -67,7 +66,6 @@ const bankSummary = (all: number, unit: string) => {
 
 const stacking: ChallengeUi<StackingParams, StackingInputs> = {
   howTo: STACKING_HOW_TO,
-  practicePath: practicePath("stacking"),
   play: ({ params, passTarget, onFinish }) => (
     <StackingGame params={params} passTarget={passTarget} onFinish={({ taps }) => onFinish({ tapsMs: taps })} />
   ),
@@ -79,7 +77,6 @@ const stacking: ChallengeUi<StackingParams, StackingInputs> = {
 
 const innerClock: ChallengeUi<InnerClockParams, InnerClockInputs> = {
   howTo: INNER_CLOCK_HOW_TO,
-  practicePath: practicePath("inner-clock"),
   play: ({ params, onFinish }) => <InnerClockGame params={params} onFinish={onFinish} />,
   scoreLabel: rounds,
   summary: bankSummary(INNER_CLOCK_ROUNDS, "rounds"),
@@ -89,7 +86,6 @@ const innerClock: ChallengeUi<InnerClockParams, InnerClockInputs> = {
 
 const flashCount: ChallengeUi<FlashCountParams, FlashCountInputs> = {
   howTo: FLASH_COUNT_HOW_TO,
-  practicePath: practicePath("flash-count"),
   play: ({ params, onFinish }) => <FlashCountGame params={params} onFinish={onFinish} />,
   scoreLabel: rounds,
   summary: bankSummary(FLASH_COUNT_ROUNDS, "rounds"),
@@ -103,7 +99,6 @@ const pathOf = (target: number) => `a path of ${tiles(target)}`;
 
 const echoPath: ChallengeUi<EchoPathParams, EchoPathInputs> = {
   howTo: ECHO_PATH_HOW_TO,
-  practicePath: practicePath("echo-path"),
   play: ({ params, onFinish }) => <EchoPathGame params={params} onFinish={onFinish} />,
   scoreLabel: tiles,
   summary: (score, passTarget) => `You scored ${tiles(score)}. Today's target was ${pathOf(passTarget)}.`,
@@ -116,7 +111,6 @@ const shapes = (score: number) => counted(score, "shape", "shapes");
 
 const fairSplit: ChallengeUi<FairSplitParams, FairSplitInputs> = {
   howTo: FAIR_SPLIT_HOW_TO,
-  practicePath: practicePath("fair-split"),
   play: ({ params, onFinish }) => <FairSplitGame params={params} onFinish={onFinish} />,
   scoreLabel: shapes,
   summary: bankSummary(FAIR_SPLIT_ROUNDS, "shapes"),
@@ -129,7 +123,6 @@ const words = (score: number) => `${Math.min(Math.floor(score), INK_WORDS)} of $
 
 const ink: ChallengeUi<InkParams, InkInputs> = {
   howTo: INK_HOW_TO,
-  practicePath: practicePath("ink"),
   play: ({ params, onFinish }) => <InkGame params={params} onFinish={onFinish} />,
   scoreLabel: words,
   summary: bankSummary(INK_WORDS, "words"),

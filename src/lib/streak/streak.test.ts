@@ -148,10 +148,9 @@ describe("shapeRecentDays", () => {
 const NO_RECENT: Result = { data: [], error: null };
 
 describe("readStreakSummary", () => {
-  it("reads the streak, yesterday's closed result and the last 15 closed days", async () => {
+  it("reads the streak and the last 15 closed days, and nothing about yesterday alone (T346)", async () => {
     const { db, queries } = fakeDb([
       { data: { current: 1, best: 5, current_start_date: "2026-11-10" }, error: null },
-      { data: { outcome: "survived", final_pass_rate: "0.74" }, error: null },
       {
         data: [
           { game_date: "2026-11-09", outcome: "broken", final_pass_rate: "0.5", survival_threshold: "0.6" },
@@ -161,21 +160,16 @@ describe("readStreakSummary", () => {
       },
     ]);
     const summary = await readStreakSummary(db, new Date("2026-11-11T09:00:00Z"));
-    expect(summary).toMatchObject({ current: 1, best: 5, yesterday: { outcome: "survived", finalPassRate: 0.74 } });
+    expect(Object.keys(summary).sort()).toEqual(["best", "current", "recent"]);
+    expect(summary).toMatchObject({ current: 1, best: 5 });
     expect(summary.recent).toHaveLength(14);
     expect(summary.recent.slice(12)).toEqual([
       { gameDate: "2026-11-09", kind: "closed", passRate: 0.5, threshold: 0.6, outcome: "broken" },
       { gameDate: "2026-11-10", kind: "streak", passRate: 0.74, threshold: 0.6, outcome: "survived" },
     ]);
-    expect(queries[1]).toEqual([
-      ["from", "game_days"],
-      ["select", "outcome, final_pass_rate"],
-      ["eq", "game_date", "2026-11-10"],
-      ["not", "closed_at", "is", null],
-      ["maybeSingle"],
-    ]);
+    expect(queries).toHaveLength(2);
     // Public columns of closed days only, through the caller's own client (no service role).
-    expect(queries[2]).toEqual([
+    expect(queries[1]).toEqual([
       ["from", "game_days"],
       ["select", "game_date, outcome, final_pass_rate, survival_threshold"],
       ["gte", "game_date", "2026-10-27"],
@@ -186,59 +180,38 @@ describe("readStreakSummary", () => {
 
   it("throws when the recent days cannot be read or are malformed", async () => {
     const streak = { data: { current: 0, best: 0, current_start_date: null }, error: null };
-    const failed = fakeDb([streak, { data: null, error: null }, { data: null, error: { message: "down" } }]);
+    const failed = fakeDb([streak, { data: null, error: { message: "down" } }]);
     await expect(readStreakSummary(failed.db, new Date("2026-11-11T09:00:00Z"))).rejects.toThrow("Recent days lookup failed: down");
     const malformed = fakeDb([
       streak,
-      { data: null, error: null },
       { data: [{ game_date: "2026-11-10", outcome: "tied", final_pass_rate: null, survival_threshold: "0.6" }], error: null },
     ]);
     await expect(readStreakSummary(malformed.db, new Date("2026-11-11T09:00:00Z"))).rejects.toThrow(/outcome/);
   });
 
-  it("finds yesterday across a month and a year boundary", async () => {
+  it("ends the recent window yesterday, across a month and a year boundary", async () => {
     for (const [now, yesterday] of [
       ["2026-12-01T00:30:00Z", "2026-11-30"],
       ["2027-01-01T08:00:00Z", "2026-12-31"],
     ]) {
-      const { db, queries } = fakeDb([{ data: { current: 0, best: 0 }, error: null }, { data: null, error: null }, NO_RECENT]);
+      const { db, queries } = fakeDb([{ data: { current: 0, best: 0 }, error: null }, NO_RECENT]);
       await readStreakSummary(db, new Date(now));
-      expect(queries[1]).toContainEqual(["eq", "game_date", yesterday]);
-      expect(queries[2]).toContainEqual(["lte", "game_date", yesterday]);
+      expect(queries[1]).toContainEqual(["lte", "game_date", yesterday]);
     }
   });
 
   it("starts the recent window 15 days back, across a year boundary", async () => {
-    const { db, queries } = fakeDb([{ data: { current: 0, best: 0 }, error: null }, { data: null, error: null }, NO_RECENT]);
+    const { db, queries } = fakeDb([{ data: { current: 0, best: 0 }, error: null }, NO_RECENT]);
     const summary = await readStreakSummary(db, new Date("2027-01-05T08:00:00Z"));
-    expect(queries[2]).toContainEqual(["gte", "game_date", "2026-12-21"]);
+    expect(queries[1]).toContainEqual(["gte", "game_date", "2026-12-21"]);
     expect(summary.recent[0].gameDate).toBe("2026-12-22");
     expect(summary.recent[13].gameDate).toBe("2027-01-04");
   });
 
-  it("has no yesterday line until yesterday has closed", async () => {
-    const { db } = fakeDb([
-      { data: { current: 0, best: 0, current_start_date: null }, error: null },
-      { data: null, error: null },
-      NO_RECENT,
-    ]);
-    expect(await readStreakSummary(db, new Date("2026-11-11T00:00:10Z"))).toMatchObject({ yesterday: null });
-  });
-
   it.each([
-    ["the streak", [{ data: null, error: { message: "down" } }, { data: null, error: null }], /World streak lookup failed: down/],
-    ["a malformed streak", [{ data: { current: -1, best: 0 }, error: null }, { data: null, error: null }], /current/],
-    ["a running streak with no start date", [{ data: { current: 2, best: 2 }, error: null }, { data: null, error: null }], /start date/],
-    [
-      "yesterday",
-      [{ data: { current: 0, best: 0 }, error: null }, { data: null, error: { message: "down" } }],
-      /Yesterday lookup failed: down/,
-    ],
-    [
-      "a malformed outcome",
-      [{ data: { current: 0, best: 0 }, error: null }, { data: { outcome: "tied", final_pass_rate: null }, error: null }],
-      /outcome/,
-    ],
+    ["the streak", [{ data: null, error: { message: "down" } }], /World streak lookup failed: down/],
+    ["a malformed streak", [{ data: { current: -1, best: 0 }, error: null }], /current/],
+    ["a running streak with no start date", [{ data: { current: 2, best: 2 }, error: null }], /start date/],
   ])("throws on %s", async (_name, results, message) => {
     const { db } = fakeDb([...(results as Result[]), NO_RECENT]);
     await expect(readStreakSummary(db, new Date("2026-11-11T09:00:00Z"))).rejects.toThrow(message);

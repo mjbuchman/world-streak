@@ -89,7 +89,7 @@ describe("buildShareText", () => {
   });
 
   it("carries no Vault amount and no Cynic line (T341)", () => {
-    const lines = [CYNIC_LINES.playerPassed, CYNIC_LINES.playerFailed, CYNIC_LINES.closeCall];
+    const lines = Object.values(CYNIC_LINES);
     for (const passed of [true, false]) {
       for (const meter of [open(0.7), open(0.63), null]) {
         const text = buildShareText({ ...base, passed, meter });
