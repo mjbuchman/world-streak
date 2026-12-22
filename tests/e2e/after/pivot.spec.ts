@@ -154,7 +154,7 @@ test("a visitor with no account plays the day on a phone, and a closed survived 
   await page.getByRole("link", { name: "See results" }).click();
   await expect(page).toHaveURL("/play/results");
   await expect(heading(page, /^You passed today/)).toBeVisible();
-  expect(await shareFromResults(page)).toContain("I passed today.\n✅❌✅");
+  expect(await shareFromResults(page)).toContain("✅❌✅ I passed, 2 of 3.");
   await expectPublicPage(page);
 
   // /me (T333) now shows this player's passed day.

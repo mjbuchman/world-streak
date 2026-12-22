@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: M13 crowd stats (plan #269, approved Dec 19; replaces T304). M13 done; play-test passed Dec 20; maintenance T335, T336 done. Only owner-blocked work left.
+- Active task: M14 play-test tweaks (owner, Dec 21; T337-T344, batches M14-a..c), then STOP for the owner's play-test.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-21 M14-a (T337-T340, #281): one short rules line per game, shared by live and practice, plus "Win two of three to pass the day." on /play; hub taglines say what each game is; one "Practice" link to /practice, and practice Back and "All games" return to the list; streak card without the tonight, yesterday and Cynic lines or the tonight pip; monocle centred; "Your stats" on home.
 - 2026-12-21 Owner walk-through of NEEDS_HUMAN (#277, #278, #279): M13 please-confirms confirmed; DESIGN.md crowd stats, tone and six-game table (owner-approved edits); contact email set; live checks done. Then T128 (this PR): a test that `.env.example` lists every variable the app reads; it found five missing, which the owner added. Open: legal review, Tower speed from real scores (early Jan 2027), consent screen only if accounts return.
 - 2026-12-20 M13 maintenance (T335, T336, #275): `dbOneOf` and `dataOrThrow` in `src/lib/db/rows.ts` used by the three M13 readers (same messages); stats edge-case tests, which found a repeated date cutting the best streak short (now de-duplicated). M13 play-test passed.
 - 2026-12-20 M13-d (T333, T334, #273): e2e checks for `/me` (own day, fresh-browser empty state, no cookie), the Records panel after a Vault deposit, and no other player's ID on the new pages; M13 decisions and please-confirms. CI attempt 2: page-wide fit fails once the admin is signed in (admin header), so that step checks the panel's box. Maintainer: T335 (shared DB guards), T336 (stats edge cases).

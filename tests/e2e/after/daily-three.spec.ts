@@ -71,7 +71,7 @@ test("win two of three: the day passes after game 2, the meter counts it, and ga
   await expect(page).toHaveURL("/play/results");
   await expect(heading(page, "You passed today: two wins")).toBeVisible();
   const sharedBefore = await shareFromResults(page);
-  expect(sharedBefore).toContain("I passed today.\n✅✅⬜");
+  expect(sharedBefore).toContain("✅✅⬜ I passed, 2 of 3.");
 
   await gotoReady(page, "/play");
   await expect(heading(page, "Game 3 of 3: Trail Trace")).toBeVisible();
@@ -85,7 +85,7 @@ test("win two of three: the day passes after game 2, the meter counts it, and ga
   await expect(heading(page, "You passed today: two wins")).toBeVisible();
   await expect(page.getByRole("list", { name: "Today's games" }).getByRole("listitem").nth(2)).toContainText("Lost");
   const sharedAfter = await shareFromResults(page);
-  expect(sharedAfter).toContain("I passed today.\n✅✅❌");
+  expect(sharedAfter).toContain("✅✅❌ I passed, 2 of 3.");
   expect(sharedAfter.split("\n")[0]).toBe(sharedBefore.split("\n")[0]);
   expect(sharedAfter).not.toContain("Perfect day");
 });

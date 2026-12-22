@@ -107,7 +107,10 @@ export async function stubShare(page: Page) {
 }
 
 export async function shareFromResults(page: Page): Promise<string> {
-  await page.getByRole("region", { name: "Share your day" }).getByRole("button", { name: "Share" }).click();
+  const button = page.getByRole("region", { name: "Share your day" }).getByRole("button", { name: "Share" });
+  // Busy until the meter is read (T342); a press before then is ignored.
+  await expect(button).not.toHaveAttribute("aria-busy", "true");
+  await button.click();
   const sharedText = () => page.evaluate(() => (window as unknown as { sharedText?: string }).sharedText ?? "");
   await expect.poll(sharedText).not.toBe("");
   return sharedText();
