@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Practice ${CHALLENGE_NAMES["inner-cl
 /** Open to everyone, signed in or not; nothing here is sent to the server. */
 export default function InnerClockPracticePage() {
   return (
-    <PageShell title={`Practice: ${CHALLENGE_NAMES["inner-clock"]}`} backHref="/">
+    <PageShell title={`Practice: ${CHALLENGE_NAMES["inner-clock"]}`} backHref="/practice">
       <InnerClockPractice />
     </PageShell>
   );

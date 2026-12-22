@@ -56,13 +56,10 @@ describe("StackingPractice", () => {
 
   it("explains the game and waits for Start", () => {
     render(<StackingPractice />);
-    // The same wording as before the how-to moved to config (T71).
+    // The same rules as before a scored game, and nothing else (T337).
     expect(
-      screen.getByText(
-        "A row of blocks slides across the board. Tap, click or press Space to lock it over the row below. Blocks that hang over the edge fall off, so the tower gets narrower. Practice never counts.",
-      ),
+      screen.getByText("Stack the sliding rows as high as you can. Whatever hangs over the edge falls off, so the tower narrows."),
     ).toBeTruthy();
-    expect(screen.getByText(/never counts/)).toBeTruthy();
     expect(screen.queryByTestId("game")).toBeNull();
     expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
   });
@@ -83,7 +80,7 @@ describe("StackingPractice", () => {
 
     expect(screen.getByRole("heading", { name: "You reached row 7" })).toBeTruthy();
     expect(screen.queryByTestId("game")).toBeNull();
-    expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "All games" }).getAttribute("href")).toBe("/practice");
     await userEvent.click(screen.getByRole("button", { name: "Play again" }));
     expect(games.at(-1)!.params).toEqual(paramsFromSeed(22));
   });

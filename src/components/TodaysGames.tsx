@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ChallengeType } from "@/challenges/shared/types";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { CHALLENGE_NAMES, practicePath } from "@/config/challenges";
+import { CHALLENGE_NAMES } from "@/config/challenges";
 import { GAME_PITCH } from "@/config/game";
 import styles from "./TodaysGames.module.css";
 
@@ -13,11 +13,10 @@ const LABELS: Record<HomeGameStatus, string> = { won: "Won", lost: "Lost", "to-p
 
 /**
  * The home page's orders (T160, T314): today's games in order with the player's progress, the red
- * "Report for duty" button to /play, and practice for the next game to play. The row numbers are
- * drawn by the stylesheet, so each row's text is just the game and its status.
+ * "Report for duty" button to /play, then practice and the player's stats (T338, T340). The row
+ * numbers are drawn by the stylesheet, so each row's text is just the game and its status.
  */
 export function TodaysGames({ games }: { games: HomeGame[] }) {
-  const next = games.find((game) => game.status === "to-play") ?? games[0];
   return (
     <section className={styles.orders} aria-labelledby="todays-games">
       <h2 id="todays-games" className={styles.label}>
@@ -35,16 +34,14 @@ export function TodaysGames({ games }: { games: HomeGame[] }) {
       <LinkButton href="/play" variant="duty">
         Report for duty
       </LinkButton>
-      <div className={styles.practiceLinks}>
-        {next && (
-          <Link href={practicePath(next.challengeType)} className={styles.practice}>
-            Practice first
-          </Link>
-        )}
-        <Link href="/practice" className={styles.practiceAll}>
-          Practice any challenge
+      <nav className={styles.links} aria-label="More">
+        <Link href="/practice" className={styles.link}>
+          Practice
         </Link>
-      </div>
+        <Link href="/me" className={styles.link}>
+          Your stats
+        </Link>
+      </nav>
     </section>
   );
 }

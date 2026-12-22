@@ -44,11 +44,6 @@ export function passRateLabel(rate: number | null): string {
   return rate === null ? "no attempts" : percent(rate);
 }
 
-export function yesterdayLine({ outcome, finalPassRate }: DayResult): string {
-  if (outcome === "survived") return `Yesterday the world survived with ${passRateLabel(finalPassRate)} passing`;
-  return finalPassRate === null ? "Yesterday the streak broke: nobody played" : `Yesterday the streak broke at ${percent(finalPassRate)}`;
-}
-
 /** One day of the bar chart in words, for screen readers. */
 export function recentDayLine(day: RecentDay): string {
   const date = dayLabel(day.gameDate);

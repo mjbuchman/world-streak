@@ -21,6 +21,7 @@ import { DayGames } from "./DayGames";
 import {
   daySoFar,
   dayVerdict,
+  PASS_RULE,
   RESULTS_PATH,
   START_FAILED,
   type StartBody,
@@ -216,10 +217,7 @@ export function PlayToday({
                 </h2>
                 {verdict && <p>Your day is decided, so this game won&apos;t change the result. You can still play it.</p>}
                 <p>{challengeUi(next.type).howTo}</p>
-                <p>
-                  Win two of the three games to pass the day. Each game is scored once: pressing Start uses it, and if you
-                  leave before you finish, it counts as lost.
-                </p>
+                {!verdict && <p>{PASS_RULE}</p>}
                 {/* Once a game has started today, the server does not ask again. */}
                 {turnstileSiteKey && next.position === 1 && (
                   // A token works once, so a refused start needs a fresh check.
@@ -235,8 +233,8 @@ export function PlayToday({
                 </Button>
                 {/* Gone once Start is pressed: leaving after the server creates the game would lose it. */}
                 {phase.name === "ready" && (
-                  <Link href={challengeUi(next.type).practicePath} className={styles.practice}>
-                    Practice first
+                  <Link href="/practice" className={styles.practice}>
+                    Practice
                   </Link>
                 )}
               </>

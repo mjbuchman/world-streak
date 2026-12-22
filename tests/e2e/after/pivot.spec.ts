@@ -96,12 +96,12 @@ async function expectPublicPage(page: Page) {
 async function expectHomePanelsInside(page: Page) {
   const width = page.viewportSize()!.width;
   await expect(page.getByRole("meter", { name: "Today's pass rate" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "World streak" }).locator("[data-pip]").last()).toBeVisible();
+  // A zero streak draws no pips (T339), so the card itself is what must fit.
+  await expect(page.getByRole("region", { name: "World streak" })).toBeVisible();
   const boxes = [
     page.getByRole("region", { name: "Today's meter" }),
     page.getByRole("region", { name: "The Vault" }),
-    page.getByRole("region", { name: "World streak" }).locator("[data-pip]").last(),
-    page.getByRole("region", { name: "World streak" }).locator("[data-pip]").first(),
+    page.getByRole("region", { name: "World streak" }),
     page.getByRole("heading", { level: 1 }),
   ];
   for (const locator of boxes) {

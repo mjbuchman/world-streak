@@ -37,7 +37,7 @@ async function playWith(inputs: InnerClockInputs) {
 describe("InnerClockPractice", () => {
   it("explains the time bank and shows the first target before the start", () => {
     render(<InnerClockPractice />);
-    expect(screen.getByText(/targets? time \(10 to 20 seconds\).*4-second time bank/)).toBeTruthy();
+    expect(screen.getByText(/10 to 20 second target.*4-second time bank/)).toBeTruthy();
     expect(screen.getByText("First target: 15 seconds")).toBeTruthy();
   });
 
@@ -61,7 +61,7 @@ describe("InnerClockPractice", () => {
 
   it("offers another go, which starts a new run", async () => {
     const user = await playWith({ tapsMs: [null] });
-    expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "All games" }).getAttribute("href")).toBe("/practice");
     await user.click(screen.getByRole("button", { name: "Play again" }));
     expect(screen.getByRole("button", { name: "Fake run" })).toBeTruthy();
   });

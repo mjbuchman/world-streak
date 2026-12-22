@@ -45,9 +45,9 @@ const cutAt = (atMs: number, x = 50): FairSplitCut => ({ atMs, ax: x, ay: 0, bx:
 const FIRST = ROUND_COUNTDOWN_MS + 1000;
 
 describe("FairSplitPractice", () => {
-  it("explains the line, the Cut button and the bank before the start", () => {
+  it("explains the cut and the bank before the start", () => {
     render(<FairSplitPractice />);
-    expect(screen.getByText(/^Press Start for five shapes, irregular blobs and polygons, each one lopsided.*then press Cut or Enter.*one 8-point bank/)).toBeTruthy();
+    expect(screen.getByText(/^Five lopsided shapes: cut each in half.*8-point bank/)).toBeTruthy();
   });
 
   it("shows the shapes survived and the bank left, and focuses the result", async () => {

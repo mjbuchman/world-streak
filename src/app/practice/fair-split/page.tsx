@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Practice ${CHALLENGE_NAMES["fair-spl
 /** Open to everyone, signed in or not; nothing here is sent to the server. */
 export default function FairSplitPracticePage() {
   return (
-    <PageShell title={`Practice: ${CHALLENGE_NAMES["fair-split"]}`} backHref="/">
+    <PageShell title={`Practice: ${CHALLENGE_NAMES["fair-split"]}`} backHref="/practice">
       <FairSplitPractice />
     </PageShell>
   );

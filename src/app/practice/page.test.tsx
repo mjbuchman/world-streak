@@ -17,12 +17,12 @@ describe("/practice", () => {
       return [link.textContent, link.getAttribute("href"), within(item).getByRole("paragraph").textContent];
     });
     expect(entries).toEqual([
-      ["Teetering Tower", "/practice/stacking", "Stack the sliding rows as high as you can."],
-      ["Second Sense", "/practice/inner-clock", "Four rounds: tap when each target time has passed. Targets of 10 to 20 seconds; every miss drains your 4-second time bank."],
-      ["Swift Sum", "/practice/flash-count", "Five rounds of 10 to 25 dots, a new count every round: say how many. Every dot you miss drains your 10-dot bank."],
-      ["Trail Trace", "/practice/echo-path", "A path of up to 12 tiles climbs the board. Tap it back, one tile longer each time, all the way to the top, with one extra life."],
-      ["Clean Cut", "/practice/fair-split", "Five irregular blobs and polygons: place one straight line to cut each in half. Every point off 50% drains your 8-point bank."],
-      ["Confusing Colors", "/practice/ink", "30 colour words in a row: tap the colour of the ink, not the word. Slow and wrong answers drain your time bank."],
+      ["Teetering Tower", "/practice/stacking", "A tower of sliding rows that narrows with every miss."],
+      ["Second Sense", "/practice/inner-clock", "A test of the clock in your head."],
+      ["Swift Sum", "/practice/flash-count", "Counting dots at a glance."],
+      ["Trail Trace", "/practice/echo-path", "A memory test of growing paths."],
+      ["Clean Cut", "/practice/fair-split", "Halving odd shapes by eye."],
+      ["Confusing Colors", "/practice/ink", "Reading the ink, not the word."],
     ]);
   });
 

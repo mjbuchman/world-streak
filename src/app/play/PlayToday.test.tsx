@@ -30,7 +30,7 @@ vi.mock("@/components/flash-count/FlashCountGame", () => ({
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
-import { START_HUMAN_CHECK } from "./outcomes";
+import { PASS_RULE, START_HUMAN_CHECK } from "./outcomes";
 import { PlayToday } from "./PlayToday";
 
 const attemptId = "0b6d1d6c-6c1e-4b8e-9a4a-5f3c2d1e0a9b";
@@ -115,18 +115,17 @@ describe("PlayToday before a game", () => {
     expect(screen.getByText("The day so far: 1 win, 1 loss.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Game 3 of 3: Second Sense" })).toBeTruthy();
     expect(screen.getByText(INNER_CLOCK_HOW_TO)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Practice first" }).getAttribute("href")).toBe("/practice/inner-clock");
+    expect(screen.getByRole("link", { name: "Practice" }).getAttribute("href")).toBe("/practice");
     expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
   });
 
-  it("shows how to play and the rule (win two, leaving loses the game) before Start", () => {
+  it("shows only the game's rules and the day's rule before Start (T337)", () => {
     render(page(fresh));
     const howTo = screen.getByText(STACKING_HOW_TO);
-    const rule = screen.getByText(/Win two of the three games to pass the day/);
-    expect(rule.textContent).toMatch(/if you\s+leave before you finish, it counts as lost/);
-    // The controls come before the rule, so nobody spends a game without seeing them.
+    const rule = screen.getByText(PASS_RULE);
     expect(howTo.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Practice first" }).getAttribute("href")).toBe("/practice/stacking");
+    expect(screen.queryByText(/pressing Start|counts as lost/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Practice" }).getAttribute("href")).toBe("/practice");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -184,7 +183,7 @@ describe("PlayToday starting a game", () => {
     // Today's target from the server, for the HUD and the target line.
     expect(games.at(-1)!.passTarget).toBe(12);
     expect(screen.queryByText(STACKING_HOW_TO)).toBeNull();
-    expect(screen.queryByRole("link", { name: "Practice first" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Practice" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Today's games" })).toBeNull();
   });
 
@@ -220,14 +219,14 @@ describe("PlayToday starting a game", () => {
     expect(screen.getByTestId("turnstile")).toBeTruthy();
   });
 
-  it("shows Start as busy and hides Practice first while the request is in flight", async () => {
+  it("shows Start as busy and hides Practice while the request is in flight", async () => {
     fetchSpy.mockReturnValueOnce(new Promise(() => undefined));
     render(page(fresh));
     await userEvent.click(screen.getByRole("button", { name: "Start" }));
     const busy = screen.getByRole("button", { name: "Start" });
     expect(busy.getAttribute("aria-busy")).toBe("true");
     // Leaving now would lose the game the server is creating.
-    expect(screen.queryByRole("link", { name: "Practice first" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Practice" })).toBeNull();
     await userEvent.click(busy);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });

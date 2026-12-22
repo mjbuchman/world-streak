@@ -116,8 +116,8 @@ test("a player loses game 1 on purpose, sees the server's result, and after a re
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await gotoReady(page, "/play");
   await expect(page.getByRole("heading", { name: "Game 1 of 3: Teetering Tower" })).toBeVisible();
-  await expect(page.getByText(/Win two of the three games to pass the day/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Practice first" })).toHaveAttribute("href", "/practice/stacking");
+  await expect(page.getByText("Win two of three to pass the day.")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Practice", exact: true })).toHaveAttribute("href", "/practice");
   // A way back before the run, none during it (leaving mid-run would lose the attempt).
   const back = page.getByRole("main").getByRole("link", { name: "Back", exact: true });
   await expect(back).toHaveAttribute("href", "/");

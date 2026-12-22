@@ -11,7 +11,7 @@ export type FaceBox = { x: number; y: number; w: number; h: number };
 export const FACE_LAYOUT = {
   leftEye: { x: 13, y: 6, w: 13, h: 9 },
   rightEye: { x: 37, y: 5, w: 10, h: 10 },
-  monocle: { x: 31, y: -1, w: 18, h: 18 },
+  monocle: { x: 33, y: 1, w: 18, h: 18 },
   mouth: { x: 22, y: 34, w: 14, h: 20 },
 } as const satisfies Record<string, FaceBox>;
 
@@ -27,7 +27,7 @@ export function CynicFace({ className }: { className?: string }) {
       <span data-part="monocle" className={styles.monocle} style={place(monocle)} />
       {/* The monocle's chain curves out and down behind the cheek towards the ear. */}
       <svg data-part="chain" className={styles.chain} width="64" height="54" viewBox="0 0 64 54" focusable="false">
-        <path d="M45 16 C49 24 55 30 54 46" />
+        <path d="M47 18 C51 26 56 32 55 46" />
       </svg>
       <span data-part="mouth" className={styles.mouth} style={place(mouth)}>
         <Keyhole size={mouth.w} glow />

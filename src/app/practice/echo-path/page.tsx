@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Practice ${CHALLENGE_NAMES["echo-pat
 /** Open to everyone, signed in or not; nothing here is sent to the server. */
 export default function EchoPathPracticePage() {
   return (
-    <PageShell title={`Practice: ${CHALLENGE_NAMES["echo-path"]}`} backHref="/">
+    <PageShell title={`Practice: ${CHALLENGE_NAMES["echo-path"]}`} backHref="/practice">
       <EchoPathPractice />
     </PageShell>
   );

@@ -21,6 +21,13 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
 
+M14 Play-test tweaks (owner's list of Dec 21, 2026, given as direct instructions, so it counts as approved; the owner asked to run it without stopping). No migrations:
+
+- M14-a. Short rules and practice navigation: T337, T338, T339, T340 (light)
+- M14-b. Results page and share text: T341, T342 (light)
+- M14-c. Vault preview and the human check: T343, T344 (full: attempts start)
+- STOP: owner play-test of M14.
+
 M13 Crowd stats (planned Dec 19, 2026 after the owner's decision: no ranked leaderboards; plan awaits approval). Only M13-a adds a migration, so only it needs the owner to run `npx supabase db push --remote` before its code merges:
 
 - M13-a. Percentile against tonight's crowd: T326, T327, T328 (full: migration, scoring data, RLS)
@@ -123,6 +130,66 @@ Maintenance after M8: T228 then T229 (light), after the M8 play-test.
 - needs-human: An approved Google AdSense account for the site's domain, its publisher ID (`ca-pub-...`) for `NEXT_PUBLIC_ADSENSE_CLIENT`, ad unit slot IDs if using manual units, and the decision to switch to Vercel Pro before ads go live.
 
 T52 (sign-up abuse protection) moved to M10 (batch M10-c).
+
+## M14 Play-test tweaks (Dec 21, 2026)
+
+Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis outside the share text.
+
+### T337 Short rules, the same live and in practice
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] Each game's how-to is one or two short sentences of rules only: no controls, no "press Start". Live play and practice show the same text (both read `challengeUi(type).howTo`).
+  - [ ] `/play` before a game shows the game's heading, its rule and one line "Win two of three to pass the day."; the "pressing Start uses it, leaving counts as lost" paragraph is gone. Practice drops its "Practice never counts." suffix from the rule line.
+  - [ ] Practice hub taglines describe what each game is, not how to play it.
+
+### T338 One practice link, and practice navigation back to the list
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] No "Practice first" link on home or `/play`; the one practice link goes to `/practice`.
+  - [ ] Each practice game page's back arrow and its result's secondary button go to `/practice` ("All games").
+
+### T339 Leaner world streak card and a centred monocle
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] The streak card shows the label, the count, best, the held-night pips, the 14-day bars and the history link only: no dashed red tonight pip (the owner's "red box"), no "Tonight makes" line, no yesterday line, no Cynic line.
+  - [ ] Cynic's monocle ring is centred on the right eye (a test pins equal centres).
+
+### T340 Your stats on the home page
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] Home's orders card links "Your stats" (`/me`) beside "Practice"; the footer link stays.
+
+### T341 Share text
+- Type: feature
+- Status: todo
+- Acceptance criteria:
+  - [ ] The share text has no Vault amount and no Cynic line; it shows the date, the squares with the result and wins out of three, a perfect-day line, the world's bar with its rate and line, the world streak in nights, a plain call to play when the rate is near the line, and the link. Spoiler-free as before.
+
+### T342 Results page: share first
+- Type: feature
+- Status: todo
+- Acceptance criteria:
+  - [ ] No Cynic line on the results page; the share card sits right under the verdict, with a large primary red Share button, and shows no stake line.
+
+### T343 Show the Vault before the first cycle
+- Type: feature
+- Status: todo
+- Acceptance criteria:
+  - [ ] Before cycle 1 starts, `/api/vault` answers with cycle 1 (total $0, tonight's stake at streak day 1), so the home card and `/vault` show the open Vault instead of the "opens on" text. Nothing is deposited before the cycle starts (the close job is unchanged).
+- Notes: owner, Dec 21: "No one will play before the 1st so it's ok". Recorded in DECISIONS.
+
+### T344 Human check that recovers
+- Type: bug
+- Status: todo
+- Acceptance criteria:
+  - [ ] The Turnstile widget renders explicitly into its own container on every mount (also after client navigation), resets after a refused start, and reports load errors and expiry.
+  - [ ] Start waits for a token: while the check is unfinished it says so instead of sending a start that is bound to fail; when the check fails to load it says "The human check did not load." with a Reload button that does a full page reload.
+  - [ ] `/play`'s error page's Reload does a full page reload, so it cannot loop on a stale client state.
+- Notes: owner saw "something went wrong" and an endless Reload loop until leaving the site.
 
 ## M13 Crowd stats
 

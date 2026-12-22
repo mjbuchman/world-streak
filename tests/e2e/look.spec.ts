@@ -42,14 +42,15 @@ test("a busy Start keeps its name and its focus while the request is in flight",
   await expect(page.getByRole("img", { name: /game area/ })).toBeVisible();
 });
 
-test("the back button is at least 44 by 44 px and goes home", async ({ page }) => {
+test("the back button is at least 44 by 44 px and goes up a level", async ({ page }) => {
   await gotoReady(page, "/practice/stacking");
   const back = page.getByRole("main").getByRole("link", { name: "Back", exact: true });
   const box = await back.boundingBox();
   expect(box!.width).toBeGreaterThanOrEqual(44);
   expect(box!.height).toBeGreaterThanOrEqual(44);
+  // A practice game's parent is the practice list (T338).
   await back.click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/practice");
 });
 
 test("the back button hides during a run and returns with the result", async ({ page }) => {

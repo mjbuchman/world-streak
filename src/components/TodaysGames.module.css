@@ -72,25 +72,16 @@
   color: var(--fs-color-red-light);
 }
 
-.practiceLinks {
+.links {
   display: flex;
   justify-content: center;
   gap: var(--space-6);
 }
 
-.practice,
-.practiceAll {
+.link {
   min-height: 48px;
   display: inline-flex;
   align-items: center;
   font-size: var(--fs-text-small);
-}
-
-.practice {
   font-weight: 700;
-}
-
-/* Quieter than "Practice first": for when you want a different game. */
-.practiceAll {
-  color: var(--fs-color-text-muted);
 }
