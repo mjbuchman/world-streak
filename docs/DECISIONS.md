@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-21 — The Vault shows cycle 1 before it starts (T343)
+- Choice: Before Jan 1, 2027, `/api/vault` reads the earliest cycle not yet over, so the home card and `/vault` show cycle 1 open ($0, "+$2 tonight") instead of "The Vault opens on…". Nothing is deposited early: the close job still deposits only inside a cycle.
+- Reason: owner, Dec 21: "Can we set the vault to open so I can see what it looks like… No one will play before the 1st so it's ok".
+- How to change it later: in `readVault` (`src/lib/vaultRead.ts`), add back `.lte("start_date", today)` to the cycle query.
+- Confirmed by human: yes (chat, 2026-12-21)
+
 ### 2026-12-19 — No ranked leaderboards; crowd percentile, shared records and personal stats instead (replaces T304, M13)
 - Choice: The owner decided in chat: no ranked leaderboards. Build three things: (1) "You vs tonight's crowd", a percentile per game on the results page; (2) shared records for the whole crowd (best world streak, biggest Vault, busiest night, hardest night survived); (3) personal stats for the cookie player, visible only to that player. No names, no ranks, no lists of players.
 - Reason: Players have no accounts: a player is a signed cookie and a private window is a fresh player, so ranks would be meaningless and easy to game. Ranks also pull against the shared "everyone vs Cynic" theme and could reward sabotage.

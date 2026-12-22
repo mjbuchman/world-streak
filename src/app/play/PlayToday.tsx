@@ -11,14 +11,17 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { ResultHero } from "@/components/ui/ResultHero";
 import { Spinner } from "@/components/ui/Spinner";
 import { Surface } from "@/components/ui/Surface";
-import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { type HumanCheck, TurnstileWidget } from "@/components/TurnstileWidget";
 import { GAMES_PER_DAY } from "@/config/attempts";
 import { CHALLENGE_NAMES } from "@/config/challenges";
 import type { DayProgress } from "@/lib/attempts/submit";
 import type { TodaysDay } from "@/lib/attempts/today";
-import { TURNSTILE_TOKEN_FIELD, TURNSTILE_TOKEN_HEADER } from "@/lib/turnstile";
+import { reloadPage } from "@/lib/reloadPage";
+import { TURNSTILE_TOKEN_HEADER } from "@/lib/turnstile";
 import { DayGames } from "./DayGames";
 import {
+  CHECK_FAILED,
+  CHECK_UNFINISHED,
   daySoFar,
   dayVerdict,
   PASS_RULE,
@@ -87,6 +90,11 @@ export function PlayToday({
   const router = useRouter();
   const [current, setPhase] = useState<Phase>({ name: "ready" });
   const [refreshPending, startRefresh] = useTransition();
+  // The human check (T297, T344): its token, whether Start was pressed too early, and how many
+  // starts have spent a token, each of which needs a fresh check.
+  const [check, setCheck] = useState<HumanCheck>({ state: "pending" });
+  const [pressedEarly, setPressedEarly] = useState(false);
+  const [spentTokens, setSpentTokens] = useState(0);
 
   // Each server refresh passes a new `initial`: follow it, except mid-run (T69).
   const [day, setDay] = useState(initial);
@@ -103,22 +111,40 @@ export function PlayToday({
     startRefresh(() => router.refresh());
   }
 
+  // Once a game has started today, the server does not ask again.
+  const next = nextGame(day, firstGame);
+  const checkSiteKey = next?.position === 1 ? turnstileSiteKey : undefined;
+  const needsCheck = Boolean(checkSiteKey);
+
   async function start() {
+    let token: string | undefined;
+    if (needsCheck) {
+      // Without a token the server refuses the start, so say so instead of sending it.
+      if (check.state !== "passed") return setPressedEarly(true);
+      token = check.token;
+    }
+    setPressedEarly(false);
     setPhase({ name: "starting" });
-    // Cloudflare's script puts the passed check's token in a hidden field inside the widget.
-    const token = document.querySelector<HTMLInputElement>(`input[name="${TURNSTILE_TOKEN_FIELD}"]`)?.value;
     try {
       const response = await fetch("/api/attempts/start", {
         method: "POST",
         ...(token ? { headers: { [TURNSTILE_TOKEN_HEADER]: token } } : {}),
       });
       const outcome = startOutcome(response.status, (await response.json()) as StartBody);
+      // A token works once: any start that did not begin a game needs a fresh check.
+      if (token && outcome.name !== "playing") spendToken();
       if (outcome.name === "refresh") return refreshFromServer(outcome.notice);
       setPhase(outcome);
     } catch {
+      if (token) spendToken();
       // Offline, or not JSON: offer Start again.
       setPhase({ name: "ready", error: START_FAILED });
     }
+  }
+
+  function spendToken() {
+    setCheck({ state: "pending" });
+    setSpentTokens((count) => count + 1);
   }
 
   async function submit({ attemptId, position, challengeType }: Extract<Phase, { name: "playing" }>, inputs: unknown) {
@@ -194,7 +220,8 @@ export function PlayToday({
       );
 
     default: {
-      const next = nextGame(day, firstGame);
+      const checkFailed = needsCheck && check.state === "failed";
+      const alert = checkFailed ? CHECK_FAILED : pressedEarly && check.state !== "passed" ? CHECK_UNFINISHED : phase.name === "ready" ? phase.error : undefined;
       const verdict = dayVerdict(day.outcome);
       const left = day.games.filter((game) => game.status === "in-progress");
       return (
@@ -218,19 +245,20 @@ export function PlayToday({
                 {verdict && <p>Your day is decided, so this game won&apos;t change the result. You can still play it.</p>}
                 <p>{challengeUi(next.type).howTo}</p>
                 {!verdict && <p>{PASS_RULE}</p>}
-                {/* Once a game has started today, the server does not ask again. */}
-                {turnstileSiteKey && next.position === 1 && (
-                  // A token works once, so a refused start needs a fresh check.
-                  <TurnstileWidget siteKey={turnstileSiteKey} resetKey={phase.name === "ready" ? phase.error : undefined} />
-                )}
-                {phase.name === "ready" && phase.error && (
+                {checkSiteKey && <TurnstileWidget siteKey={checkSiteKey} resetKey={spentTokens} onChange={setCheck} />}
+                {alert && (
                   <p role="alert" className={styles.error}>
-                    {phase.error}
+                    {alert}
                   </p>
                 )}
-                <Button onClick={start} loading={phase.name === "starting"}>
-                  {verdict ? "Play it anyway" : "Start"}
-                </Button>
+                {checkFailed ? (
+                  // A full load fetches Cloudflare's script afresh; the router alone would not.
+                  <Button onClick={reloadPage}>Reload</Button>
+                ) : (
+                  <Button onClick={start} loading={phase.name === "starting"}>
+                    {verdict ? "Play it anyway" : "Start"}
+                  </Button>
+                )}
                 {/* Gone once Start is pressed: leaving after the server creates the game would lose it. */}
                 {phase.name === "ready" && (
                   <Link href="/practice" className={styles.practice}>

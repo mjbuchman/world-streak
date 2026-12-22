@@ -69,7 +69,7 @@ export async function readDonations(db: Db): Promise<Donation[]> {
 }
 
 /**
- * Reads the Vault as of `now`: the ladder, the world streak and today's cycle side by side, then
+ * Reads the Vault as of `now`: the ladder, the world streak and the current cycle side by side, then
  * that cycle's deposits. All of it is public; the endpoint passes the service-role client only so
  * that it reads no cookies.
  */
@@ -78,7 +78,14 @@ export async function readVault(db: Db, now: Date): Promise<VaultBody> {
   const [ladder, streakReply, cycleReply, donations] = await Promise.all([
     readLadder(db),
     db.rpc("world_streak").single(),
-    db.from("cycles_public").select("number, start_date, end_date, charity_name").lte("start_date", today).gte("end_date", today).maybeSingle(),
+    // Today's cycle, or before cycle 1 the one about to start, so the Vault shows open (T343, DECISIONS).
+    db
+      .from("cycles_public")
+      .select("number, start_date, end_date, charity_name")
+      .gte("end_date", today)
+      .order("start_date", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
     readDonations(db),
   ]);
   if (streakReply.error) throw new Error(`World streak lookup failed: ${streakReply.error.message}`);
