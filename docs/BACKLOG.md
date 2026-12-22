@@ -213,29 +213,29 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T347 Vault card: days left, no step line or quote
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] The card's header reads "The Vault · Cycle N · D days left" (1 day left on the last day; the full cycle length before it starts) on one line at phone width.
-  - [ ] No "more days until" line and no Cynic quote on the card.
+  - [x] The card's header reads "The Vault · Cycle N · D days left" (1 day left on the last day; the full cycle length before it starts) on one line at phone width.
+  - [x] No "more days until" line and no Cynic quote on the card.
 
 ### T348 Swift Sum rules without the dot range
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] Swift Sum's rules (play and practice) give no number of dots.
+  - [x] Swift Sum's rules (play and practice) give no number of dots.
 
 ### T349 Tonight's games first on home
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] Home order: banner, tonight's games, meter, streak, Vault, sign-off, ad.
+  - [x] Home order: banner, tonight's games, meter, streak, Vault, sign-off, ad.
 
 ### T350 Fairer cheat flags
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] No Tower perfect-run flag (removed from detection; older stored flags keep their text).
-  - [ ] Swift Sum instant answer under 400 ms (was 800); Fair Split instant cut under 500 ms (was 1500); timing mismatch slack 30 s (was 2 s).
+  - [x] No Tower perfect-run flag (removed from detection; older stored flags keep their text).
+  - [x] Swift Sum instant answer under 400 ms (was 800); Fair Split instant cut under 500 ms (was 1500); timing mismatch slack 30 s (was 2 s).
 
 ## M13 Crowd stats
 
