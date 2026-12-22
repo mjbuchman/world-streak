@@ -87,15 +87,17 @@ export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
   return (
     <Card>
       <div className={styles.top}>
-        <p className={styles.eyebrow}>The world streak</p>
+        <div className={styles.title}>
+          <p className={styles.eyebrow}>The world streak</p>
+          <p className={styles.best}>
+            Best <span className={styles.bestNumber}>{summary.best}</span>
+          </p>
+        </div>
         <p className={styles.count}>
           <span className={styles.number}>{current}</span> <span className={styles.unit}>{streakUnit(current, "night")}</span>
         </p>
       </div>
       <Pips current={current} />
-      <p className={styles.best}>
-        Best <span className={styles.bestNumber}>{summary.best}</span>
-      </p>
       <RecentBars days={summary.recent} />
       <Link href="/history" className={styles.link}>
         Every day so far

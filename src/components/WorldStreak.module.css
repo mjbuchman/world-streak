@@ -12,12 +12,22 @@
   margin: 0;
 }
 
-/* The title top left, the count in the top-right corner (T352). */
+/*
+ * The title with the best run under it on the left, the count in the top-right corner (T352), so
+ * the row is only as tall as the count and the bars follow straight after (T355).
+ */
 .top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .count {
