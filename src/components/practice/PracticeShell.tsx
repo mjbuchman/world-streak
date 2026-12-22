@@ -11,7 +11,7 @@ import styles from "./PracticeShell.module.css";
 export type PracticeResult = { heading: string; score?: number; detail?: string };
 
 type PracticeShellProps<Params, Inputs> = {
-  /** How to play, from the challenge's UI entry; "Practice never counts." follows it. */
+  /** The rules, from the challenge's UI entry: the same text as before a scored game (T337). */
   howTo: string;
   /** A fresh instance for each run. */
   newRun: () => Params;
@@ -54,8 +54,8 @@ export function PracticeShell<Params, Inputs>({ howTo, newRun, game, result, pre
         actions={
           <>
             <Button onClick={() => setPhase({ name: "playing", params: newRun() })}>Play again</Button>
-            <LinkButton href="/" variant="secondary">
-              Back to home
+            <LinkButton href="/practice" variant="secondary">
+              All games
             </LinkButton>
           </>
         }
@@ -67,7 +67,7 @@ export function PracticeShell<Params, Inputs>({ howTo, newRun, game, result, pre
 
   return (
     <Surface>
-      <p>{`${howTo} Practice never counts.`}</p>
+      <p>{howTo}</p>
       {preview && <p className={styles.preview}>{preview(phase.params) ?? " "}</p>}
       <Button disabled={startDisabled} onClick={() => setPhase({ name: "playing", params: phase.params })}>
         Start

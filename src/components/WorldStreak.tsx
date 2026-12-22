@@ -1,17 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CYNIC_LINES } from "@/config/cynic";
 import { pipsFor } from "@/lib/streak/pips";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import {
-  RECENT_DAYS,
-  readStreakSummary,
-  recentDayLine,
-  streakUnit,
-  yesterdayLine,
-  type RecentDay,
-  type StreakSummary,
-} from "@/lib/streak/streak";
+import { RECENT_DAYS, readStreakSummary, recentDayLine, streakUnit, type RecentDay, type StreakSummary } from "@/lib/streak/streak";
 import styles from "./WorldStreak.module.css";
 
 const asPercent = (fraction: number) => `${Math.round(fraction * 100)}%`;
@@ -56,8 +47,9 @@ function RecentBars({ days }: { days: RecentDay[] }) {
   );
 }
 
-/** The row of nights: held ones, the latest glowing, tonight's dashed. A picture; the count says it in words. */
+/** The row of nights held, the latest glowing. A picture; the count says it in words. */
 function Pips({ current }: { current: number }) {
+  if (current === 0) return null;
   return (
     <div className={styles.pips} aria-hidden="true">
       {pipsFor(current).map((pip, index) => (
@@ -79,8 +71,8 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 /**
- * The poster streak panel (T313): the count in nights and the pip row, then the best run, the last
- * two weeks as bars, and yesterday's result once it has closed, in smaller type.
+ * The poster streak panel (T313, T339): the count in nights and the pip row, the best run, the last
+ * two weeks as bars and a link to every day. Nothing else: the owner asked for no filler.
  */
 export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
   if (!summary) {
@@ -100,25 +92,12 @@ export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
         <div className={styles.run}>
           <p className={styles.eyebrow}>The world streak</p>
           <Pips current={current} />
-          <p className={styles.tonight}>
-            {current === 0 ? (
-              "Tonight starts it. Or doesn't."
-            ) : (
-              <>
-                Tonight makes <strong className={styles.next}>{current + 1}</strong>. Or zero.
-              </>
-            )}
-          </p>
         </div>
       </div>
       <p className={styles.best}>
         Best <span className={styles.bestNumber}>{summary.best}</span>
       </p>
       <RecentBars days={summary.recent} />
-      {summary.yesterday && <p className={styles.small}>{yesterdayLine(summary.yesterday)}</p>}
-      {summary.yesterday && (
-        <p className={styles.cynic}>{summary.yesterday.outcome === "survived" ? CYNIC_LINES.survived : CYNIC_LINES.broken}</p>
-      )}
       <Link href="/history" className={styles.link}>
         Every day so far
       </Link>

@@ -496,8 +496,12 @@ test.describe("on a 360 x 780 phone (T317)", () => {
   }
 });
 
-test("the home page links to practice", async ({ page }) => {
+test("the home page links to the practice list, and a practice game leads back to it (T338)", async ({ page }) => {
   await gotoReady(page, "/");
-  await page.getByRole("link", { name: "Practice first" }).click();
+  await page.getByRole("region", { name: "Tonight's orders" }).getByRole("link", { name: "Practice", exact: true }).click();
+  await expect(page).toHaveURL("/practice");
+  await page.getByRole("link", { name: "Teetering Tower" }).click();
   await expect(page).toHaveURL("/practice/stacking");
+  await page.getByRole("main").getByRole("link", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL("/practice");
 });

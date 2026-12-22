@@ -86,23 +86,9 @@
   box-shadow: 0 0 8px var(--fs-glow-cream);
 }
 
-.pip[data-pip="tonight"] {
-  border: 1px dashed var(--fs-color-red);
-}
-
 .pip[data-pip="+"] {
   color: var(--fs-color-cream);
   border: 1px solid var(--fs-color-pip);
-}
-
-.card .tonight {
-  margin-top: 7px;
-  font-size: 12px;
-  color: var(--fs-color-text-muted);
-}
-
-.next {
-  color: var(--fs-color-cream);
 }
 
 .best {
@@ -175,20 +161,8 @@
   color: var(--fs-color-label);
 }
 
-.small {
-  font-size: var(--fs-text-label);
-  color: var(--fs-color-text);
-}
-
 .muted {
   color: var(--fs-color-text-muted);
-}
-
-/* Cynic's remark on yesterday: quiet, under the facts. */
-.cynic {
-  font-size: var(--fs-text-label);
-  color: var(--fs-color-quote);
-  font-style: italic;
 }
 
 .link {

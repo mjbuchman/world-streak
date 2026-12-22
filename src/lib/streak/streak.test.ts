@@ -13,7 +13,6 @@ import {
   streakUnit,
   shapeRecentDays,
   type ClosedDay,
-  yesterdayLine,
 } from "./streak";
 
 /** A client whose queries answer `results` in order, recording each builder call per query. */
@@ -53,12 +52,6 @@ describe("wording", () => {
     expect(recentDayLine({ gameDate: "2026-11-01", kind: "empty", passRate: null, threshold: null, outcome: null })).toBe(
       "Nov 1, 2026: no result",
     );
-  });
-
-  it("describes yesterday by its outcome and rate", () => {
-    expect(yesterdayLine({ outcome: "survived", finalPassRate: 0.74 })).toBe("Yesterday the world survived with 74% passing");
-    expect(yesterdayLine({ outcome: "broken", finalPassRate: 0.524 })).toBe("Yesterday the streak broke at 52%");
-    expect(yesterdayLine({ outcome: "broken", finalPassRate: null })).toBe("Yesterday the streak broke: nobody played");
   });
 
   it("shows a pass rate as a whole percent, or no attempts", () => {

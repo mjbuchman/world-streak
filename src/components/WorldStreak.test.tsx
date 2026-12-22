@@ -34,13 +34,14 @@ const recent: RecentDay[] = [
 const summary: StreakSummary = { current: 1, best: 4, yesterday: { outcome: "survived", finalPassRate: 0.74 }, recent };
 
 describe("StreakPanel", () => {
-  it("shows the streak with its unit, the best run, yesterday's result and a link to every day", () => {
+  it("shows the streak with its unit, the best run and a link to every day, and nothing else (T339)", () => {
     render(<StreakPanel summary={summary} />);
     expect(within(region()).getByText("The world streak")).toBeTruthy();
     expect(within(region()).getByText("1").parentElement?.textContent).toBe("1 night");
     expect(within(region()).getByText("Best").textContent).toBe("Best 4");
-    expect(within(region()).getByText("Yesterday the world survived with 74% passing")).toBeTruthy();
     expect(within(region()).getByRole("link", { name: "Every day so far" }).getAttribute("href")).toBe("/history");
+    expect(region().textContent).not.toMatch(/Yesterday the|Tonight/);
+    expect(region().textContent).not.toContain(CYNIC_LINES.survived);
   });
 
   it("draws one bar slot per day, oldest first, with the pass rate as the height and the threshold as a line", () => {
@@ -82,18 +83,16 @@ describe("StreakPanel", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b|rgba\(/i);
   });
 
-  it("says nights for any streak but one, and that tonight starts it at zero", () => {
-    const { container } = render(<StreakPanel summary={{ ...summary, current: 0, yesterday: null }} />);
+  it("says nights for any streak but one, and draws no pips at zero", () => {
+    const { container } = render(<StreakPanel summary={{ ...summary, current: 0, yesterday: { outcome: "broken", finalPassRate: 0.52 } }} />);
     expect(within(region()).getByText("0").parentElement?.textContent).toBe("0 nights");
-    expect(within(region()).getByText("Tonight starts it. Or doesn't.")).toBeTruthy();
-    expect(pipKinds(container)).toEqual(["tonight"]);
+    expect(pipKinds(container)).toEqual([]);
+    expect(region().textContent).not.toContain(CYNIC_LINES.broken);
   });
 
-  it("says what tonight makes, and draws the pips from pipsFor in a row hidden from screen readers (T313)", () => {
+  it("draws the pips from pipsFor in a row hidden from screen readers (T313)", () => {
     const { container } = render(<StreakPanel summary={{ ...summary, current: 14 }} />);
     expect(within(region()).getByText("14").parentElement?.textContent).toBe("14 nights");
-    expect(within(region()).getByText("15").tagName).toBe("STRONG");
-    expect(within(region()).getByText("15").parentElement?.textContent).toBe("Tonight makes 15. Or zero.");
     expect(pipKinds(container)).toEqual(pipsFor(14));
     expect(container.querySelector("[data-pip]")?.closest("[aria-hidden='true']")).toBeTruthy();
   });
@@ -103,35 +102,15 @@ describe("StreakPanel", () => {
     const pips = [...container.querySelectorAll<HTMLElement>("[data-pip]")];
     expect(pips).toHaveLength(15);
     expect(pips[0].textContent).toBe("+");
-    expect(within(region()).getByText("Tonight makes", { exact: false }).textContent).toBe("Tonight makes 366. Or zero.");
   });
 
-  it("draws the poster pips from tokens: grey nights, the latest glowing cream, tonight dashed red", () => {
+  it("draws the poster pips from tokens: grey nights, the latest glowing cream, no tonight pip (T339)", () => {
     const css = readFileSync(path.join(import.meta.dirname, "WorldStreak.module.css"), "utf8");
     expect(css).toMatch(/\[data-pip="past"\] \{\s*background: var\(--fs-color-pip\);/);
     expect(css).toMatch(/\[data-pip="latest"\] \{\s*background: var\(--fs-color-cream\);\s*box-shadow: 0 0 8px var\(--fs-glow-cream\);/);
-    expect(css).toMatch(/\[data-pip="tonight"\] \{\s*border: 1px dashed var\(--fs-color-red\);/);
+    expect(css).not.toContain('data-pip="tonight"');
     expect(css).toMatch(/\.pips \{[^}]*display: flex;/);
     expect(css).not.toMatch(/flex-wrap: wrap/);
-  });
-
-  it("leaves out yesterday, and Cynic's remark on it, until it has closed", () => {
-    render(<StreakPanel summary={{ ...summary, yesterday: null }} />);
-    expect(region().textContent).not.toMatch(/Yesterday the/);
-    expect(region().textContent).not.toContain(CYNIC_LINES.survived);
-    expect(region().textContent).not.toContain(CYNIC_LINES.broken);
-  });
-
-  it("adds Cynic's grudging line after a survived day (T283)", () => {
-    render(<StreakPanel summary={summary} />);
-    expect(within(region()).getByText(CYNIC_LINES.survived)).toBeTruthy();
-    expect(region().textContent).not.toContain(CYNIC_LINES.broken);
-  });
-
-  it("adds Cynic's satisfied line after the streak broke (T283)", () => {
-    render(<StreakPanel summary={{ ...summary, current: 0, yesterday: { outcome: "broken", finalPassRate: 0.52 } }} />);
-    expect(within(region()).getByText(CYNIC_LINES.broken)).toBeTruthy();
-    expect(region().textContent).not.toContain(CYNIC_LINES.survived);
   });
 
   it("says when the streak cannot be read", () => {
@@ -145,7 +124,6 @@ describe("WorldStreak", () => {
     readStreakSummary.mockResolvedValue({ ...summary, current: 0, best: 2, yesterday: { outcome: "broken", finalPassRate: 0.52 } });
     render(await WorldStreak());
     expect(screen.getByText("Best").textContent).toBe("Best 2");
-    expect(screen.getByText("Yesterday the streak broke at 52%")).toBeTruthy();
   });
 
   it("shows the streak as unavailable, not an error page, when the read fails", async () => {

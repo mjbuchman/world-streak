@@ -23,6 +23,9 @@ export type SubmitBody = Pick<Submitted, "score" | "passed" | "passTarget" | "da
 /** The day's results page (T157). */
 export const RESULTS_PATH = "/play/results";
 
+/** The day's one rule, under each game's own (M14: rules only, no mechanics of Start). */
+export const PASS_RULE = "Win two of three to pass the day.";
+
 export const START_FAILED = "The game could not be started. Please try again.";
 // The day's first start needs the Turnstile check (T297); the widget sits above Start.
 export const START_HUMAN_CHECK = "Prove you're not a bot first. Finish the check above, then press Start again.";

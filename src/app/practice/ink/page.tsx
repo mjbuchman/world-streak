@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Practice ${CHALLENGE_NAMES.ink}` };
 /** Open to everyone, signed in or not; nothing here is sent to the server. */
 export default function InkPracticePage() {
   return (
-    <PageShell title={`Practice: ${CHALLENGE_NAMES.ink}`} backHref="/">
+    <PageShell title={`Practice: ${CHALLENGE_NAMES.ink}`} backHref="/practice">
       <InkPractice />
     </PageShell>
   );

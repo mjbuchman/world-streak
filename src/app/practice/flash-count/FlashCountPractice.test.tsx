@@ -36,7 +36,7 @@ async function playWith(...counts: number[]) {
 describe("FlashCountPractice", () => {
   it("explains the rounds and the dot bank before the start", () => {
     render(<FlashCountPractice />);
-    expect(screen.getByText(/five rounds/)).toBeTruthy();
+    expect(screen.getByText(/Five rounds/)).toBeTruthy();
     expect(screen.getByText(/10-dot bank/)).toBeTruthy();
   });
 
@@ -56,7 +56,7 @@ describe("FlashCountPractice", () => {
   it("offers another go", async () => {
     const user = await playWith(30);
     expect(screen.getByRole("heading", { name: "0 rounds survived" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "All games" }).getAttribute("href")).toBe("/practice");
     await user.click(screen.getByRole("button", { name: "Play again" }));
     expect(screen.getByRole("button", { name: "Fake run" })).toBeTruthy();
   });

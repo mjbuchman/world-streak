@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Practice ${CHALLENGE_NAMES.stacking}
 /** Open to everyone, signed in or not; nothing here is sent to the server. */
 export default function StackingPracticePage() {
   return (
-    <PageShell title={`Practice: ${CHALLENGE_NAMES.stacking}`} backHref="/">
+    <PageShell title={`Practice: ${CHALLENGE_NAMES.stacking}`} backHref="/practice">
       <StackingPractice />
     </PageShell>
   );

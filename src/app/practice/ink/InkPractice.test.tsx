@@ -51,11 +51,9 @@ async function playWith(inputs: InkInputs) {
 }
 
 describe("InkPractice (T252, T256, T258)", () => {
-  it("explains the ink rule, the keys and the one bank before the start", () => {
+  it("explains the ink rule and the one bank before the start", () => {
     render(<InkPractice />);
-    expect(
-      screen.getByText(/^Tap the colour of the ink, not the word\. Keys 1 to 4 also work\. Press Start for 30 colour words in a row\..*3\.2 s time bank.*Survive all 30 words\. Practice never counts\.$/),
-    ).toBeTruthy();
+    expect(screen.getByText(/^Pick the colour of the ink, not the word.*3\.2 s time bank.*Survive all 30 words\.$/)).toBeTruthy();
     expect(screen.queryByText(/round/i)).toBeNull();
   });
 

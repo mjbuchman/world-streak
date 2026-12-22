@@ -52,7 +52,7 @@ describe("CynicFace", () => {
     expect(root.querySelectorAll("[data-part='eye']")).toHaveLength(2);
     expect(root.querySelectorAll("[data-part='monocle']")).toHaveLength(1);
     expect(root.querySelectorAll("[data-part='chain'] path")).toHaveLength(1);
-    expect(root.querySelector("[data-part='chain'] path")!.getAttribute("d")).toBe("M45 16 C49 24 55 30 54 46");
+    expect(root.querySelector("[data-part='chain'] path")!.getAttribute("d")).toBe("M47 18 C51 26 56 32 55 46");
     expect(root.querySelectorAll("[data-part='mouth'] svg[viewBox='0 0 26 38']")).toHaveLength(1);
   });
 
@@ -67,6 +67,9 @@ describe("CynicFace", () => {
     expect(monocle.y).toBeLessThanOrEqual(rightEye.y);
     expect(monocle.x + monocle.w).toBeGreaterThanOrEqual(rightEye.x + rightEye.w);
     expect(monocle.y + monocle.h).toBeGreaterThanOrEqual(rightEye.y + rightEye.h);
+    // Centred on it, too: the boxes are border-box, so the centres are x + w / 2 (T339).
+    expect(monocle.x + monocle.w / 2).toBe(rightEye.x + rightEye.w / 2);
+    expect(monocle.y + monocle.h / 2).toBe(rightEye.y + rightEye.h / 2);
     // The mouth sits between the eyes horizontally.
     expect(mouth.x + mouth.w / 2).toBeGreaterThan(leftEye.x);
     expect(mouth.x + mouth.w / 2).toBeLessThan(rightEye.x + rightEye.w);

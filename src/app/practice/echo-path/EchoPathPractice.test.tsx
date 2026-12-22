@@ -37,9 +37,9 @@ async function playWith(tiles: number[]) {
 const WRONG = 7;
 
 describe("EchoPathPractice", () => {
-  it("explains the path, the keys and the lives before the start", () => {
+  it("explains the path and the lives before the start", () => {
     render(<EchoPathPractice />);
-    expect(screen.getByText(/a path of 4 tiles lights up from the bottom of the board.*arrow keys.*until it reaches the top: a path of up to 12 tiles.*one extra life/)).toBeTruthy();
+    expect(screen.getByText(/path of 4 tiles.*up to 12.*one extra life/)).toBeTruthy();
   });
 
   it("shows the longest path against the whole and the lives left, and focuses the result", async () => {

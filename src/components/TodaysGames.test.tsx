@@ -34,17 +34,16 @@ describe("TodaysGames", () => {
     ]);
   });
 
-  it("offers Report for duty, practice for the next game to play, and every practice game", () => {
+  it("offers Report for duty, then one practice link and the player's stats (T338, T340)", () => {
     render(<TodaysGames games={games} />);
-    expect(within(card()).getByRole("link", { name: "Report for duty" }).getAttribute("href")).toBe("/play");
-    expect(within(card()).getByRole("link", { name: "Practice first" }).getAttribute("href")).toBe("/practice/inner-clock");
-    expect(within(card()).getByRole("link", { name: "Practice any challenge" }).getAttribute("href")).toBe("/practice");
-  });
-
-  it("practises the first game once every game is played, and still reports for duty at /play", () => {
-    render(<TodaysGames games={games.map((game) => ({ ...game, status: "won" }))} />);
-    expect(within(card()).getByRole("link", { name: "Practice first" }).getAttribute("href")).toBe("/practice/stacking");
-    expect(within(card()).getByRole("link", { name: "Report for duty" }).getAttribute("href")).toBe("/play");
+    const links = within(card())
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Report for duty", "/play"],
+      ["Practice", "/practice"],
+      ["Your stats", "/me"],
+    ]);
   });
 
   it("numbers the rows in red slab numerals drawn by the stylesheet", () => {
