@@ -194,13 +194,13 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T345 Remove unused Cynic lines
 - Type: maintenance
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] `CYNIC_LINES` keeps only the entries the app reads (drop `playerPassed`, `playerFailed`, `closeCall`, `survived`, `broken`, and `deposit` if it has no reader); `cynic.test.ts` lists the remaining keys. No behaviour changes.
 
 ### T346 Remove unused ChallengeUi.practicePath and StreakSummary.yesterday
 - Type: maintenance
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] The `ChallengeUi.practicePath` field is gone, with its test assertion; `practicePath()` stays (the practice list uses it).
   - [ ] `StreakSummary` has no `yesterday` field and the streak summary no longer reads yesterday's game day for it; `recent` and `current` are unchanged. No behaviour changes.
