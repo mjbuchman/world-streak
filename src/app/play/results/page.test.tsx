@@ -114,13 +114,10 @@ describe("ResultsPage", () => {
     expect(html).not.toContain('href="/play"');
   });
 
-  it.each([
-    [passedDay, CYNIC_LINES.playerPassed, CYNIC_LINES.playerFailed],
-    [failedDay, CYNIC_LINES.playerFailed, CYNIC_LINES.playerPassed],
-  ])("carries no Cynic remark on the player's day (T342)", async (day, ...lines) => {
+  it.each([passedDay, failedDay])("carries no Cynic remark on the player's day (T342)", async (day) => {
     m.todaysDay.mockResolvedValueOnce(day);
     const html = (await render()).replace(/&#x27;/g, "'");
-    for (const line of lines) expect(html).not.toContain(line);
+    for (const line of Object.values(CYNIC_LINES)) expect(html).not.toContain(line);
   });
 
   it("calls a day with all three games won a perfect day, and shares it", async () => {

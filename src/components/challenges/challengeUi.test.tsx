@@ -56,11 +56,10 @@ import { challengeUi } from "./challengeUi";
 afterEach(cleanup);
 
 describe("challengeUi", () => {
-  it("has screens, a how-to and a practice page for every challenge type", () => {
+  it("has screens and a how-to for every challenge type", () => {
     for (const type of CHALLENGE_TYPES) {
       const ui = challengeUi(type);
       expect(ui.howTo.length).toBeGreaterThan(20);
-      expect(ui.practicePath).toBe(`/practice/${type}`);
     }
   });
 
