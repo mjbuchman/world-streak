@@ -1,8 +1,12 @@
-/* The vault-door card (T311): the door on the left, the total in poster type beside it. */
+/*
+ * The vault-door card (T311): the header across the top, then the door on the left and the total
+ * in poster type beside it. The header spans the card so it stays on one line on a phone (T347).
+ */
 .card {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 12px 14px;
   border: 1px solid var(--fs-color-border);
   background: var(--fs-color-panel);
@@ -40,11 +44,28 @@
 }
 
 .eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--fs-color-label);
+}
+
+/* Narrow phones: tighter tracking keeps "The Vault · Cycle 1 · 60 days left" on one line. */
+@media (max-width: 480px) {
+  .eyebrow {
+    letter-spacing: 1px;
+  }
+}
+
+@media (max-width: 360px) {
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
 }
 
 .total {
@@ -63,13 +84,6 @@
 .muted {
   font-size: 13px;
   color: var(--fs-color-text-muted);
-}
-
-/* Cynic's remark: quiet, under the facts, as on the streak panel. */
-.cynic {
-  font-size: 13px;
-  color: var(--fs-color-quote);
-  font-style: italic;
 }
 
 .link {

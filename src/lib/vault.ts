@@ -60,6 +60,12 @@ export type VaultBody = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Days left in the cycle, today and its last day included; its whole length before it starts (T347). */
+export function cycleDaysLeft(cycle: VaultCycle, gameDate: string): number {
+  const from = gameDate > cycle.startDate ? gameDate : cycle.startDate;
+  return Math.round((Date.parse(cycle.endDate) - Date.parse(from)) / DAY_MS) + 1;
+}
+
 /**
  * The Vault as of `now`. `streak` is the open run's length (world_streak().current). A run from
  * the previous cycle ends at the new cycle's first close (T286), so only the part of it inside this

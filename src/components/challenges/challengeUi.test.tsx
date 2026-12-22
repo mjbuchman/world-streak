@@ -89,7 +89,9 @@ describe("challengeUi", () => {
   });
 
   it("explains Swift Sum's five rounds and its dot bank (T186)", () => {
-    expect(challengeUi("flash-count").howTo).toMatch(/Five rounds.*10 to 25 dots.*10-dot bank.*Survive all five/);
+    expect(challengeUi("flash-count").howTo).toMatch(/Five rounds.*shorter flash.*10-dot bank.*Survive all five/);
+    // The owner keeps the dot range secret (T348).
+    expect(challengeUi("flash-count").howTo).not.toMatch(/\d+ to \d+|25/);
   });
 
   it("explains Echo Path's growing path and its extra life, and states its target as a path length (T190, T337)", () => {

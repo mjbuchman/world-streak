@@ -40,8 +40,9 @@ async function homeGames(db: Db, playerId: string | null, now: Date): Promise<Ho
 }
 
 /**
- * Home, the poster (T314): Cynic's red banner with the page's h1, the Vault, the live meter, the
- * world streak, tonight's orders and Cynic's sign-off. The countdown is in the header bar (T310).
+ * Home, the poster (T314): Cynic's red banner with the page's h1, then tonight's orders first
+ * (playing is the main action, T349), the live meter, the world streak, the Vault and Cynic's
+ * sign-off. The countdown is in the header bar (T310).
  */
 export default async function Home() {
   // Outside the try: reading the request cookies is how Next.js learns the page is dynamic.
@@ -57,10 +58,10 @@ export default async function Home() {
   return (
     <PageShell narrow>
       <Hero />
-      <VaultPanel />
+      <TodaysGames games={games} />
       <Meter />
       <WorldStreak />
-      <TodaysGames games={games} />
+      <VaultPanel />
       <CynicSignOff />
       <AdSlot name="home" />
     </PageShell>

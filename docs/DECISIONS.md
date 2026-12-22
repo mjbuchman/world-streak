@@ -12,6 +12,12 @@ Judgment calls on items `docs/DESIGN.md` marks as Open. Each one is also flagged
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-2026-11-19.md`. Search it only when you need history.
 
+### 2026-12-22 — Fairer cheat flags (T350)
+- Choice: no Tower perfect-run flag (stored "stacking-perfect-run" flags keep their text); Swift Sum instant answer under 400 ms (was 800); Fair Split instant cut under 0.5 s (was 1.5 s); timing-mismatch slack 30 s on top of the load allowance (was 2 s). The other flags stay as they were.
+- Reason: owner, Dec 22: their own perfect Tower run was flagged, "way too harsh". A flagged day silently stops counting toward the pass rate, so a false flag costs an honest player more than a missed cheat costs the game.
+- How to change it later: the constants in `src/config/cheat.ts`.
+- Confirmed by human: yes (chat, 2026-12-22)
+
 ### 2026-12-21 — The Vault shows cycle 1 before it starts (T343)
 - Choice: Before Jan 1, 2027, `/api/vault` reads the earliest cycle not yet over, so the home card and `/vault` show cycle 1 open ($0, "+$2 tonight") instead of "The Vault opens on…". Nothing is deposited early: the close job still deposits only inside a cycle.
 - Reason: owner, Dec 21: "Can we set the vault to open so I can see what it looks like… No one will play before the 1st so it's ok".

@@ -212,12 +212,14 @@ describe("submitAttempt", () => {
   });
 
   describe("cheat checks (T41)", () => {
-    // goodTaps end at 2,577 ms: 3 s after the start is ordinary, 30 s is far behind the server's clock.
+    // goodTaps end at 2,577 ms: 3 s after the start is ordinary, 2 minutes is far behind the
+    // server's clock even with the 30 s slack (T350).
     const soon = new Date(startedAt.getTime() + 3_000);
+    const late = new Date(startedAt.getTime() + 120_000);
 
     it("records the reasons the checks find, and answers exactly as it would without them", async () => {
       const flaggedStore = fakeStore();
-      const flagged = await submit({ attemptId, inputs: { tapsMs: goodTaps } }, flaggedStore, now);
+      const flagged = await submit({ attemptId, inputs: { tapsMs: goodTaps } }, flaggedStore, late);
       expect(flaggedStore.recordFlags).toHaveBeenCalledExactlyOnceWith(attemptId, ["timing-mismatch"]);
 
       const cleanStore = fakeStore();
@@ -245,7 +247,7 @@ describe("submitAttempt", () => {
     it("still answers with the result if recording a flag fails (the result is already stored)", async () => {
       const logged = vi.spyOn(console, "error").mockImplementation(() => {});
       const store = fakeStore({ recordFlags: vi.fn(async () => Promise.reject(new Error("down"))) });
-      const result = await submit({ attemptId, inputs: { tapsMs: goodTaps } }, store, now);
+      const result = await submit({ attemptId, inputs: { tapsMs: goodTaps } }, store, late);
       expect(result.status).toBe(200);
       expect(logged).toHaveBeenCalled();
       logged.mockRestore();

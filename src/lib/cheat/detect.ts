@@ -8,7 +8,6 @@ import { play, REVEAL_MS, type FlashCountInputs, type FlashCountParams } from "@
 import { play as playInk, type InkInputs, type InkParams } from "@/challenges/ink/engine";
 import { roundErrorMs, type InnerClockInputs, type InnerClockParams } from "@/challenges/inner-clock/engine";
 import { challengeForGameDay, isChallengeType } from "@/challenges/registry";
-import { simulate, type StackingParams } from "@/challenges/stacking/engine";
 import {
   ECHO_PATH_MIN_TAP_INTERVAL_MS,
   ECHO_PATH_RHYTHM_MAX_SD_MS,
@@ -22,7 +21,6 @@ import {
   INK_RHYTHM_MAX_SD_MS,
   INK_RHYTHM_MIN_ANSWERS,
   STACKING_MIN_TAP_INTERVAL_MS,
-  STACKING_PERFECT_RUN_ROWS,
   STACKING_RHYTHM_MAX_SD_MS,
   STACKING_RHYTHM_MIN_TAPS,
   INNER_CLOCK_PRECISE_ERROR_MS,
@@ -35,7 +33,8 @@ import { RUN_COUNTDOWN_MS } from "@/config/countdown";
 export type FlagReason =
   | "stacking-min-interval"
   | "stacking-robotic-rhythm"
-  | "stacking-perfect-run"
+  // "stacking-perfect-run" was retired (owner, T350): a perfect Tower is skill, not cheating. Older
+  // flags keep it as stored text.
   // "inner-clock-implausible" was retired with the single-round Second Sense (T140); older flags
   // keep it as stored text. Time Bank's own check is "time-bank-implausible" (T164).
   | "time-bank-implausible"
@@ -68,25 +67,13 @@ function standardDeviation(values: readonly number[]): number {
   return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length);
 }
 
-/** The longest stretch of consecutive rows locked without losing a cell. */
-function longestPerfectRun(params: StackingParams, taps: readonly number[]): number {
-  let longest = 0;
-  let current = 0;
-  for (const row of simulate(params, taps).rows) {
-    current = row.width > 0 && row.lostColumns.length === 0 ? current + 1 : 0;
-    longest = Math.max(longest, current);
-  }
-  return longest;
-}
-
-function stackingFlags(params: StackingParams, taps: readonly number[]): FlagReason[] {
+function stackingFlags(taps: readonly number[]): FlagReason[] {
   const flags: FlagReason[] = [];
   const gaps = intervals(taps);
   if (gaps.some((gap) => gap < STACKING_MIN_TAP_INTERVAL_MS)) flags.push("stacking-min-interval");
   if (taps.length >= STACKING_RHYTHM_MIN_TAPS && standardDeviation(gaps) < STACKING_RHYTHM_MAX_SD_MS) {
     flags.push("stacking-robotic-rhythm");
   }
-  if (longestPerfectRun(params, taps) >= STACKING_PERFECT_RUN_ROWS) flags.push("stacking-perfect-run");
   return flags;
 }
 
@@ -193,7 +180,7 @@ function flashCountAnswerGapsMs(params: FlashCountParams, { answers }: FlashCoun
 function gameFlags({ challengeType, inputs, params }: DetectArgs): FlagReason[] {
   switch (challengeType) {
     case "stacking":
-      return stackingFlags(params as StackingParams, (inputs as { tapsMs: number[] }).tapsMs);
+      return stackingFlags((inputs as { tapsMs: number[] }).tapsMs);
     case "inner-clock":
       return innerClockImplausible(params as InnerClockParams, inputs as InnerClockInputs) ? ["time-bank-implausible"] : [];
     case "flash-count": {

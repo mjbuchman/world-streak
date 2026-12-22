@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CYNIC_LINES } from "@/config/cynic";
@@ -40,16 +42,42 @@ afterEach(() => {
 });
 
 describe("VaultPanel (T288)", () => {
-  it("shows the cycle's total, tonight's stake, the next step, Cynic's line and the link to how it works", async () => {
+  it("shows the cycle and its days left in one header, the total, tonight's stake and the link to how it works (T347)", async () => {
     render(<VaultPanel />);
     await flush();
     expect(fetchSpy).toHaveBeenCalledWith("/api/vault");
-    expect(panel().textContent).toContain("Cycle 1");
+    expect(screen.getByText("The Vault · Cycle 1 · 57 days left")).toBeTruthy();
     expect(screen.getByText("$6")).toBeTruthy();
     expect(screen.getByText("+$2 tonight, if you survive.")).toBeTruthy();
-    expect(screen.getByText("7 more days until Cynic pays $3")).toBeTruthy();
-    expect(screen.getByText(CYNIC_LINES.stake)).toBeTruthy();
     expect(screen.getByRole("link", { name: "How the Vault works" }).getAttribute("href")).toBe("/vault");
+  });
+
+  it.each([
+    ["a next step", {}],
+    ["the top rate", { totalCents: 15_000, stakeCents: 500, nextStep: null }],
+  ])("carries no step line and no Cynic quote (T347), with %s", async (_, over) => {
+    fetchSpy.mockImplementation(async () => json(vault(over)));
+    render(<VaultPanel />);
+    await flush();
+    expect(panel().textContent).not.toMatch(/more days? until|Top rate/);
+    for (const line of Object.values(CYNIC_LINES)) expect(panel().textContent).not.toContain(line);
+  });
+
+  it("says 1 day left on the cycle's last day, and the whole cycle before it starts (T347)", async () => {
+    fetchSpy.mockImplementationOnce(async () => json(vault({ gameDate: "2027-03-01" })));
+    const { unmount } = render(<VaultPanel />);
+    await flush();
+    expect(screen.getByText("The Vault · Cycle 1 · 1 day left")).toBeTruthy();
+    unmount();
+    fetchSpy.mockImplementationOnce(async () => json(vault({ gameDate: "2026-12-22", totalCents: 0, deposits: [] })));
+    render(<VaultPanel />);
+    await flush();
+    expect(screen.getByText("The Vault · Cycle 1 · 60 days left")).toBeTruthy();
+  });
+
+  it("keeps the header on one line across the card, above the door (T347)", () => {
+    const css = readFileSync(path.join(import.meta.dirname, "VaultPanel.module.css"), "utf8");
+    expect(css).toMatch(/\.eyebrow \{[^}]*grid-column: 1 \/ -1;[^}]*white-space: nowrap;/);
   });
 
   it("says plainly when a new cycle's Vault is still empty", async () => {
@@ -59,16 +87,6 @@ describe("VaultPanel (T288)", () => {
     expect(screen.getByText("$0")).toBeTruthy();
     expect(screen.getByText("Nothing in the Vault yet this cycle.")).toBeTruthy();
     expect(screen.getByText("+$2 tonight, if you survive.")).toBeTruthy();
-  });
-
-  it("at the top step, says the top rate instead of a next step", async () => {
-    fetchSpy.mockImplementation(async () => json(vault({ totalCents: 15_000, stakeCents: 500, nextStep: null })));
-    render(<VaultPanel />);
-    await flush();
-    expect(screen.getByText("$150")).toBeTruthy();
-    expect(screen.getByText("+$5 tonight, if you survive.")).toBeTruthy();
-    expect(screen.getByText("Top rate. Cynic pays $5 for every night the world survives.")).toBeTruthy();
-    expect(screen.queryByText(/more days? until/)).toBeNull();
   });
 
   it("before the first cycle, says when the Vault opens and promises no stake", async () => {
@@ -141,12 +159,5 @@ describe("VaultPanel (T288)", () => {
     await flush();
     expect(panel().textContent).not.toMatch(/goes to|gave/);
     expect(screen.queryByRole("link", { name: /Receipt/ })).toBeNull();
-  });
-
-  it("uses one day, not days, when the step is a single night away", async () => {
-    fetchSpy.mockImplementation(async () => json(vault({ nextStep: { streakDay: 10, amountCents: 300, inDays: 1 } })));
-    render(<VaultPanel />);
-    await flush();
-    expect(screen.getByText("1 more day until Cynic pays $3")).toBeTruthy();
   });
 });
