@@ -12,6 +12,12 @@ Everything the agents cannot do on their own. Agents add items here and keep wor
 - Agent's recommendation: ...
 -->
 
+### Your phone's play on Dec 21 did not count (blocks nothing; check when you can)
+- What is needed: open `/admin/flags` on the live site and look for your phone's Dec 21 attempts. A flagged attempt (a timing mismatch, for example) is played and scored but not counted toward the meter, which matches what you saw. If there is no flag, tell the agent roughly when you played on the phone.
+- Where to put it: reply in chat with what `/admin/flags` shows.
+- Why: the code paths for phone and desktop are the same; a flag or the day's over-limit rule is the likely cause, and only the live data can tell.
+- Agent's recommendation: if a flag fired on a normal phone run, send the flag's reason and the agent will loosen that check.
+
 ### Publish the Google consent screen (only if player accounts come back; blocks nothing now)
 - What is needed: nothing while player accounts stay off (T300); only the admin uses "Continue with Google", and that works in Testing for listed test users. If accounts return, publish the consent screen: it needs the home page, `/privacy` and `/terms` URLs and an authorized domain.
 - Where to put it: Google Cloud → Google Auth Platform → Branding, then Audience → Publish app.

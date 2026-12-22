@@ -165,26 +165,26 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T341 Share text
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] The share text has no Vault amount and no Cynic line; it shows the date, the squares with the result and wins out of three (a perfect day says so on that line), the world's bar with its rate and line, the world streak in nights, a plain call to play when the rate is near the line, and the link. Spoiler-free as before.
 
 ### T342 Results page: share first
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] No Cynic line on the results page; the share card sits right under the verdict, with a large primary red Share button, and shows no stake line.
 
 ### T343 Show the Vault before the first cycle
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Acceptance criteria:
   - [ ] Before cycle 1 starts, `/api/vault` answers with cycle 1 (total $0, tonight's stake at streak day 1), so the home card and `/vault` show the open Vault instead of the "opens on" text. Nothing is deposited before the cycle starts (the close job is unchanged).
 - Notes: owner, Dec 21: "No one will play before the 1st so it's ok". Recorded in DECISIONS.
 
 ### T344 Human check that recovers
 - Type: bug
-- Status: todo
+- Status: in-progress
 - Acceptance criteria:
   - [ ] The Turnstile widget renders explicitly into its own container on every mount (also after client navigation), resets after a refused start, and reports load errors and expiry.
   - [ ] Start waits for a token: while the check is unfinished it says so instead of sending a start that is bound to fail; when the check fails to load it says "The human check did not load." with a Reload button that does a full page reload.

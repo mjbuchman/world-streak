@@ -29,8 +29,20 @@ vi.mock("@/components/flash-count/FlashCountGame", () => ({
 }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+// The widget's own rendering is TurnstileWidget.test.tsx's; here it only reports the check.
+type WidgetProps = { siteKey: string; resetKey: unknown; onChange?: (check: HumanCheck) => void };
+const widgets = vi.hoisted(() => [] as WidgetProps[]);
+vi.mock("@/components/TurnstileWidget", () => ({
+  TurnstileWidget: (props: WidgetProps) => {
+    widgets.push(props);
+    return <div data-testid="turnstile" data-sitekey={props.siteKey} />;
+  },
+}));
+const reloadPage = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/reloadPage", () => ({ reloadPage }));
 
-import { PASS_RULE, START_HUMAN_CHECK } from "./outcomes";
+import type { HumanCheck } from "@/components/TurnstileWidget";
+import { CHECK_FAILED, CHECK_UNFINISHED, PASS_RULE, START_HUMAN_CHECK } from "./outcomes";
 import { PlayToday } from "./PlayToday";
 
 const attemptId = "0b6d1d6c-6c1e-4b8e-9a4a-5f3c2d1e0a9b";
@@ -87,7 +99,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   games.length = 0;
+  widgets.length = 0;
   refresh.mockReset();
+  reloadPage.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -105,6 +119,9 @@ async function startRun(initial: TodaysDay = fresh) {
   await screen.findByTestId("game");
   return view;
 }
+
+/** The widget reporting a passed check with this token. */
+const passCheck = (token: string) => act(() => widgets.at(-1)!.onChange?.({ state: "passed", token }));
 
 const list = () => within(screen.getByRole("list", { name: "Today's games" })).getAllByRole("listitem").map((item) => item.textContent);
 
@@ -189,18 +206,38 @@ describe("PlayToday starting a game", () => {
 
   it("shows the human check before the day's first game and sends its token with Start (T297)", async () => {
     respond(json(200, started));
-    const view = render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
-    const widget = screen.getByTestId("turnstile");
-    expect(widget.getAttribute("data-sitekey")).toBe("site-key");
-    // Cloudflare's script adds this field inside the widget once the check passes.
-    const field = document.createElement("input");
-    field.name = "cf-turnstile-response";
-    field.value = "token-1";
-    widget.appendChild(field);
+    render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
+    expect(screen.getByTestId("turnstile").getAttribute("data-sitekey")).toBe("site-key");
+    passCheck("token-1");
     await userEvent.click(screen.getByRole("button", { name: "Start" }));
     await screen.findByTestId("game");
     expect(fetchSpy).toHaveBeenCalledWith("/api/attempts/start", { method: "POST", headers: { "x-turnstile-token": "token-1" } });
-    view.unmount();
+  });
+
+  it("says to finish the check, and sends nothing, when Start is pressed before it passes (T344)", async () => {
+    render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByRole("alert").textContent).toBe(CHECK_UNFINISHED);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    // Only a refused start uses up a token, so this asks for no new check.
+    expect(widgets.at(-1)!.resetKey).toBeFalsy();
+    // Once it passes, the nudge goes, and a later expiry does not bring it back unasked.
+    passCheck("token-1");
+    act(() => widgets.at(-1)!.onChange?.({ state: "pending" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("offers a full reload when the check fails to load, and Start again once it passes (T344)", async () => {
+    render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
+    act(() => widgets.at(-1)!.onChange?.({ state: "failed" }));
+    expect(screen.getByRole("alert").textContent).toBe(CHECK_FAILED);
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Reload" }));
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+    // Turnstile retries by itself; a later pass brings Start back.
+    passCheck("token-2");
+    expect(screen.queryByRole("button", { name: "Reload" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
   });
 
   it("shows no human check after the first game, or when Turnstile is off", () => {
@@ -211,12 +248,23 @@ describe("PlayToday starting a game", () => {
     expect(screen.queryByTestId("turnstile")).toBeNull();
   });
 
-  it("asks to finish the human check when the server refuses the start", async () => {
-    respond(json(403, { error: "human-check" }));
+  it("asks for the human check again, with a fresh widget token, when the server refuses the start", async () => {
+    respond(json(403, { error: "human-check" }), json(200, started));
     render(<PlayToday firstGame="stacking" initial={fresh} turnstileSiteKey="site-key" />);
+    passCheck("token-1");
     await userEvent.click(screen.getByRole("button", { name: "Start" }));
     expect((await screen.findByRole("alert")).textContent).toBe(START_HUMAN_CHECK);
     expect(screen.getByTestId("turnstile")).toBeTruthy();
+    // The used token is gone: the widget is reset, and Start waits for the new one.
+    expect(widgets.at(-1)!.resetKey).toBeTruthy();
+    act(() => widgets.at(-1)!.onChange?.({ state: "pending" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByRole("alert").textContent).toBe(CHECK_UNFINISHED);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    passCheck("token-2");
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    await screen.findByTestId("game");
+    expect(fetchSpy).toHaveBeenLastCalledWith("/api/attempts/start", { method: "POST", headers: { "x-turnstile-token": "token-2" } });
   });
 
   it("shows Start as busy and hides Practice while the request is in flight", async () => {

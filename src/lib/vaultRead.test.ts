@@ -58,16 +58,31 @@ describe("readVault (T287)", () => {
       lastDonation: { cycleNumber: 3, charityName: "Shelter", donatedOn: "2027-07-02", amountCents: 12_000, receiptUrl: "https://example.org/3", note: null },
     });
     const log = (start: string) => queries.find((query) => query[0][1] === start);
+    // Today's cycle, or the next one to start (T343): the earliest cycle not yet over.
     expect(log("cycles_public")).toEqual(
       expect.arrayContaining([
-        ["lte", "start_date", "2027-01-04"],
         ["gte", "end_date", "2027-01-04"],
+        ["order", "start_date", { ascending: true }],
+        ["limit", 1],
       ]),
     );
+    expect(log("cycles_public")).not.toEqual(expect.arrayContaining([expect.arrayContaining(["lte"])]));
     expect(log("vault_deposits")).toEqual(expect.arrayContaining([["eq", "cycle_number", 1]]));
   });
 
-  it("before the first cycle, reads no deposits", async () => {
+  it("before cycle 1 starts, shows cycle 1 open with nothing in it and tonight at streak day 1 (T343)", async () => {
+    // The world streak (3 here) runs before the cycle, so none of it counts towards the ladder.
+    const { db } = fakeDb({ vault_deposits: { data: [], error: null } });
+    expect(await readVault(db, new Date("2026-12-21T12:00:00Z"))).toMatchObject({
+      cycle: { number: 1, startDate: "2027-01-01" },
+      totalCents: 0,
+      stakeCents: 200,
+      nextStep: { streakDay: 10, inDays: 10 },
+      deposits: [],
+    });
+  });
+
+  it("with no cycle left to come, reads no deposits", async () => {
     const { db, queries } = fakeDb({ cycles_public: { data: null, error: null }, donations: { data: [], error: null } });
     expect(await readVault(db, NOW)).toMatchObject({ cycle: null, totalCents: 0, deposits: [], lastDonation: null });
     expect(queries.some((query) => query[0][1] === "vault_deposits")).toBe(false);

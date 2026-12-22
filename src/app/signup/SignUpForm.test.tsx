@@ -43,12 +43,13 @@ describe("SignUpForm CAPTCHA (T52)", () => {
 
   it("asks the widget for a fresh token after a refused submit", async () => {
     const reset = vi.fn();
-    window.turnstile = { reset };
+    window.turnstile = { render: () => "widget-1", reset, remove: vi.fn() };
     signUpAction.mockResolvedValue({ ok: false, message: "Too many attempts, try again in a few minutes.", values });
     const user = userEvent.setup();
     render(<SignUpForm turnstileSiteKey="site-key" />);
     await user.click(screen.getByRole("button", { name: "Create account" }));
-    await vi.waitFor(() => expect(reset).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(reset).toHaveBeenCalledWith("widget-1"));
+    expect(reset).toHaveBeenCalledTimes(1);
     delete window.turnstile;
   });
 });

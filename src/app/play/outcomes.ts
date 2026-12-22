@@ -29,6 +29,10 @@ export const PASS_RULE = "Win two of three to pass the day.";
 export const START_FAILED = "The game could not be started. Please try again.";
 // The day's first start needs the Turnstile check (T297); the widget sits above Start.
 export const START_HUMAN_CHECK = "Prove you're not a bot first. Finish the check above, then press Start again.";
+// Start pressed before the check passed (T344): nothing is sent, since the server would refuse it.
+export const CHECK_UNFINISHED = "Finish the check above first, then press Start.";
+// Cloudflare's script or widget failed; a full reload loads it afresh (T344).
+export const CHECK_FAILED = "The human check did not load.";
 // Start raced the deadline and the day closed first; nothing was stored, so nothing counted.
 export const START_DAY_CLOSED = "Today's games just closed. These are the next day's.";
 // A refused result still counts as a lost game. One that never arrived may or may not have been
