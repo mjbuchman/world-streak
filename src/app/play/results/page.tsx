@@ -9,7 +9,6 @@ import { ShareCard } from "@/components/ShareCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageShell } from "@/components/ui/PageShell";
 import { Surface } from "@/components/ui/Surface";
-import { CYNIC_LINES } from "@/config/cynic";
 import { todaysDay } from "@/lib/attempts/today";
 import { readCrowdPercentiles } from "@/lib/crowd";
 import { readPlayerId } from "@/lib/player";
@@ -23,8 +22,8 @@ const TITLE = "Today's results";
 export const metadata: Metadata = { title: TITLE };
 
 /**
- * The player's decided day (T157): the verdict, each game with its score and target, how the
- * player did against tonight's crowd (T328), the meter and the share card, then the ad slot (T44).
+ * The player's decided day (T157): the verdict, each game with its score and target, the share
+ * card (T342), how the player did against tonight's crowd (T328) and the meter, then the ad slot (T44).
  * No score distribution chart (M13). Before the day is decided it is /play's.
  */
 export default async function ResultsPage() {
@@ -49,7 +48,6 @@ export default async function ResultsPage() {
         <h2 className={styles.verdict} data-outcome={day.outcome}>
           {verdict}
         </h2>
-        <p className={styles.cynic}>{day.outcome === "passed" ? CYNIC_LINES.playerPassed : CYNIC_LINES.playerFailed}</p>
         {/* A reason to play the last game (DECISIONS, T159); it changes nothing that is counted. */}
         {isPerfectDay(games) && <p className={styles.perfect}>Perfect day: all three games won</p>}
         <p>{daySoFar(day)}.</p>
@@ -69,10 +67,10 @@ export default async function ResultsPage() {
           </LinkButton>
         </div>
       </Surface>
+      {/* Spoiler-free, so sharing it gives nothing away (T32); straight under the verdict (T342). */}
+      <ShareCard passed={day.outcome === "passed"} games={games} />
       {/* Today is before its deadline, so its crowd is still growing. */}
       <CrowdPercentiles percentiles={percentiles} dayOpen />
-      {/* Spoiler-free, so sharing it gives nothing away (T32). */}
-      <ShareCard passed={day.outcome === "passed"} games={games} />
       <Meter />
       <AdSlot name="play-result" />
     </PageShell>

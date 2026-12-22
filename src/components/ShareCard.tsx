@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { gameDateAt } from "@/lib/gameDay";
 import { isMeterBody, type MeterBody } from "@/lib/meter";
-import { dollars } from "@/lib/prize";
 import { buildShareText, type ShareGame } from "@/lib/share";
-import { isVaultBody, type VaultBody } from "@/lib/vault";
 import styles from "./ShareCard.module.css";
 
 type ShareCardProps = {
@@ -28,15 +26,15 @@ async function readOnce<T>(url: string, isBody: (value: unknown) => value is T):
   }
 }
 
-type Readings = { meter: MeterBody | null; vault: VaultBody | null; loaded: boolean };
+type Reading = { meter: MeterBody | null; loaded: boolean };
 
-/** Today's meter and the Vault, once; each null if it cannot be read (the card still works without them). */
-function useReadingsOnce(): Readings {
-  const [state, setState] = useState<Readings>({ meter: null, vault: null, loaded: false });
+/** Today's meter, once; null if it cannot be read (the card still works without it). */
+function useMeterOnce(): Reading {
+  const [state, setState] = useState<Reading>({ meter: null, loaded: false });
   useEffect(() => {
     let active = true;
-    void Promise.all([readOnce("/api/meter", isMeterBody), readOnce("/api/vault", isVaultBody)]).then(([meter, vault]) => {
-      if (active) setState({ meter, vault, loaded: true });
+    void readOnce("/api/meter", isMeterBody).then((meter) => {
+      if (active) setState({ meter, loaded: true });
     });
     return () => {
       active = false;
@@ -48,27 +46,28 @@ function useReadingsOnce(): Readings {
 /**
  * The spoiler-free card under today's result (T32): the outcome, the world streak and how the
  * world is doing, never the score. Share uses the device's share sheet, else copies the text; the
- * page shows only the button (M3 play-test), and the text only when copying failed.
+ * page shows only the button (M3 play-test), and the text only when copying failed. The button is
+ * the page's loudest (T342): the red slab, busy until the meter read settles so nothing jumps.
  */
 export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
-  const { meter, vault, loaded } = useReadingsOnce();
+  const { meter, loaded } = useMeterOnce();
   const [status, setStatus] = useState<string | null>(null);
   // The text stays off the page (the share sheet shows it) unless it has to be copied by hand.
   const [showText, setShowText] = useState(false);
-  // Nothing until the meter read settles, which only happens in the browser (so `window` is there).
-  if (!loaded) return null;
 
-  const text = buildShareText({
-    passed,
-    games,
-    gameDate: meter?.gameDate ?? gameDateAt(now ?? new Date()),
-    streak: meter?.streak.current ?? null,
-    vaultCents: vault?.totalCents ?? null,
-    meter,
-    siteUrl: siteUrl ?? (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin),
-  });
+  // Built on demand: `window` is only read in the browser, after the meter read settled.
+  const shareText = () =>
+    buildShareText({
+      passed,
+      games,
+      gameDate: meter?.gameDate ?? gameDateAt(now ?? new Date()),
+      streak: meter?.streak.current ?? null,
+      meter,
+      siteUrl: siteUrl ?? (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin),
+    });
 
   async function share() {
+    const text = shareText();
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ text });
@@ -90,8 +89,7 @@ export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
   return (
     <section aria-label="Share your day" className={styles.card}>
       <h2 className={styles.heading}>Tell the others.</h2>
-      {vault && <p className={styles.stake}>Tonight&apos;s stake: {dollars(vault.stakeCents)}.</p>}
-      <Button variant="secondary" onClick={share}>
+      <Button variant="duty" loading={!loaded} onClick={share}>
         Share
       </Button>
       {status && (
@@ -99,7 +97,7 @@ export function ShareCard({ passed, games, siteUrl, now }: ShareCardProps) {
           {status}
         </p>
       )}
-      {showText && <pre className={styles.text}>{text}</pre>}
+      {showText && <pre className={styles.text}>{shareText()}</pre>}
     </section>
   );
 }

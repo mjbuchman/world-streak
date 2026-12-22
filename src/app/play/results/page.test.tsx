@@ -117,12 +117,10 @@ describe("ResultsPage", () => {
   it.each([
     [passedDay, CYNIC_LINES.playerPassed, CYNIC_LINES.playerFailed],
     [failedDay, CYNIC_LINES.playerFailed, CYNIC_LINES.playerPassed],
-  ])("adds Cynic's remark on the player's day under the verdict (T283)", async (day, said, notSaid) => {
+  ])("carries no Cynic remark on the player's day (T342)", async (day, ...lines) => {
     m.todaysDay.mockResolvedValueOnce(day);
     const html = (await render()).replace(/&#x27;/g, "'");
-    expect(html).toContain(said);
-    expect(html).not.toContain(notSaid);
-    expect(html.indexOf(said)).toBeGreaterThan(html.indexOf("<h2"));
+    for (const line of lines) expect(html).not.toContain(line);
   });
 
   it("calls a day with all three games won a perfect day, and shares it", async () => {
@@ -182,13 +180,13 @@ describe("ResultsPage", () => {
     expect(m.readCrowdPercentiles).toHaveBeenCalledWith(m.adminClient, "player-1", "2026-11-08", ["stacking", "inner-clock"]);
   });
 
-  it("shows the crowd lines between the day and the share card, open-day wording (T328)", async () => {
+  it("puts the share card straight under the day, then the crowd lines in open-day wording (T328, T342)", async () => {
     m.readCrowdPercentiles.mockResolvedValueOnce([{ challenge: "flash-count", percentile: 72 }]);
     const html = (await render()).replace(/&#x27;/g, "'");
     expect(html).toContain("Against tonight's crowd");
     expect(html).toContain("You beat 72% of tonight's players so far at Swift Sum.");
-    expect(html.indexOf("Against tonight's crowd")).toBeLessThan(html.indexOf("data-share"));
-    expect(html.indexOf("Against tonight's crowd")).toBeGreaterThan(html.indexOf("Game 3:"));
+    expect(html.indexOf("data-share")).toBeGreaterThan(html.indexOf("Back to home"));
+    expect(html.indexOf("Against tonight's crowd")).toBeGreaterThan(html.indexOf("data-share"));
   });
 
   it("links to the player's own stats (T332)", async () => {

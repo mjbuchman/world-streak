@@ -137,7 +137,7 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T337 Short rules, the same live and in practice
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] Each game's how-to is one or two short sentences of rules only: no controls, no "press Start". Live play and practice show the same text (both read `challengeUi(type).howTo`).
   - [ ] `/play` before a game shows the game's heading, its rule and one line "Win two of three to pass the day."; the "pressing Start uses it, leaving counts as lost" paragraph is gone. Practice drops its "Practice never counts." suffix from the rule line.
@@ -145,33 +145,33 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T338 One practice link, and practice navigation back to the list
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] No "Practice first" link on home or `/play`; the one practice link goes to `/practice`.
   - [ ] Each practice game page's back arrow and its result's secondary button go to `/practice` ("All games").
 
 ### T339 Leaner world streak card and a centred monocle
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] The streak card shows the label, the count, best, the held-night pips, the 14-day bars and the history link only: no dashed red tonight pip (the owner's "red box"), no "Tonight makes" line, no yesterday line, no Cynic line.
   - [ ] Cynic's monocle ring is centred on the right eye (a test pins equal centres).
 
 ### T340 Your stats on the home page
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
   - [ ] Home's orders card links "Your stats" (`/me`) beside "Practice"; the footer link stays.
 
 ### T341 Share text
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Acceptance criteria:
-  - [ ] The share text has no Vault amount and no Cynic line; it shows the date, the squares with the result and wins out of three, a perfect-day line, the world's bar with its rate and line, the world streak in nights, a plain call to play when the rate is near the line, and the link. Spoiler-free as before.
+  - [ ] The share text has no Vault amount and no Cynic line; it shows the date, the squares with the result and wins out of three (a perfect day says so on that line), the world's bar with its rate and line, the world streak in nights, a plain call to play when the rate is near the line, and the link. Spoiler-free as before.
 
 ### T342 Results page: share first
 - Type: feature
-- Status: todo
+- Status: in-progress
 - Acceptance criteria:
   - [ ] No Cynic line on the results page; the share card sits right under the verdict, with a large primary red Share button, and shows no stake line.
 

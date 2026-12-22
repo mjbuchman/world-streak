@@ -19,11 +19,6 @@
   color: var(--fs-color-cream-light);
 }
 
-.stake {
-  margin: 0;
-  color: var(--fs-color-cream);
-}
-
 /* The text exactly as it will be shared: kept on its lines, in the body font. */
 .text {
   margin: 0;
