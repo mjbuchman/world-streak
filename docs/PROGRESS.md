@@ -7,7 +7,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 - Deployed Dec 15, 2026: Supabase cloud project `world-streak` (free) and Vercel (Hobby, `*.vercel.app`); owner is admin; smoke test and pg_cron runs passed.
 - Pivot (owner, Dec 15): the sweepstakes is dropped. The game becomes **Cynic's World Streak**: the owner, as the villain Cynic, adds money to "The Vault" for each survived day, and the Vault goes to a community-voted charity each cycle. Playing needs no account; unneeded features are hidden, not deleted. The adult tone is required.
 - DESIGN.md pivot merged (#233). M11 backlog (T282–T306, batches M11-a..j) approved Dec 16. Owner confirmed: flagged and over-limit attempts don't count toward the pass rate (supersedes the M10 decision); over-limit is soft (play allowed, not counted); T292 copies attempts and day results to a new `players` table, nothing dropped. Turnstile keys are live in production.
-- Active task: none. M15-a (owner's Dec 22 notes after the M14 play-test, T347-T350) merged Dec 22 (#287), card layout M15-b (T351-T353, #289); waiting on the owner's look at it and the phone-play check in NEEDS_HUMAN.
+- Active task: none. M15-a (owner's Dec 22 notes after the M14 play-test, T347-T350) merged Dec 22 (#287), card layout M15-b (T351-T353, #289), shorter cards M15-c (T354, #291); waiting on the owner's look at it and the phone-play check in NEEDS_HUMAN.
 - Blocked tasks: none
 - Waiting on the human: the pre-launch items in docs/NEEDS_HUMAN.md.
 - Database changes need `npx supabase db push --remote` before their code merges.
@@ -16,6 +16,7 @@ Agents update this file after every task, newest entries first. A fresh session 
 
 Older entries (everything up to Nov 19, 2026) are in `docs/archive/PROGRESS-to-2026-11-19.md`. Search it only when you need history.
 
+- 2026-12-22 M15-c (T354, #291): shorter streak and meter cards (numbers 44 and 56 px, tighter spacing, the streak link's tap target adds no height). One CI fix: the empty meter reading's padding.
 - 2026-12-22 M15-b (T351-T353, #289): even 8 px spacing on the Vault card; the streak and meter cards put the title top left and the big number top right. CI passed first time.
 - 2026-12-22 M15-a (T347-T350, #287): the Vault header reads "The Vault · Cycle 1 · N days left" with no step line or Cynic quote; Swift Sum rules hide the dot range; home puts tonight's games first; cheat flags made fairer (no Tower perfect-run flag, Swift Sum 400 ms, Fair Split 0.5 s, timing slack 30 s; DECISIONS). CI failed 3 times on stale e2e layout checks and the 12px minimum; the owner approved a 4th fix.
 - 2026-12-21 M14-d (T345, T346, #285): dropped unused Cynic lines, the `ChallengeUi.practicePath` field (`practicePath()` stays for /practice) and the streak summary's yesterday query.

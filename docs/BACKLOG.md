@@ -259,9 +259,9 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T354 Shorter streak and meter cards
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] Less blank space in the streak and meter cards: smaller big numbers (streak 44 px, meter 56 px), tighter spacing, and the streak link's 48 px tap target no longer adds height.
+  - [x] Less blank space in the streak and meter cards: smaller big numbers (streak 44 px, meter 56 px), tighter spacing, and the streak link's 48 px tap target no longer adds height.
 
 ## M13 Crowd stats
 
