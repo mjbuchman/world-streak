@@ -266,9 +266,9 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T355 Best run under the streak title
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] "Best N" sits right under "The world streak", beside the nights count, so no gap is left under the title and the count sits just above the bars.
+  - [x] "Best N" sits right under "The world streak", beside the nights count, so no gap is left under the title and the count sits just above the bars.
 
 ## M13 Crowd stats
 
