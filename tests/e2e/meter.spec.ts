@@ -60,6 +60,40 @@ test.describe("on a 360 x 780 phone", () => {
     const width = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(width[0], "no horizontal scroll").toBeLessThanOrEqual(width[1]);
   });
+
+  test("the streak and meter cards put the title top left and the big number top right (T352, T353)", async ({ page }) => {
+    await page.goto("/");
+    const cards = [
+      { region: "World streak", title: "The world streak", number: page.getByText(/^\d+ nights?$/) },
+      { region: "Today's meter", title: "The world is passing", number: page.getByRole("meter", { name: "Today's pass rate" }) },
+    ];
+    for (const card of cards) {
+      const region = page.getByRole("region", { name: card.region });
+      await expect(card.number).toBeVisible();
+      const box = (await region.boundingBox())!;
+      const title = (await region.getByText(card.title, { exact: true }).boundingBox())!;
+      const number = (await card.number.boundingBox())!;
+      expect(title.x - box.x, `${card.title} at the left`).toBeLessThanOrEqual(20);
+      expect(title.y - box.y, `${card.title} at the top`).toBeLessThanOrEqual(20);
+      expect(number.x, `${card.region} number right of the title`).toBeGreaterThanOrEqual(title.x + title.width);
+      expect(box.x + box.width - (number.x + number.width), `${card.region} number at the right`).toBeLessThanOrEqual(20);
+      expect(number.y - box.y, `${card.region} number at the top`).toBeLessThanOrEqual(20);
+    }
+  });
+
+  test("the Vault card's lines sit evenly apart (T351)", async ({ page }) => {
+    await page.goto("/");
+    const vault = page.getByRole("region", { name: "The Vault" });
+    const link = vault.getByRole("link", { name: "How the Vault works" });
+    await expect(link).toBeVisible();
+    expect((await link.boundingBox())!.height, "the link's tap target").toBeGreaterThanOrEqual(48);
+    // The facts beside the door: each paragraph's top against the one before's bottom.
+    const gaps = await link.evaluate((el) => {
+      const lines = [...el.parentElement!.children].filter((child) => child.tagName === "P").map((child) => child.getBoundingClientRect());
+      return lines.slice(1).map((line, index) => Math.round(line.top - lines[index].bottom));
+    });
+    for (const gap of gaps) expect(gap, "an even gap between the Vault's lines").toBe(8);
+  });
 });
 
 // The wordmark and the countdown once overran a 360 px bar by 5 px, hidden inside the side

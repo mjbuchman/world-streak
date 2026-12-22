@@ -71,7 +71,8 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 /**
- * The poster streak panel (T313, T339): the count in nights and the pip row, the best run, the last
+ * The poster streak panel (T313, T339): the title top left and the count in nights top right (T352),
+ * then the pip row, the best run, the last
  * two weeks as bars and a link to every day. Nothing else: the owner asked for no filler.
  */
 export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
@@ -86,14 +87,12 @@ export function StreakPanel({ summary }: { summary: StreakSummary | null }) {
   return (
     <Card>
       <div className={styles.top}>
+        <p className={styles.eyebrow}>The world streak</p>
         <p className={styles.count}>
           <span className={styles.number}>{current}</span> <span className={styles.unit}>{streakUnit(current, "night")}</span>
         </p>
-        <div className={styles.run}>
-          <p className={styles.eyebrow}>The world streak</p>
-          <Pips current={current} />
-        </div>
       </div>
+      <Pips current={current} />
       <p className={styles.best}>
         Best <span className={styles.bestNumber}>{summary.best}</span>
       </p>
