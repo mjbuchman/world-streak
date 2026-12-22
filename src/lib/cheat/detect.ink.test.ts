@@ -91,7 +91,7 @@ describe("ink-robotic", () => {
 });
 
 it("times a Confusing Colors run at its end, with the one opening 3-2-1 in the allowance", () => {
-  const allowed = 15_000 + RUN_COUNTDOWN_MS + 2_000;
+  const allowed = 15_000 + RUN_COUNTDOWN_MS + 30_000;
   const run = inkRun(right(600, 700, 800));
   const { endMs } = run.inputs as { endMs: number };
   expect(detectFlags({ ...run, serverElapsedMs: endMs + allowed })).toEqual([]);

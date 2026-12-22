@@ -10,18 +10,12 @@ export const STACKING_MIN_TAP_INTERVAL_MS = 120;
 /** With at least this many taps, intervals this even (standard deviation, ms) look scripted. */
 export const STACKING_RHYTHM_MIN_TAPS = 10;
 export const STACKING_RHYTHM_MAX_SD_MS = 5;
-/**
- * This many rows in a row locked without losing a cell. The backlog's 20 predates the 15-row grid
- * Tower (T76), so it could never trigger; 12 of 15 is the placeholder.
- */
-export const STACKING_PERFECT_RUN_ROWS = 12;
 
 /**
  * Swift Sum: an answer this soon after the dots cleared is faster than typing, when reported.
- * Re-checked for 10 to 30 dots (T206) and 10 to 25 (T220): the count does not change how fast an
- * honest answer can be typed, so it stays.
+ * Lowered from 800 ms (owner, Dec 22, T350): a fast typist with the count ready got close to it.
  */
-export const FLASH_COUNT_MIN_ANSWER_MS = 800;
+export const FLASH_COUNT_MIN_ANSWER_MS = 400;
 
 /**
  * Second Sense: this many of the four rounds of one run each tapped under this error (ms) look
@@ -43,8 +37,11 @@ export const ECHO_PATH_RHYTHM_MAX_SD_MS = 5;
  */
 export const FAIR_SPLIT_PRECISE_CUTS = 3;
 export const FAIR_SPLIT_PRECISE_POINTS = 0.05;
-/** A cut the bank survived this soon after its shape appeared is faster than a person can place the line (T196). */
-export const FAIR_SPLIT_MIN_CUT_MS = 1500;
+/**
+ * A cut the bank survived this soon after its shape appeared is faster than a person can place the
+ * line (T196). Lowered from 1.5 s (owner, Dec 22, T350): a quick eye can cut in a second.
+ */
+export const FAIR_SPLIT_MIN_CUT_MS = 500;
 
 /**
  * Confusing Colors (T240): a correct answer sooner than this after its word appeared is faster than a
@@ -64,5 +61,8 @@ export const INK_RHYTHM_MAX_SD_MS = 12;
  * (T138), which the server's clock includes and the game's does not.
  */
 export const TIMING_LOAD_ALLOWANCE_MS = 15_000 + RUN_COUNTDOWN_MS;
-/** Beyond that allowance, a last input more than this far behind the server's clock is a mismatch. */
-export const TIMING_MISMATCH_MS = 2_000;
+/**
+ * Beyond that allowance, a last input more than this far behind the server's clock is a mismatch.
+ * Widened from 2 s (owner, Dec 22, T350) so a slow phone, network or backgrounded tab is not flagged.
+ */
+export const TIMING_MISMATCH_MS = 30_000;

@@ -4,25 +4,21 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Keyhole } from "@/components/brand/Keyhole";
 import { Spinner } from "@/components/ui/Spinner";
-import { CYNIC_LINES } from "@/config/cynic";
 import { FIRST_CYCLE_START } from "@/config/cycle";
 import { longDayLabel } from "@/lib/dates";
 import { dollars } from "@/lib/prize";
-import { type Donation, isVaultBody, type VaultBody } from "@/lib/vault";
+import { cycleDaysLeft, type Donation, isVaultBody, type VaultBody } from "@/lib/vault";
 import { usePolledReading } from "./usePolledReading";
 import styles from "./VaultPanel.module.css";
 
-/** "2 more days until Cynic pays $3", or the top rate once no higher step is left. */
-function stepLine({ stakeCents, nextStep }: VaultBody): string {
-  if (!nextStep) return `Top rate. Cynic pays ${dollars(stakeCents)} for every night the world survives.`;
-  const days = nextStep.inDays === 1 ? "1 more day" : `${nextStep.inDays} more days`;
-  return `${days} until Cynic pays ${dollars(nextStep.amountCents)}`;
-}
-
-/** The vault-door card (T311): the round door with its glowing keyhole, the facts beside it. */
-function Frame({ children, linked = true }: { children: ReactNode; linked?: boolean }) {
+/**
+ * The vault-door card (T311): the header across the top (one line at phone width, T347), then
+ * the round door with its glowing keyhole and the facts beside it.
+ */
+function Frame({ heading = "The Vault", children, linked = true }: { heading?: string; children: ReactNode; linked?: boolean }) {
   return (
     <section aria-label="The Vault" className={styles.card}>
+      <p className={styles.eyebrow}>{heading}</p>
       <div className={styles.door}>
         <span className={styles.ring} />
         <Keyhole size={24} glow />
@@ -57,19 +53,16 @@ export function VaultCard({ body, linked = true }: { body: VaultBody; linked?: b
   if (!body.cycle) {
     return (
       <Frame linked={linked}>
-        <p className={styles.eyebrow}>The Vault</p>
         <p>The Vault opens on {longDayLabel(FIRST_CYCLE_START)}. Nothing is deposited before then.</p>
       </Frame>
     );
   }
+  const daysLeft = cycleDaysLeft(body.cycle, body.gameDate);
   return (
-    <Frame linked={linked}>
-      <p className={styles.eyebrow}>The Vault · Cycle {body.cycle.number}</p>
+    <Frame linked={linked} heading={`The Vault · Cycle ${body.cycle.number} · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}>
       <p className={styles.total}>{dollars(body.totalCents)}</p>
       {body.totalCents === 0 && <p className={styles.muted}>Nothing in the Vault yet this cycle.</p>}
       <p className={styles.stake}>+{dollars(body.stakeCents)} tonight, if you survive.</p>
-      <p className={styles.muted}>{stepLine(body)}</p>
-      <p className={styles.cynic}>{CYNIC_LINES.stake}</p>
       {body.cycle.charityName && <p className={styles.muted}>This cycle&apos;s Vault goes to {body.cycle.charityName}.</p>}
       {body.lastDonation && <LastDonation donation={body.lastDonation} />}
     </Frame>

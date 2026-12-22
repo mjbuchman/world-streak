@@ -49,7 +49,7 @@ export const INNER_CLOCK_HOW_TO =
   "Four rounds: stop the clock when you think its 10 to 20 second target has passed. It hides after 2 seconds. Misses drain a 4-second time bank. Survive all four.";
 
 export const FLASH_COUNT_HOW_TO =
-  "Five rounds: dots flash, say how many. Each round has 10 to 25 dots and a shorter flash. Misses drain a 10-dot bank. Survive all five.";
+  "Five rounds: dots flash, say how many. Each round has a new count and a shorter flash. Misses drain a 10-dot bank. Survive all five.";
 
 export const ECHO_PATH_HOW_TO =
   "Watch a path of 4 tiles light up, then repeat it. Each repeat adds a tile, up to 12. You have one extra life; a second mistake ends the run.";

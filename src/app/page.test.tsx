@@ -63,11 +63,11 @@ describe("Home", () => {
     expect(screen.getByText(GAME_PITCH)).toBeTruthy();
   });
 
-  it("stacks the poster: hero, Vault, meter, streak, orders, sign-off, with no prize panel (T281, T314)", async () => {
+  it("stacks the poster: hero, then tonight's orders first, meter, streak, Vault, sign-off, with no prize panel (T281, T349)", async () => {
     const { container } = render(await Home());
     expect(container.querySelector("main")?.firstElementChild?.querySelector("h1")).toBeTruthy();
     const order = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.querySelector("h2")?.textContent);
-    expect(order).toEqual(["The Vault", "Today's meter", "World streak", "Tonight's orders", "A word from Cynic"]);
+    expect(order).toEqual(["Tonight's orders", "Today's meter", "World streak", "The Vault", "A word from Cynic"]);
   });
 
   it("lists today's three games in order, all to play, for a visitor with no player cookie", async () => {

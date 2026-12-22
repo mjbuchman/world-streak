@@ -43,7 +43,6 @@ function towerTaps(rows: number, losing: readonly number[] = [], gapMs = 300, ji
   }
   return taps;
 }
-const perfectTaps = (rows: number) => towerTaps(rows);
 
 /** Human-like taps: 350-750 ms apart, landing wherever they land. */
 function humanTaps(count: number, seed = 7): number[] {
@@ -222,22 +221,12 @@ describe("stacking-robotic-rhythm", () => {
   });
 });
 
-describe("stacking-perfect-run", () => {
-  it("flags 12 rows in a row locked without losing a cell", () => {
-    expect(detectFlags(tower(perfectTaps(12)))).toEqual(["stacking-perfect-run"]);
-  });
-
-  it("allows 11", () => {
-    expect(detectFlags(tower(perfectTaps(11)))).not.toContain("stacking-perfect-run");
-  });
-
-  it("counts only rows in a row: 14 perfect rows broken by one that loses a cell is not a run of 12", () => {
-    const taps = towerTaps(15, [7]);
-    const rows = simulate(PARAMS, taps).rows;
-    // Setup: row 7 lost a cell but kept going; the other 14 lost none.
-    expect(rows.map((row) => row.lostColumns.length)).toEqual([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
-    expect(rows.every((row) => row.width > 0)).toBe(true);
-    expect(detectFlags(tower(taps))).not.toContain("stacking-perfect-run");
+describe("a perfect Tower (T350)", () => {
+  it("flags nothing for a whole tower locked without losing a cell: skill is not cheating", () => {
+    const taps = towerTaps(15);
+    // Setup: all 15 rows locked with nothing lost.
+    expect(simulate(PARAMS, taps).rows.map((row) => row.lostColumns.length)).toEqual(Array(15).fill(0));
+    expect(detectFlags(tower(taps))).toEqual([]);
   });
 });
 
@@ -336,9 +325,11 @@ describe("fair-split-implausible", () => {
 });
 
 describe("fair-split-instant", () => {
-  it("flags a cut the bank survived under 1.5 s after its shape appeared, and allows exactly 1.5 s", () => {
-    expect(detectFlags(split(HUMAN_XS.slice(0, 3), [6_000, 1_499, 6_000]))).toEqual(["fair-split-instant"]);
-    expect(detectFlags(split(HUMAN_XS.slice(0, 3), [6_000, 1_500, 6_000]))).toEqual([]);
+  it("flags a cut the bank survived under 0.5 s after its shape appeared, and allows exactly 0.5 s (T350)", () => {
+    expect(detectFlags(split(HUMAN_XS.slice(0, 3), [6_000, 499, 6_000]))).toEqual(["fair-split-instant"]);
+    expect(detectFlags(split(HUMAN_XS.slice(0, 3), [6_000, 500, 6_000]))).toEqual([]);
+    // A quick eye is not a bot: a cut 1 s in was flagged before T350.
+    expect(detectFlags(split(HUMAN_XS.slice(0, 3), [6_000, 1_000, 6_000]))).toEqual([]);
   });
 
   it("ignores a quick cut that busted the bank, and one after the run ended", () => {
@@ -353,10 +344,12 @@ describe("fair-split-instant", () => {
 });
 
 describe("flash-count-instant", () => {
-  it("flags an answer under 800 ms after its dots cleared (worked out from the 3-2-1s, the reveals and the flashes)", () => {
-    expect(detectFlags(sum([2_000, 799]))).toEqual(["flash-count-instant"]);
-    expect(detectFlags(sum([799, 2_000]))).toEqual(["flash-count-instant"]);
-    expect(detectFlags(sum([800, 800]))).toEqual([]);
+  it("flags an answer under 400 ms after its dots cleared (worked out from the 3-2-1s, the reveals and the flashes, T350)", () => {
+    expect(detectFlags(sum([2_000, 399]))).toEqual(["flash-count-instant"]);
+    expect(detectFlags(sum([399, 2_000]))).toEqual(["flash-count-instant"]);
+    expect(detectFlags(sum([400, 400]))).toEqual([]);
+    // A fast typist answering 600 ms after the flash was flagged before T350.
+    expect(detectFlags(sum([600, 600]))).toEqual([]);
   });
 
   it("leaves an honest 25-dot round answered 2 s after it cleared alone (T206, T218)", () => {
@@ -388,9 +381,9 @@ describe("flash-count-instant", () => {
   }
 
   it("times each answer from its own round's flash, after a miss too", () => {
-    expect(detectFlags(missed([800, 800, 800]))).toEqual([]);
-    expect(detectFlags(missed([800, 799, 800]))).toEqual(["flash-count-instant"]);
-    expect(detectFlags(missed([800, 800, 799]))).toEqual(["flash-count-instant"]);
+    expect(detectFlags(missed([400, 400, 400]))).toEqual([]);
+    expect(detectFlags(missed([400, 399, 400]))).toEqual(["flash-count-instant"]);
+    expect(detectFlags(missed([400, 400, 399]))).toEqual(["flash-count-instant"]);
   });
 
   it("ignores answers after the run ended, whether it ended on the last round or with the bank bust", () => {
@@ -406,10 +399,11 @@ describe("flash-count-instant", () => {
 });
 
 describe("timing-mismatch", () => {
-  // 15 s to load and read, plus the 3-2-1 before the run's own clock starts (T138), plus 2 s.
-  const allowed = 15_000 + RUN_COUNTDOWN_MS + 2_000;
+  // 15 s to load and read, plus the 3-2-1 before the run's own clock starts (T138), plus 30 s of
+  // slack for a slow phone or network (T350).
+  const allowed = 15_000 + RUN_COUNTDOWN_MS + 30_000;
 
-  it("flags a last input more than 2 s behind the server's clock beyond the loading and countdown allowance", () => {
+  it("flags a last input more than 30 s behind the server's clock beyond the loading and countdown allowance", () => {
     const taps = humanTaps(8);
     expect(detectFlags(tower(taps, { serverElapsedMs: taps.at(-1)! + allowed + 1 }))).toEqual(["timing-mismatch"]);
     expect(detectFlags(clock(0.2, { serverElapsedMs: 6_000 + allowed + 1 }))).toEqual(["timing-mismatch"]);

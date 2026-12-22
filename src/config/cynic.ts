@@ -7,8 +7,6 @@
 export const CYNIC_LINES = {
   /** The home page's greeting. */
   firstVisit: "I'm betting the world can't hold a streak together. Every day it does, I pay. Prove me wrong, if you can.",
-  /** Beside tonight's stake in the Vault panel. */
-  stake: "Tonight's money is on the table. I fully expect to keep it.",
   /** On /play for a visitor this browser has no day for yet (new, or the cookie was cleared). */
   freshDay: "A fresh face. Three games, and I doubt you'll win two.",
   /** On a page that does not exist (T319). */

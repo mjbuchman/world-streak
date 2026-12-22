@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cycleDaysLeft,
   type Donation,
   isVaultBody,
   ladderAmount,
@@ -18,6 +19,20 @@ const LADDER: LadderStep[] = [
   { fromStreakDay: 20, amountCents: 400 },
   { fromStreakDay: 40, amountCents: 500 },
 ];
+
+describe("cycleDaysLeft (T347)", () => {
+  const cycle: VaultCycle = { number: 1, startDate: "2027-01-01", endDate: "2027-03-01", charityName: null };
+  it.each([
+    ["2027-01-04", 57],
+    ["2027-02-28", 2],
+    ["2027-03-01", 1],
+    // Before the cycle starts: its whole length.
+    ["2026-12-22", 60],
+    ["2027-01-01", 60],
+  ])("on %s, %i days left, today included", (gameDate, days) => {
+    expect(cycleDaysLeft(cycle, gameDate)).toBe(days);
+  });
+});
 
 describe("ladderAmount (T284)", () => {
   it.each([

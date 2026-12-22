@@ -6,8 +6,8 @@ import { GAME_PITCH } from "./game";
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 describe("Cynic's lines (T283)", () => {
-  it("keeps only the lines a page shows (T345): home, the Vault's stake, a fresh day, the missing and broken pages", () => {
-    expect(Object.keys(CYNIC_LINES).sort()).toEqual(["firstVisit", "freshDay", "notFound", "pageError", "stake"]);
+  it("keeps only the lines a page shows (T345, T347): home, a fresh day, the missing and broken pages", () => {
+    expect(Object.keys(CYNIC_LINES).sort()).toEqual(["firstVisit", "freshDay", "notFound", "pageError"]);
   });
 
   it.each([...Object.entries(CYNIC_LINES), ...Object.entries(HERO)])("%s is short, plain text: no em dash, no emoji, under 140 characters", (_, line) => {

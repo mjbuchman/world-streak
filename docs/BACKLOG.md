@@ -21,6 +21,10 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
 
+M15 (owner, Dec 22, 2026, direct instructions after the M14 play-test). No migrations:
+
+- M15-a. Vault card, Swift Sum rules, home order, fairer cheat flags: T347, T348, T349, T350 (full: cheat flags)
+
 M14 Play-test tweaks (owner's list of Dec 21, 2026, given as direct instructions, so it counts as approved; the owner asked to run it without stopping). No migrations:
 
 - M14-a. Short rules and practice navigation: T337, T338, T339, T340 (light)
@@ -204,6 +208,34 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 - Acceptance criteria:
   - [ ] The `ChallengeUi.practicePath` field is gone, with its test assertion; `practicePath()` stays (the practice list uses it).
   - [ ] `StreakSummary` has no `yesterday` field and the streak summary no longer reads yesterday's game day for it; `recent` and `current` are unchanged. No behaviour changes.
+
+## M15 Second M14 play-test pass (owner, Dec 22, 2026; direct instructions)
+
+### T347 Vault card: days left, no step line or quote
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] The card's header reads "The Vault · Cycle N · D days left" (1 day left on the last day; the full cycle length before it starts) on one line at phone width.
+  - [ ] No "more days until" line and no Cynic quote on the card.
+
+### T348 Swift Sum rules without the dot range
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] Swift Sum's rules (play and practice) give no number of dots.
+
+### T349 Tonight's games first on home
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] Home order: banner, tonight's games, meter, streak, Vault, sign-off, ad.
+
+### T350 Fairer cheat flags
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] No Tower perfect-run flag (removed from detection; older stored flags keep their text).
+  - [ ] Swift Sum instant answer under 400 ms (was 800); Fair Split instant cut under 500 ms (was 1500); timing mismatch slack 30 s (was 2 s).
 
 ## M13 Crowd stats
 

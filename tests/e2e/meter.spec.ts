@@ -44,15 +44,19 @@ test("the home page shows the live meter, or the hidden message in the final hou
 test.describe("on a 360 x 780 phone", () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  test("Report for duty is within two screens, after the meter, with no horizontal scroll (T314)", async ({ page }) => {
+  test("Report for duty is on the first screen, before the meter, with no horizontal scroll (T314, T349)", async ({ page }) => {
     await page.goto("/");
     // Wait for the reading, so the check runs against the meter's full height.
     await expect(page.getByRole("meter", { name: "Today's pass rate" })).toBeVisible();
     const card = page.getByRole("region", { name: "Tonight's orders" });
     const button = (await card.getByRole("link", { name: "Report for duty" }).boundingBox())!;
-    expect(button.y + button.height, "the button's bottom edge").toBeLessThanOrEqual(2 * 780);
+    expect(button.y + button.height, "the button's bottom edge").toBeLessThanOrEqual(780);
     const meterBox = (await page.getByRole("region", { name: "Today's meter" }).boundingBox())!;
-    expect(meterBox.y).toBeLessThan(button.y);
+    expect(button.y).toBeLessThan(meterBox.y);
+    // The Vault header, with the cycle and its days left, stays on one line (T347).
+    const header = page.getByText(/^The Vault · Cycle \d+ · \d+ days? left$/);
+    const lineHeight = await header.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || 1.5 * parseFloat(getComputedStyle(el).fontSize));
+    expect((await header.boundingBox())!.height, "one line").toBeLessThan(1.5 * lineHeight);
     const width = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(width[0], "no horizontal scroll").toBeLessThanOrEqual(width[1]);
   });
