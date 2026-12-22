@@ -76,11 +76,20 @@ function Bar({ body }: { body: OpenBody }) {
   );
 }
 
-/** The panel's frame: its colours follow the state, under the eyebrow. */
-function Frame({ state, children }: { state: "above" | "below" | "none"; children: ReactNode }) {
+/**
+ * The panel's frame, its colours following the state: the eyebrow top left with an optional note
+ * under it, and the big reading, when there is one, in the top-right corner (T353).
+ */
+function Frame({ state, note, reading, children }: { state: "above" | "below" | "none"; note?: ReactNode; reading?: ReactNode; children?: ReactNode }) {
   return (
     <section aria-label="Today's meter" className={styles.meter} data-state={state}>
-      <p className={styles.eyebrow}>{EYEBROW}</p>
+      <div className={styles.head}>
+        <div className={styles.title}>
+          <p className={styles.eyebrow}>{EYEBROW}</p>
+          {note}
+        </div>
+        {reading}
+      </div>
       {children}
     </section>
   );
@@ -130,8 +139,10 @@ export function Meter() {
 
   const where = body.passRate !== null && body.threshold !== null ? standing(body.passRate, body.threshold) : null;
   return (
-    <Frame state={where?.state ?? "none"}>
-      <div className={styles.reading}>
+    <Frame
+      state={where?.state ?? "none"}
+      note={where && <p className={styles.verdict}>{where.verdict}</p>}
+      reading={
         <div
           className={styles.rate}
           role="meter"
@@ -143,8 +154,8 @@ export function Meter() {
         >
           {body.passRate === null ? <p className={styles.empty}>{NO_ONE_FINISHED}</p> : <p>{percent(body.passRate)}%</p>}
         </div>
-        {where && <p className={styles.verdict}>{where.verdict}</p>}
-      </div>
+      }
+    >
       <Bar body={body} />
       {(body.threshold !== null || body.completed > 0) && (
         <div className={styles.counts}>

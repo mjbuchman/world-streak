@@ -24,6 +24,7 @@ One branch, review round and PR per batch, in this order (dependencies still app
 M15 (owner, Dec 22, 2026, direct instructions after the M14 play-test). No migrations:
 
 - M15-a. Vault card, Swift Sum rules, home order, fairer cheat flags: T347, T348, T349, T350 (full: cheat flags)
+- M15-b. Card layout: even Vault spacing, streak and meter numbers top right: T351, T352, T353 (light: layout only)
 
 M14 Play-test tweaks (owner's list of Dec 21, 2026, given as direct instructions, so it counts as approved; the owner asked to run it without stopping). No migrations:
 
@@ -236,6 +237,24 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 - Acceptance criteria:
   - [x] No Tower perfect-run flag (removed from detection; older stored flags keep their text).
   - [x] Swift Sum instant answer under 400 ms (was 800); Fair Split instant cut under 500 ms (was 1500); timing mismatch slack 30 s (was 2 s).
+
+### T351 Even spacing on the Vault card
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] The Vault card's lines sit an even 8 px apart, with the same padding as the other cards; the link keeps a 48 px tap target.
+
+### T352 Streak card: title top left, nights top right
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] "The world streak" is the top-left title and the nights count sits in the top-right corner, with the pips below.
+
+### T353 Meter card: big percent top right
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] "The world is passing" is the top-left title with the verdict under it, and the big percent sits in the top-right corner, above the bar.
 
 ## M13 Crowd stats
 
