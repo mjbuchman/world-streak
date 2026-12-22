@@ -22,8 +22,8 @@ const TITLE = "Today's results";
 export const metadata: Metadata = { title: TITLE };
 
 /**
- * The player's decided day (T157): the verdict, each game with its score and target, how the
- * the share card (T342), how the player did against tonight's crowd (T328) and the meter, then the ad slot (T44).
+ * The player's decided day (T157): the verdict, each game with its score and target, the share
+ * card (T342), how the player did against tonight's crowd (T328) and the meter, then the ad slot (T44).
  * No score distribution chart (M13). Before the day is decided it is /play's.
  */
 export default async function ResultsPage() {
