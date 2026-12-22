@@ -62,8 +62,8 @@
 }
 
 @media (max-width: 360px) {
+  /* Text never goes under 12px (the look check), so only the tracking tightens. */
   .eyebrow {
-    font-size: 11px;
     letter-spacing: 0.5px;
   }
 }
