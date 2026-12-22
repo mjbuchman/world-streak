@@ -49,7 +49,6 @@
 /* Narrow enough to share the top row with the eyebrow at 360 px. */
 .rate .empty {
   max-width: 8em;
-  padding: var(--space-2) 0;
   font-size: var(--fs-text-title);
   font-weight: 700;
   line-height: 1.2;
