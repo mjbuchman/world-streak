@@ -81,6 +81,13 @@ test.describe("on a 360 x 780 phone", () => {
       // Smaller numbers keep the cards short (T354).
       expect(number.height, `${card.region} number's height`).toBeLessThanOrEqual(62);
     }
+    // The best run sits right under the streak title, beside the count (T355).
+    const streak = page.getByRole("region", { name: "World streak" });
+    const title = (await streak.getByText("The world streak", { exact: true }).boundingBox())!;
+    const best = (await streak.getByText(/^Best \d+$/).boundingBox())!;
+    const count = (await cards[0].number.boundingBox())!;
+    expect(best.y - (title.y + title.height), "the gap under the title").toBeLessThanOrEqual(8);
+    expect(best.y, "the best run beside the count").toBeLessThan(count.y + count.height);
   });
 
   test("the Vault card's lines sit evenly apart (T351)", async ({ page }) => {
