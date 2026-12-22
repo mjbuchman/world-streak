@@ -221,6 +221,10 @@ describe("PlayToday starting a game", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     // Only a refused start uses up a token, so this asks for no new check.
     expect(widgets.at(-1)!.resetKey).toBeFalsy();
+    // Once it passes, the nudge goes, and a later expiry does not bring it back unasked.
+    passCheck("token-1");
+    act(() => widgets.at(-1)!.onChange?.({ state: "pending" }));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("offers a full reload when the check fails to load, and Start again once it passes (T344)", async () => {

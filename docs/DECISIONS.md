@@ -15,7 +15,7 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/DECISIONS-to-
 ### 2026-12-21 — The Vault shows cycle 1 before it starts (T343)
 - Choice: Before Jan 1, 2027, `/api/vault` reads the earliest cycle not yet over, so the home card and `/vault` show cycle 1 open ($0, "+$2 tonight") instead of "The Vault opens on…". Nothing is deposited early: the close job still deposits only inside a cycle.
 - Reason: owner, Dec 21: "Can we set the vault to open so I can see what it looks like… No one will play before the 1st so it's ok".
-- How to change it later: in `readVault` (`src/lib/vaultRead.ts`), add back `.lte("start_date", today)` to the cycle query.
+- How to change it later: in `readVault` (`src/lib/vaultRead.ts`), add back `.lte("start_date", today)` to the cycle query. The same rule would show a later cycle early if cycles ever had a gap between them (they do not today: each starts the day after the last ends).
 - Confirmed by human: yes (chat, 2026-12-21)
 
 ### 2026-12-19 — No ranked leaderboards; crowd percentile, shared records and personal stats instead (replaces T304, M13)

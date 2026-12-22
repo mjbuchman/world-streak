@@ -142,6 +142,12 @@ export function PlayToday({
     }
   }
 
+  function onCheck(reported: HumanCheck) {
+    setCheck(reported);
+    // The nudge is answered; a later expiry should not bring it back unasked.
+    if (reported.state === "passed") setPressedEarly(false);
+  }
+
   function spendToken() {
     setCheck({ state: "pending" });
     setSpentTokens((count) => count + 1);
@@ -245,7 +251,7 @@ export function PlayToday({
                 {verdict && <p>Your day is decided, so this game won&apos;t change the result. You can still play it.</p>}
                 <p>{challengeUi(next.type).howTo}</p>
                 {!verdict && <p>{PASS_RULE}</p>}
-                {checkSiteKey && <TurnstileWidget siteKey={checkSiteKey} resetKey={spentTokens} onChange={setCheck} />}
+                {checkSiteKey && <TurnstileWidget siteKey={checkSiteKey} resetKey={spentTokens} onChange={onCheck} />}
                 {alert && (
                   <p role="alert" className={styles.error}>
                     {alert}
