@@ -62,6 +62,10 @@ test.describe("on a 360 x 780 phone", () => {
   });
 
   test("the streak and meter cards put the title top left and the big number top right (T352, T353)", async ({ page }) => {
+    // A reading with a percent: with no finishes yet, the empty text sits under the title instead (T356).
+    const closesAt = new Date(Date.now() + 3_600_000).toISOString();
+    const reading = { gameDate: "2026-11-18", status: "open", passRate: 0.72, completed: 12, threshold: 0.6, closesAt, streak: { current: 1, best: 1 } };
+    await page.route("/api/meter", (route) => route.fulfill({ json: reading }));
     await page.goto("/");
     const cards = [
       { region: "World streak", title: "The world streak", number: page.getByText(/^\d+ nights?$/) },
