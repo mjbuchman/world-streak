@@ -21,6 +21,10 @@ Older entries (everything up to Nov 19, 2026) are in `docs/archive/BACKLOG-to-20
 
 One branch, review round and PR per batch, in this order (dependencies still apply).
 
+M16 (owner, Dec 23, 2026, direct instructions). No migrations:
+
+- M16-a. Meter empty text on one line, admin daily stats page: T356, T357 (light: layout + admin read-only page behind the existing gate)
+
 M15 (owner, Dec 22, 2026, direct instructions after the M14 play-test). No migrations:
 
 - M15-a. Vault card, Swift Sum rules, home order, fairer cheat flags: T347, T348, T349, T350 (full: cheat flags)
@@ -269,6 +273,19 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 - Status: done
 - Acceptance criteria:
   - [x] "Best N" sits right under "The world streak", beside the nights count, so no gap is left under the title and the count sits just above the bars.
+
+### T356 Meter: "No one has finished yet" on one line
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] The meter's empty reading never wraps inside itself; at 360 px it moves under the title instead of breaking.
+
+### T357 Admin daily stats page
+- Type: feature
+- Status: in-progress
+- Acceptance criteria:
+  - [ ] `/admin/stats` (linked from /admin, a 404 for anyone not a signed-in admin, not indexed) shows, for a chosen game date (default today), a wide breakdown of the whole crowd: players, new players, day passes and fails, wins spread, quits, comebacks, per-game pass rates, score spread, near misses, play times, busiest hour and the change from the day before.
+  - [ ] Only aggregates are shown: no player ids or other per-player rows.
 
 ## M13 Crowd stats
 

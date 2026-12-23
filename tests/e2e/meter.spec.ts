@@ -62,6 +62,10 @@ test.describe("on a 360 x 780 phone", () => {
   });
 
   test("the streak and meter cards put the title top left and the big number top right (T352, T353)", async ({ page }) => {
+    // A reading with a percent: with no finishes yet, the empty text sits under the title instead (T356).
+    const closesAt = new Date(Date.now() + 3_600_000).toISOString();
+    const reading = { gameDate: "2026-11-18", status: "open", passRate: 0.72, completed: 12, threshold: 0.6, closesAt, streak: { current: 1, best: 1 } };
+    await page.route("/api/meter", (route) => route.fulfill({ json: reading }));
     await page.goto("/");
     const cards = [
       { region: "World streak", title: "The world streak", number: page.getByText(/^\d+ nights?$/) },
@@ -102,6 +106,20 @@ test.describe("on a 360 x 780 phone", () => {
       return lines.slice(1).map((line, index) => Math.round(line.top - lines[index].bottom));
     });
     for (const gap of gaps) expect(gap, "an even gap between the Vault's lines").toBe(8);
+  });
+
+  test("'No one has finished yet' stays on one line, inside the panel (T356)", async ({ page }) => {
+    const closesAt = new Date(Date.now() + 3_600_000).toISOString();
+    const reading = { gameDate: "2026-11-18", status: "open", passRate: null, completed: 0, threshold: 0.6, closesAt, streak: { current: 1, best: 1 } };
+    await page.route("/api/meter", (route) => route.fulfill({ json: reading }));
+    await page.goto("/");
+    const empty = page.getByRole("meter", { name: "Today's pass rate" }).getByText("No one has finished yet");
+    await expect(empty).toBeVisible();
+    const lineHeight = await empty.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+    const box = (await empty.boundingBox())!;
+    expect(box.height, "one line").toBeLessThan(1.5 * lineHeight);
+    const panel = (await page.getByRole("region", { name: "Today's meter" }).boundingBox())!;
+    expect(box.x + box.width, "inside the panel").toBeLessThanOrEqual(panel.x + panel.width);
   });
 });
 

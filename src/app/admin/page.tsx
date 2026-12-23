@@ -33,7 +33,7 @@ export default async function AdminPage() {
             <Link href="/admin/draw">Prize draw</Link> ·{" "}
           </>
         )}
-        <Link href="/admin/vault">Vault</Link>
+        <Link href="/admin/vault">Vault</Link> · <Link href="/admin/stats">Daily stats</Link>
       </nav>
       <Surface as="section" aria-label="Coming game days">
         <AdminDayList days={days} />
