@@ -276,16 +276,16 @@ Owner's words are the spec; copy stays in the dry voice, no em dashes, no emojis
 
 ### T356 Meter: "No one has finished yet" on one line
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] The meter's empty reading never wraps inside itself; at 360 px it moves under the title instead of breaking.
+  - [x] The meter's empty reading never wraps inside itself; at 360 px it moves under the title instead of breaking.
 
 ### T357 Admin daily stats page
 - Type: feature
-- Status: in-progress
+- Status: done
 - Acceptance criteria:
-  - [ ] `/admin/stats` (linked from /admin, a 404 for anyone not a signed-in admin, not indexed) shows, for a chosen game date (default today), a wide breakdown of the whole crowd: players, new players, day passes and fails, wins spread, quits, comebacks, per-game pass rates, score spread, near misses, play times, busiest hour and the change from the day before.
-  - [ ] Only aggregates are shown: no player ids or other per-player rows.
+  - [x] `/admin/stats` (linked from /admin, a 404 for anyone not a signed-in admin, not indexed) shows, for a chosen game date (default today), a wide breakdown of the whole crowd: players, new players, day passes and fails, wins spread, quits, comebacks, per-game pass rates, score spread, near misses, play times, busiest hour and the change from the day before.
+  - [x] Only aggregates are shown: no player ids or other per-player rows.
 
 ## M13 Crowd stats
 
