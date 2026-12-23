@@ -120,6 +120,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
   const date = chosenDate((await searchParams).date, today);
   const stats = await readDayStats(createSupabaseAdminClient(), date);
   const hours = stats?.startsByHour.map((n, hour) => [`${String(hour).padStart(2, "0")}:00 UTC`, String(n)] as [string, string]).filter(([, n]) => n !== "0");
+  const points = stats === null ? [] : talkingPoints(stats, CHALLENGE_NAMES);
 
   return (
     <PageShell title="Daily stats" backHref="/admin">
@@ -144,10 +145,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
         <>
           <Surface as="section" aria-labelledby="points-heading">
             <h2 id="points-heading">{`${dayLabel(date)}: talking points`}</h2>
-            {(() => {
-              const points = talkingPoints(stats, CHALLENGE_NAMES);
-              return points.length === 0 ? <p>Nobody has played yet.</p> : <ul>{points.map((line) => <li key={line}>{line}</li>)}</ul>;
-            })()}
+            {points.length === 0 ? <p>Nobody has played yet.</p> : <ul>{points.map((line) => <li key={line}>{line}</li>)}</ul>}
           </Surface>
           <Surface as="section" aria-labelledby="night-heading">
             <h2 id="night-heading">The night</h2>

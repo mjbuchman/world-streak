@@ -220,6 +220,7 @@ export async function readDayStats(db: Db, gameDate: string): Promise<DayStats |
   const day = dataOrThrow(dayReply, "Stats day lookup");
   if (day === null) return null;
 
+  // The same 24 hours that game date covers (gameDateAt), so "new players" matches the attempts' day.
   const dayStart = new Date(deadlineFor(gameDate).getTime() - 24 * HOUR_MS).toISOString();
   const [directions, attempts, results, newPlayers, previousPlayers] = await Promise.all([
     db.from("challenge_types").select("type, direction"),
