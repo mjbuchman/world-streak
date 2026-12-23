@@ -46,9 +46,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Narrow enough to share the top row with the eyebrow at 360 px. */
+/* Kept on one line (T356): when it cannot share the top row with the eyebrow, it moves under it. */
+.head:has(.empty) {
+  flex-wrap: wrap;
+}
+
 .rate .empty {
-  max-width: 8em;
+  white-space: nowrap;
   font-size: var(--fs-text-title);
   font-weight: 700;
   line-height: 1.2;

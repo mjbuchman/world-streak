@@ -80,6 +80,7 @@ describe("/admin", () => {
       ["Game settings", "/admin/settings"],
       ["Cheat flags", "/admin/flags"],
       ["Vault", "/admin/vault"],
+      ["Daily stats", "/admin/stats"],
     ]);
   });
 

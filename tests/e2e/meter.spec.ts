@@ -103,6 +103,20 @@ test.describe("on a 360 x 780 phone", () => {
     });
     for (const gap of gaps) expect(gap, "an even gap between the Vault's lines").toBe(8);
   });
+
+  test("'No one has finished yet' stays on one line, inside the panel (T356)", async ({ page }) => {
+    const closesAt = new Date(Date.now() + 3_600_000).toISOString();
+    const reading = { gameDate: "2026-11-18", status: "open", passRate: null, completed: 0, threshold: 0.6, closesAt, streak: { current: 1, best: 1 } };
+    await page.route("/api/meter", (route) => route.fulfill({ json: reading }));
+    await page.goto("/");
+    const empty = page.getByRole("meter", { name: "Today's pass rate" }).getByText("No one has finished yet");
+    await expect(empty).toBeVisible();
+    const lineHeight = await empty.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+    const box = (await empty.boundingBox())!;
+    expect(box.height, "one line").toBeLessThan(1.5 * lineHeight);
+    const panel = (await page.getByRole("region", { name: "Today's meter" }).boundingBox())!;
+    expect(box.x + box.width, "inside the panel").toBeLessThanOrEqual(panel.x + panel.width);
+  });
 });
 
 // The wordmark and the countdown once overran a 360 px bar by 5 px, hidden inside the side
